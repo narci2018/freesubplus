@@ -4,23 +4,7 @@ allow-lan: true
 mode: rule
 log-level: info
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 - 133ms-37Mbps
-  server: 47.86.176.143
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /act?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇭🇰 中国香港 (Hong Kong) 02 - 150ms-37Mbps
+- name: 🇭🇰 中国香港 (Hong Kong) 01 - 168ms-37Mbps
   server: 85.121.245.104
   port: 443
   udp: true
@@ -33,26 +17,10 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /read/chat?ed=2560
+    path: /message/txt?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇭🇰 中国香港 (Hong Kong) 03 - 160ms-37Mbps
-  server: 193.134.209.165
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /downloads/data?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇭🇰 中国香港 (Hong Kong) 04 - 206ms-37Mbps
+- name: 🇭🇰 中国香港 (Hong Kong) 02 - 203ms-37Mbps
   server: tomleemusic.com.hk
   port: 443
   udp: true
@@ -65,11 +33,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /groups?ed=2560
+    path: /comic/task/playlist?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇸🇬 新加坡 (Singapore) 05 - 296ms-37Mbps
-  server: 129.212.232.171
+- name: 🇭🇰 中国香港 (Hong Kong) 03 - 234ms-37Mbps
+  server: 219.76.13.166
   port: 443
   udp: true
   type: vless
@@ -81,42 +49,10 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /category?ed=2560
+    path: /type?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 06 - 297ms-37Mbps
-  server: 159.65.8.14
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /channel/pages/drama?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 07 - 303ms-37Mbps
-  server: 178.128.56.59
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /list/wenku/picture?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 08 - 307ms-37Mbps
+- name: 🇸🇬 新加坡 (Singapore) 04 - 307ms-37Mbps
   server: 172.236.132.46
   port: 443
   udp: true
@@ -129,11 +65,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /movie/trade?ed=2560
+    path: /team?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 09 - 324ms-37Mbps
-  server: 152.42.173.234
+- name: 🇸🇬 新加坡 (Singapore) 05 - 318ms-37Mbps
+  server: 38.244.150.113
   port: 443
   udp: true
   type: vless
@@ -145,26 +81,10 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /mag?ed=2560
+    path: /playlist/series/movies?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇭🇰 中国香港 (Hong Kong) 10 - 324ms-37Mbps
-  server: 103.143.81.178
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /jump.html/books?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 11 - 324ms-37Mbps
+- name: 🇸🇬 新加坡 (Singapore) 06 - 335ms-37Mbps
   server: 168.107.90.208
   port: 443
   udp: true
@@ -177,11 +97,619 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /sort/vod/friend?ed=2560
+    path: /novel/films?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇸🇬 新加坡 (Singapore) 12 - 328ms-37Mbps
+- name: 🇸🇬 新加坡 (Singapore) 07 - 339ms-37Mbps
+  server: 159.65.8.14
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /pages/friend/star?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇸🇬 新加坡 (Singapore) 08 - 349ms-37Mbps
+  server: 178.128.56.59
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /m/resource/thread?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇸🇬 新加坡 (Singapore) 09 - 378ms-37Mbps
+  server: 152.42.173.234
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /special/programs/url?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 10 - 402ms-37Mbps
+  server: 45.76.97.162
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /product/forum?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 11 - 406ms-37Mbps
+  server: 167.179.90.164
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /acg?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 12 - 408ms-37Mbps
+  server: 167.179.117.9
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /pic?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 13 - 409ms-37Mbps
+  server: 45.63.124.130
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /drama?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 14 - 418ms-37Mbps
+  server: 104.238.148.149
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /forums/student/vod?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇭🇰 中国香港 (Hong Kong) 15 - 422ms-37Mbps
+  server: 103.143.81.178
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /site/torrent/members?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 16 - 423ms-37Mbps
+  server: 13.158.86.30
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /chat/account?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 17 - 424ms-37Mbps
+  server: 104.156.239.15
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /mobile/source?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 18 - 425ms-37Mbps
+  server: 167.179.119.229
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /photos?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 19 - 447ms-37Mbps
+  server: 161.33.205.206
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /posts?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 20 - 461ms-37Mbps
+  server: 202.182.97.156
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /images/outbound/gif?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇭🇰 中国香港 (Hong Kong) 21 - 466ms-37Mbps
+  server: 47.86.176.143
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /events/games?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 22 - 474ms-37Mbps
+  server: 167.179.106.168
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /f/club/feedback?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 23 - 474ms-37Mbps
+  server: 45.77.11.68
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /streaming/groups/chat?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇭🇰 中国香港 (Hong Kong) 24 - 486ms-37Mbps
+  server: 43.174.218.1
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /shop/acg/outbound?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇸🇬 新加坡 (Singapore) 25 - 502ms-37Mbps
   server: 172.237.81.42
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /mall/pdf?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 26 - 524ms-37Mbps
+  server: 139.180.202.209
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /go/channel/library?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇰🇷 韩国 (South Korea) 27 - 653ms-37Mbps
+  server: 130.94.29.155
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /pic/clips/magnet?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇰🇷 韩国 (South Korea) 28 - 766ms-37Mbps
+  server: 131.186.25.156
+  port: 2087
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /games/discount?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇨🇦 加拿大 (Canada) 29 - 771ms-37Mbps
+  server: 168.144.41.69
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /home/link?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇰🇷 韩国 (South Korea) 30 - 840ms-37Mbps
+  server: 131.186.16.166
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /photos/cp?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇭🇰 中国香港 (Hong Kong) 31 - 861ms-37Mbps
+  server: 43.174.194.1
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /ajax?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 32 - 887ms-37Mbps
+  server: 143.198.97.84
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /downloads?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇰🇷 韩国 (South Korea) 33 - 894ms-37Mbps
+  server: 146.56.188.74
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /readme?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇭🇰 中国香港 (Hong Kong) 34 - 913ms-37Mbps
+  server: 185.65.151.81
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /bt/payment?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 35 - 958ms-37Mbps
+  server: 45.63.90.101
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /bbs/members?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 36 - 970ms-37Mbps
+  server: 64.23.153.167
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /detail?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 37 - 979ms-37Mbps
+  server: 24.199.122.93
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /m/map?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 38 - 1001ms-37Mbps
+  server: 45.79.227.48
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /film/archives/dload?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇸🇬 新加坡 (Singapore) 39 - 1004ms-37Mbps
+  server: 129.212.229.240
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /team/edu?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇰🇷 韩国 (South Korea) 40 - 1028ms-37Mbps
+  server: 123.111.169.70
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /collection?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 41 - 1031ms-37Mbps
+  server: 192.155.85.108
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /channel/trade/m?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇸🇬 新加坡 (Singapore) 42 - 1033ms-37Mbps
+  server: 129.212.232.171
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /bbs?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇸🇬 新加坡 (Singapore) 43 - 1055ms-37Mbps
+  server: 104.248.152.221
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /temp?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 44 - 1060ms-37Mbps
+  server: 198.199.115.61
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /users?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 45 - 1107ms-37Mbps
+  server: 201.4.14.53
   port: 443
   udp: true
   type: vless
@@ -196,1335 +724,7 @@ proxies:
     path: /article?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇸🇬 新加坡 (Singapore) 13 - 338ms-37Mbps
-  server: 38.244.150.113
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /htm?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 14 - 342ms-37Mbps
-  server: 168.144.47.94
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /drama/class?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇸🇬 新加坡 (Singapore) 15 - 354ms-37Mbps
-  server: 167.99.77.156
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /tech?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇸🇬 新加坡 (Singapore) 16 - 357ms-37Mbps
-  server: 139.59.114.19
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /live/docs?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇸🇬 新加坡 (Singapore) 17 - 392ms-37Mbps
-  server: 104.248.152.221
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /film/book/team?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 18 - 462ms-37Mbps
-  server: 13.158.86.30
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /files/html/doujin?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇭🇰 中国香港 (Hong Kong) 19 - 505ms-37Mbps
-  server: 43.174.218.1
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /manhua?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇭🇰 中国香港 (Hong Kong) 20 - 521ms-37Mbps
-  server: 43.174.194.1
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /books?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇭🇰 中国香港 (Hong Kong) 21 - 582ms-37Mbps
-  server: 43.174.193.1
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /thread/item?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 22 - 728ms-37Mbps
-  server: 139.180.202.209
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /star/feedback/web?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 23 - 764ms-37Mbps
-  server: 167.179.117.9
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /qa/pages?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 24 - 766ms-37Mbps
-  server: 45.63.124.130
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /act?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 25 - 818ms-37Mbps
-  server: 147.182.242.22
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /novel?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 26 - 819ms-37Mbps
-  server: 167.179.119.229
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /star/archives/team?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 27 - 839ms-37Mbps
-  server: 192.155.85.108
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /task?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 28 - 840ms-37Mbps
-  server: 201.4.14.53
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /detail/special/version?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 29 - 845ms-37Mbps
-  server: 45.76.97.162
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /setting/item?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 30 - 858ms-37Mbps
-  server: 143.198.97.84
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /auth/task/bd?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 31 - 864ms-37Mbps
-  server: 45.79.227.48
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /channel/version?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 32 - 864ms-37Mbps
-  server: 104.238.148.149
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /thread/shop/group?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 33 - 868ms-37Mbps
-  server: 64.23.153.167
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /v/upload/about?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 34 - 868ms-37Mbps
-  server: 85.237.207.126
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /messages?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 35 - 868ms-37Mbps
-  server: 167.172.223.14
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /config/photos/channel?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 36 - 876ms-37Mbps
-  server: 45.77.7.3
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /archives/episodes?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 37 - 881ms-37Mbps
-  server: 45.77.11.68
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /help?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 38 - 882ms-37Mbps
-  server: 45.147.48.147
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /classify/documents/images?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇭🇰 中国香港 (Hong Kong) 39 - 887ms-37Mbps
-  server: 160.22.74.117
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /go/about?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 40 - 889ms-37Mbps
-  server: 161.33.205.206
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /resource?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 41 - 891ms-37Mbps
-  server: 165.227.3.101
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /home/config/dh?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 42 - 892ms-37Mbps
-  server: 104.com.tw
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /episode/comics/list?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 43 - 904ms-37Mbps
-  server: 104.156.239.15
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /pages?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 44 - 913ms-37Mbps
-  server: 24.199.122.93
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /redirect/blog/services?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 45 - 923ms-37Mbps
-  server: 167.179.106.168
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /dh/groups?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 46 - 931ms-16Mbps
-  server: 167.179.90.164
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /bd/documents/vod?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇭🇰 中国香港 (Hong Kong) 47 - 946ms-37Mbps
-  server: 185.65.151.81
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /thread/city/ranking?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 48 - 958ms-37Mbps
-  server: 202.182.97.156
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /doujin/blogs/comic?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 49 - 962ms-37Mbps
-  server: 107.161.24.195
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /apps/payment/watch?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 50 - 963ms-37Mbps
-  server: 198.199.115.61
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /tag/payment/hot?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 51 - 966ms-37Mbps
-  server: 129.212.229.240
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /comics?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 52 - 983ms-37Mbps
-  server: 157.228.130.240
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /service/movies/channel?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇸🇬 新加坡 (Singapore) 53 - 986ms-37Mbps
-  server: 168.144.41.69
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /courses/store/pics?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 54 - 989ms-37Mbps
-  server: guardian.com.vn
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /library/m/post?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 55 - 994ms-37Mbps
-  server: 47.245.134.84
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /torrent?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 56 - 1009ms-37Mbps
-  server: 78.47.203.106
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /note/teacher?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 57 - 1011ms-37Mbps
-  server: 178.128.82.93
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /tags?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇰🇷 韩国 (South Korea) 58 - 1011ms-37Mbps
-  server: 123.111.169.70
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /article/site/cp?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 59 - 1020ms-37Mbps
-  server: 46.224.154.118
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /help?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 60 - 1021ms-37Mbps
-  server: 140.235.39.162
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /content/archives/file?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 61 - 1023ms-37Mbps
-  server: 5.75.184.2
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /html/library/config?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 62 - 1025ms-37Mbps
-  server: 94.183.187.190
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /shop/programs/clip?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇯🇵 日本 (Japan) 63 - 1029ms-37Mbps
-  server: 167.179.99.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /redirect.php/doujin/downloads?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 64 - 1031ms-37Mbps
-  server: locknlock.vn
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /streams/project/magnet?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇰🇷 韩国 (South Korea) 65 - 1055ms-16Mbps
-  server: 43.155.208.254
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /pay/images?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 66 - 1059ms-37Mbps
-  server: 64.226.95.244
-  port: 2083
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /torrent/pdf?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇫🇷 法国 (France) 67 - 1062ms-37Mbps
-  server: 37.59.114.40
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /games/zip/forum?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 68 - 1076ms-37Mbps
-  server: 46.101.172.79
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /res/travel/pages?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 69 - 1077ms-37Mbps
-  server: 91.107.155.211
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /stock?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 70 - 1080ms-37Mbps
-  server: 159.65.125.162
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /teacher?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇰🇷 韩国 (South Korea) 71 - 1083ms-37Mbps
-  server: 131.186.26.94
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /res?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 72 - 1087ms-37Mbps
-  server: 167.99.255.159
-  port: 2083
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /bd?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 73 - 1093ms-37Mbps
-  server: 159.89.29.231
-  port: 2083
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /photos/zh/downloads?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇪🇸 西班牙 (Spain) 74 - 1093ms-37Mbps
-  server: 185.114.72.31
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /pics/china?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 75 - 1096ms-37Mbps
-  server: 194.59.245.245
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /jump?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 76 - 1099ms-37Mbps
-  server: 5.75.201.93
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /home/directory?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 77 - 1116ms-37Mbps
-  server: 178.104.164.45
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /picture?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇪🇸 西班牙 (Spain) 78 - 1123ms-37Mbps
-  server: 185.114.73.145
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /china?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 79 - 1127ms-18Mbps
-  server: 46.225.31.235
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /series/online/photos?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 80 - 1132ms-37Mbps
-  server: 207.154.213.67
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /event/vod/upload?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 81 - 1140ms-37Mbps
-  server: 159.223.18.82
-  port: 2083
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /streams/u/topics?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇫🇷 法国 (France) 82 - 1147ms-37Mbps
-  server: 188.92.28.145
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /forum/course?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 83 - 1152ms-37Mbps
-  server: 161.35.22.108
-  port: 2083
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /china?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 84 - 1160ms-37Mbps
-  server: 209.38.206.230
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /pages/groups/friend?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 85 - 1162ms-37Mbps
-  server: 157.90.175.48
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /collection/playlist/upload?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 86 - 1164ms-37Mbps
-  server: 185.170.113.164
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /channel?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇫🇷 法国 (France) 87 - 1164ms-37Mbps
-  server: 54.37.96.177
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /novels/u/comic?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇪🇸 西班牙 (Spain) 88 - 1170ms-37Mbps
-  server: 82.223.109.250
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /about/share?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇫🇷 法国 (France) 89 - 1175ms-37Mbps
-  server: 91.149.218.88
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /images?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇪🇸 西班牙 (Spain) 90 - 1177ms-37Mbps
-  server: 185.237.234.67
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /m/events?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 91 - 1180ms-37Mbps
-  server: 153.56.171.97
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /china/collect/channel?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 92 - 1190ms-37Mbps
-  server: 178.79.131.26
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /cart/knowledge/img?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇪🇸 西班牙 (Spain) 93 - 1196ms-37Mbps
-  server: 93.93.119.91
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /manhua/documents?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 94 - 1200ms-37Mbps
-  server: 149.248.39.148
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /book/thread?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 95 - 1206ms-37Mbps
-  server: 167.99.95.193
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /vip?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 96 - 1208ms-37Mbps
+- name: 🇩🇪 德国 (Germany) 46 - 1115ms-37Mbps
   server: 165.22.80.22
   port: 2083
   udp: true
@@ -1537,172 +737,12 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /content?ed=2560
+    path: /activity?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇳🇱 荷兰 (Netherlands) 97 - 1211ms-37Mbps
-  server: 92.118.8.248
+- name: 🇸🇬 新加坡 (Singapore) 47 - 1125ms-37Mbps
+  server: 167.99.77.156
   port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /detail/site/info?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇰🇷 韩国 (South Korea) 98 - 1217ms-37Mbps
-  server: 130.94.29.155
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /files/seasons?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 99 - 1223ms-37Mbps
-  server: 159.65.51.105
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /photos/book?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇪🇸 西班牙 (Spain) 100 - 1230ms-37Mbps
-  server: 185.47.131.138
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /go.php?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 101 - 1242ms-37Mbps
-  server: 167.172.48.224
-  port: 2096
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /chat/music/member?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 102 - 1248ms-37Mbps
-  server: 165.232.43.156
-  port: 2087
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /album?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇰🇷 韩国 (South Korea) 103 - 1249ms-37Mbps
-  server: 131.186.16.166
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /home/zh/f?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 104 - 1253ms-37Mbps
-  server: 91.99.132.207
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /course/thread/channels?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 105 - 1262ms-37Mbps
-  server: 138.68.179.125
-  port: 2096
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /jump.php/seller?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 106 - 1262ms-37Mbps
-  server: 138.68.178.185
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /documents/shop?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 107 - 1264ms-37Mbps
-  server: 45.63.90.101
-  port: 8443
   udp: true
   type: vless
   uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
@@ -1716,8 +756,8 @@ proxies:
     path: /photos?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇰🇷 韩国 (South Korea) 108 - 1268ms-37Mbps
-  server: 146.56.188.74
+- name: 🇨🇦 加拿大 (Canada) 48 - 1125ms-37Mbps
+  server: 185.170.113.164
   port: 443
   udp: true
   type: vless
@@ -1729,43 +769,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /ranking/home/dl?ed=2560
+    path: /thread/cb?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 109 - 1272ms-37Mbps
-  server: 178.62.38.224
-  port: 2096
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /lib?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 110 - 1279ms-37Mbps
-  server: 165.232.39.158
-  port: 2096
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /categories/lesson/image?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 111 - 1287ms-37Mbps
-  server: 94.16.114.184
+- name: 🇺🇸 美国 (United States) 49 - 1126ms-37Mbps
+  server: 45.77.7.3
   port: 443
   udp: true
   type: vless
@@ -1777,283 +785,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /ajax?ed=2560
+    path: /app/shop/episode?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 112 - 1295ms-37Mbps
-  server: 46.101.81.78
-  port: 2096
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /film/class?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 113 - 1297ms-37Mbps
-  server: 217.60.39.188
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /go.php/groups?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 114 - 1305ms-37Mbps
-  server: 209.97.134.215
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /trade/out?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 115 - 1308ms-37Mbps
-  server: 165.245.214.113
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /tv?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇰🇷 韩国 (South Korea) 116 - 1309ms-37Mbps
-  server: 140.238.5.86
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /chat/act?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 117 - 1332ms-37Mbps
-  server: uplus.co.kr
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /categories/jump.php/article?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 118 - 1358ms-37Mbps
-  server: 157.245.38.182
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /episode/thread?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 119 - 1361ms-37Mbps
-  server: 178.62.93.76
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /document?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 120 - 1374ms-37Mbps
-  server: 159.65.26.21
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /anime/payment/book?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 121 - 1375ms-37Mbps
-  server: 159.65.57.61
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /ajax?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 122 - 1376ms-37Mbps
-  server: 159.65.51.189
-  port: 2087
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /messages/channel/films?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 123 - 1379ms-37Mbps
-  server: 209.38.192.198
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /pic/videos/links?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 124 - 1382ms-37Mbps
-  server: 104.248.160.220
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /ad/project/apps?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇪🇸 西班牙 (Spain) 125 - 1409ms-37Mbps
-  server: 185.232.205.100
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /bt/members?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 126 - 1421ms-37Mbps
-  server: 178.62.106.23
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /zh-tw/tags/game?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 127 - 1422ms-37Mbps
-  server: 159.65.16.164
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /special/teacher/shop?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇨🇦 加拿大 (Canada) 128 - 1440ms-37Mbps
-  server: 195.96.132.175
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /files?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇪🇸 西班牙 (Spain) 129 - 1454ms-37Mbps
-  server: 185.232.205.200
+- name: 🇫🇷 法国 (France) 50 - 1129ms-37Mbps
+  server: 194.59.245.245
   port: 8443
   udp: true
   type: vless
@@ -2065,11 +801,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /programs?ed=2560
+    path: /f?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 130 - 1482ms-37Mbps
-  server: 84.75.76.9
+- name: 🇩🇪 德国 (Germany) 51 - 1130ms-37Mbps
+  server: 5.75.201.93
   port: 443
   udp: true
   type: vless
@@ -2081,11 +817,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /download?ed=2560
+    path: /discuss?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇪🇸 西班牙 (Spain) 131 - 1484ms-37Mbps
-  server: 91.149.242.134
+- name: 🇩🇪 德国 (Germany) 52 - 1133ms-37Mbps
+  server: 91.99.132.207
   port: 443
   udp: true
   type: vless
@@ -2097,11 +833,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /work?ed=2560
+    path: /new/collection?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇬🇧 英国 (United Kingdom) 132 - 1489ms-37Mbps
-  server: 165.232.39.213
+- name: 🇺🇸 美国 (United States) 53 - 1141ms-17Mbps
+  server: 147.182.242.22
   port: 443
   udp: true
   type: vless
@@ -2113,58 +849,10 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /travel/sale?ed=2560
+    path: /app/games?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇺🇸 美国 (United States) 133 - 1497ms-37Mbps
-  server: 38.60.91.95
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /pic/resource/vod?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇪🇸 西班牙 (Spain) 134 - 1515ms-16Mbps
-  server: 34.175.46.70
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /jump?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇫🇮 芬兰 (Finland) 135 - 1581ms-37Mbps
-  server: 213.165.58.111
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: ilyou.lkhotrich.kdns.fr
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /download?ed=2560
-    headers:
-      Host: ilyou.lkhotrich.kdns.fr
-- name: 🇩🇪 德国 (Germany) 136 - 1622ms-37Mbps
+- name: 🇩🇪 德国 (Germany) 54 - 1142ms-37Mbps
   server: 5.75.200.172
   port: 2053
   udp: true
@@ -2177,11 +865,491 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /torrent?ed=2560
+    path: /help/player?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
-- name: 🇰🇷 韩国 (South Korea) 137 - 1799ms-37Mbps
-  server: 131.186.25.156
+- name: 🇩🇪 德国 (Germany) 55 - 1145ms-37Mbps
+  server: 46.101.172.79
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /ask/hot/novel?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇫🇷 法国 (France) 56 - 1160ms-37Mbps
+  server: 54.37.96.177
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /read/pic/html?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇫🇷 法国 (France) 57 - 1182ms-37Mbps
+  server: 91.149.218.88
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /player/anime?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 58 - 1219ms-37Mbps
+  server: 47.245.134.84
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /bbs/u/item?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇪🇸 西班牙 (Spain) 59 - 1225ms-16Mbps
+  server: 185.114.73.145
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /stream?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇫🇷 法国 (France) 60 - 1231ms-37Mbps
+  server: 37.59.114.40
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /archive/channel?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 61 - 1231ms-37Mbps
+  server: 46.225.136.91
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /lives?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇪🇸 西班牙 (Spain) 62 - 1235ms-37Mbps
+  server: 185.114.72.31
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /study?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 63 - 1247ms-37Mbps
+  server: 159.65.125.162
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /u?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 64 - 1250ms-37Mbps
+  server: 92.118.8.248
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /uploads/drama?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 65 - 1255ms-37Mbps
+  server: 107.161.24.195
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /map/buy/reg?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 66 - 1258ms-37Mbps
+  server: 91.107.155.211
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /seller?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 67 - 1260ms-37Mbps
+  server: 159.89.29.231
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /seller?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇪🇸 西班牙 (Spain) 68 - 1272ms-8Mbps
+  server: 91.149.242.134
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /avatar/files?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 69 - 1278ms-37Mbps
+  server: 94.16.114.184
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /programs/book?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 70 - 1286ms-37Mbps
+  server: 46.224.154.118
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /documents?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 71 - 1288ms-37Mbps
+  server: 178.104.164.45
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /p/stars?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 72 - 1293ms-37Mbps
+  server: 104.248.160.220
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /clips?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 73 - 1298ms-37Mbps
+  server: 167.99.255.159
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /temp?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 74 - 1300ms-37Mbps
+  server: uplus.co.kr
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /china/clip/act?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 75 - 1303ms-13Mbps
+  server: 178.79.131.26
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /txt/documents?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇨🇦 加拿大 (Canada) 76 - 1314ms-37Mbps
+  server: 209.38.192.198
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /page/new/manhua?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 77 - 1315ms-37Mbps
+  server: 138.68.178.185
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /magnet?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 78 - 1315ms-37Mbps
+  server: 167.99.95.193
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /go.php/f/activity?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 79 - 1321ms-37Mbps
+  server: 178.62.93.76
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /feedback/pay/news?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 80 - 1323ms-37Mbps
+  server: 157.245.38.182
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /books/html/doc?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇪🇸 西班牙 (Spain) 81 - 1332ms-37Mbps
+  server: 93.93.119.91
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /archives/ajax?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇸🇬 新加坡 (Singapore) 82 - 1334ms-37Mbps
+  server: 139.59.114.19
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /channel/urls?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 83 - 1354ms-37Mbps
+  server: 46.101.81.78
+  port: 2096
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /category/api/channel?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 84 - 1366ms-37Mbps
+  server: 159.65.57.61
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /channels/wenku?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 85 - 1368ms-37Mbps
+  server: 165.232.43.156
   port: 2087
   udp: true
   type: vless
@@ -2193,7 +1361,519 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /map/ep/app?ed=2560
+    path: /star/contact/clip?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 86 - 1377ms-37Mbps
+  server: 165.232.39.213
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /movies/question?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 87 - 1381ms-37Mbps
+  server: 178.62.38.224
+  port: 2096
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /lessons/link?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 88 - 1388ms-37Mbps
+  server: 159.65.51.189
+  port: 2087
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /section/code?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇸🇬 新加坡 (Singapore) 89 - 1392ms-37Mbps
+  server: 178.128.82.93
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /discuss/doc/register?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇨🇦 加拿大 (Canada) 90 - 1409ms-37Mbps
+  server: 84.75.76.9
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /setting/retrieve?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 91 - 1414ms-37Mbps
+  server: 209.97.134.215
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /chat/p/categories?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 92 - 1414ms-37Mbps
+  server: 178.62.106.23
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /document/thread?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 93 - 1420ms-37Mbps
+  server: 165.232.39.158
+  port: 2096
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /thread/out.php/events?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 94 - 1430ms-37Mbps
+  server: 161.35.22.108
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /shows/site?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 95 - 1447ms-37Mbps
+  server: 138.68.179.125
+  port: 2096
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /season?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇯🇵 日本 (Japan) 96 - 1449ms-37Mbps
+  server: 167.179.99.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /details/file/book?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇪🇸 西班牙 (Spain) 97 - 1450ms-37Mbps
+  server: 82.223.109.250
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /data/share?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 98 - 1471ms-37Mbps
+  server: 159.223.18.82
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /events/china/about?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇨🇦 加拿大 (Canada) 99 - 1475ms-37Mbps
+  server: 185.232.205.200
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /view?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇨🇦 加拿大 (Canada) 100 - 1481ms-37Mbps
+  server: 34.175.46.70
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /lang/novel/services?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇹🇼 中国台湾 (Taiwan) 101 - 1487ms-37Mbps
+  server: 140.235.39.162
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /dl?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇨🇦 加拿大 (Canada) 102 - 1506ms-37Mbps
+  server: 195.96.132.175
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /about/games?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 103 - 1509ms-37Mbps
+  server: 207.154.213.67
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /m/movie?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇬🇧 英国 (United Kingdom) 104 - 1520ms-37Mbps
+  server: 167.172.48.224
+  port: 2096
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /project/shop?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 105 - 1537ms-37Mbps
+  server: 149.248.39.148
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /htm/player/books?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇸🇬 新加坡 (Singapore) 106 - 1537ms-37Mbps
+  server: 43.174.193.1
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /ajax/channel?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 107 - 1557ms-37Mbps
+  server: 209.38.206.230
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /en/rank/apps?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇪🇸 西班牙 (Spain) 108 - 1570ms-37Mbps
+  server: 185.232.205.100
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /group/comic?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇪🇸 西班牙 (Spain) 109 - 1571ms-37Mbps
+  server: 185.237.234.67
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /mall/knowledge/club?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇰🇷 韩国 (South Korea) 110 - 1615ms-37Mbps
+  server: 123.111.169.70
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /products?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇨🇦 加拿大 (Canada) 111 - 1635ms-37Mbps
+  server: 64.226.95.244
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /temp?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇫🇷 法国 (France) 112 - 1637ms-37Mbps
+  server: 153.56.171.97
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /friends/rank/about?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇩🇪 德国 (Germany) 113 - 1734ms-37Mbps
+  server: 46.225.31.235
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /zh-cn/seller?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇫🇮 芬兰 (Finland) 114 - 1802ms-37Mbps
+  server: 213.165.58.111
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /china/group?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇨🇦 加拿大 (Canada) 115 - 1820ms-37Mbps
+  server: 85.237.207.126
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /uploads/live/club?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇰🇷 韩国 (South Korea) 116 - 1831ms-37Mbps
+  server: 140.238.5.86
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /shows/playlist?ed=2560
+    headers:
+      Host: ilyou.lkhotrich.kdns.fr
+- name: 🇺🇸 美国 (United States) 117 - 1989ms-37Mbps
+  server: 104.com.tw
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: ilyou.lkhotrich.kdns.fr
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /documents/travel?ed=2560
     headers:
       Host: ilyou.lkhotrich.kdns.fr
 proxy-groups:
@@ -2201,284 +1881,244 @@ proxy-groups:
   type: select
   proxies:
   - AUTO
-  - 🇭🇰 中国香港 (Hong Kong) 01 - 133ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 02 - 150ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 03 - 160ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 04 - 206ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 05 - 296ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 06 - 297ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 07 - 303ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 08 - 307ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 09 - 324ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 10 - 324ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 11 - 324ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 12 - 328ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 13 - 338ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 14 - 342ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 15 - 354ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 16 - 357ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 17 - 392ms-37Mbps
-  - 🇯🇵 日本 (Japan) 18 - 462ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 19 - 505ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 20 - 521ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 21 - 582ms-37Mbps
-  - 🇯🇵 日本 (Japan) 22 - 728ms-37Mbps
-  - 🇯🇵 日本 (Japan) 23 - 764ms-37Mbps
-  - 🇯🇵 日本 (Japan) 24 - 766ms-37Mbps
-  - 🇺🇸 美国 (United States) 25 - 818ms-37Mbps
-  - 🇯🇵 日本 (Japan) 26 - 819ms-37Mbps
-  - 🇺🇸 美国 (United States) 27 - 839ms-37Mbps
-  - 🇺🇸 美国 (United States) 28 - 840ms-37Mbps
-  - 🇯🇵 日本 (Japan) 29 - 845ms-37Mbps
-  - 🇺🇸 美国 (United States) 30 - 858ms-37Mbps
-  - 🇺🇸 美国 (United States) 31 - 864ms-37Mbps
-  - 🇯🇵 日本 (Japan) 32 - 864ms-37Mbps
-  - 🇺🇸 美国 (United States) 33 - 868ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 34 - 868ms-37Mbps
-  - 🇺🇸 美国 (United States) 35 - 868ms-37Mbps
-  - 🇺🇸 美国 (United States) 36 - 876ms-37Mbps
-  - 🇯🇵 日本 (Japan) 37 - 881ms-37Mbps
-  - 🇩🇪 德国 (Germany) 38 - 882ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 39 - 887ms-37Mbps
-  - 🇯🇵 日本 (Japan) 40 - 889ms-37Mbps
-  - 🇺🇸 美国 (United States) 41 - 891ms-37Mbps
-  - 🇺🇸 美国 (United States) 42 - 892ms-37Mbps
-  - 🇯🇵 日本 (Japan) 43 - 904ms-37Mbps
-  - 🇺🇸 美国 (United States) 44 - 913ms-37Mbps
-  - 🇯🇵 日本 (Japan) 45 - 923ms-37Mbps
-  - 🇯🇵 日本 (Japan) 46 - 931ms-16Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 47 - 946ms-37Mbps
-  - 🇯🇵 日本 (Japan) 48 - 958ms-37Mbps
-  - 🇺🇸 美国 (United States) 49 - 962ms-37Mbps
-  - 🇺🇸 美国 (United States) 50 - 963ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 51 - 966ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 52 - 983ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 53 - 986ms-37Mbps
-  - 🇺🇸 美国 (United States) 54 - 989ms-37Mbps
-  - 🇩🇪 德国 (Germany) 55 - 994ms-37Mbps
-  - 🇩🇪 德国 (Germany) 56 - 1009ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 57 - 1011ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 58 - 1011ms-37Mbps
-  - 🇩🇪 德国 (Germany) 59 - 1020ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 60 - 1021ms-37Mbps
-  - 🇩🇪 德国 (Germany) 61 - 1023ms-37Mbps
-  - 🇺🇸 美国 (United States) 62 - 1025ms-37Mbps
-  - 🇯🇵 日本 (Japan) 63 - 1029ms-37Mbps
-  - 🇺🇸 美国 (United States) 64 - 1031ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 65 - 1055ms-16Mbps
-  - 🇩🇪 德国 (Germany) 66 - 1059ms-37Mbps
-  - 🇫🇷 法国 (France) 67 - 1062ms-37Mbps
-  - 🇩🇪 德国 (Germany) 68 - 1076ms-37Mbps
-  - 🇩🇪 德国 (Germany) 69 - 1077ms-37Mbps
-  - 🇩🇪 德国 (Germany) 70 - 1080ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 71 - 1083ms-37Mbps
-  - 🇩🇪 德国 (Germany) 72 - 1087ms-37Mbps
-  - 🇩🇪 德国 (Germany) 73 - 1093ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 74 - 1093ms-37Mbps
-  - 🇺🇸 美国 (United States) 75 - 1096ms-37Mbps
-  - 🇩🇪 德国 (Germany) 76 - 1099ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 77 - 1116ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 78 - 1123ms-37Mbps
-  - 🇩🇪 德国 (Germany) 79 - 1127ms-18Mbps
-  - 🇩🇪 德国 (Germany) 80 - 1132ms-37Mbps
-  - 🇩🇪 德国 (Germany) 81 - 1140ms-37Mbps
-  - 🇫🇷 法国 (France) 82 - 1147ms-37Mbps
-  - 🇩🇪 德国 (Germany) 83 - 1152ms-37Mbps
-  - 🇩🇪 德国 (Germany) 84 - 1160ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 85 - 1162ms-37Mbps
-  - 🇩🇪 德国 (Germany) 86 - 1164ms-37Mbps
-  - 🇫🇷 法国 (France) 87 - 1164ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 88 - 1170ms-37Mbps
-  - 🇫🇷 法国 (France) 89 - 1175ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 90 - 1177ms-37Mbps
-  - 🇺🇸 美国 (United States) 91 - 1180ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 92 - 1190ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 93 - 1196ms-37Mbps
-  - 🇺🇸 美国 (United States) 94 - 1200ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 95 - 1206ms-37Mbps
-  - 🇩🇪 德国 (Germany) 96 - 1208ms-37Mbps
-  - 🇳🇱 荷兰 (Netherlands) 97 - 1211ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 98 - 1217ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 99 - 1223ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 100 - 1230ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 101 - 1242ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 102 - 1248ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 103 - 1249ms-37Mbps
-  - 🇩🇪 德国 (Germany) 104 - 1253ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 105 - 1262ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 106 - 1262ms-37Mbps
-  - 🇺🇸 美国 (United States) 107 - 1264ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 108 - 1268ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 109 - 1272ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 110 - 1279ms-37Mbps
-  - 🇩🇪 德国 (Germany) 111 - 1287ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 112 - 1295ms-37Mbps
-  - 🇺🇸 美国 (United States) 113 - 1297ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 114 - 1305ms-37Mbps
-  - 🇩🇪 德国 (Germany) 115 - 1308ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 116 - 1309ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 117 - 1332ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 118 - 1358ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 119 - 1361ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 120 - 1374ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 121 - 1375ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 122 - 1376ms-37Mbps
-  - 🇩🇪 德国 (Germany) 123 - 1379ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 124 - 1382ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 125 - 1409ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 126 - 1421ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 127 - 1422ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 128 - 1440ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 129 - 1454ms-37Mbps
-  - 🇩🇪 德国 (Germany) 130 - 1482ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 131 - 1484ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 132 - 1489ms-37Mbps
-  - 🇺🇸 美国 (United States) 133 - 1497ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 134 - 1515ms-16Mbps
-  - 🇫🇮 芬兰 (Finland) 135 - 1581ms-37Mbps
-  - 🇩🇪 德国 (Germany) 136 - 1622ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 137 - 1799ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 01 - 168ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 02 - 203ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 03 - 234ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 04 - 307ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 05 - 318ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 06 - 335ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 07 - 339ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 08 - 349ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 09 - 378ms-37Mbps
+  - 🇯🇵 日本 (Japan) 10 - 402ms-37Mbps
+  - 🇯🇵 日本 (Japan) 11 - 406ms-37Mbps
+  - 🇯🇵 日本 (Japan) 12 - 408ms-37Mbps
+  - 🇯🇵 日本 (Japan) 13 - 409ms-37Mbps
+  - 🇯🇵 日本 (Japan) 14 - 418ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 15 - 422ms-37Mbps
+  - 🇯🇵 日本 (Japan) 16 - 423ms-37Mbps
+  - 🇯🇵 日本 (Japan) 17 - 424ms-37Mbps
+  - 🇯🇵 日本 (Japan) 18 - 425ms-37Mbps
+  - 🇯🇵 日本 (Japan) 19 - 447ms-37Mbps
+  - 🇯🇵 日本 (Japan) 20 - 461ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 21 - 466ms-37Mbps
+  - 🇯🇵 日本 (Japan) 22 - 474ms-37Mbps
+  - 🇯🇵 日本 (Japan) 23 - 474ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 24 - 486ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 25 - 502ms-37Mbps
+  - 🇯🇵 日本 (Japan) 26 - 524ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 27 - 653ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 28 - 766ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 29 - 771ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 30 - 840ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 31 - 861ms-37Mbps
+  - 🇺🇸 美国 (United States) 32 - 887ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 33 - 894ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 34 - 913ms-37Mbps
+  - 🇺🇸 美国 (United States) 35 - 958ms-37Mbps
+  - 🇺🇸 美国 (United States) 36 - 970ms-37Mbps
+  - 🇺🇸 美国 (United States) 37 - 979ms-37Mbps
+  - 🇺🇸 美国 (United States) 38 - 1001ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 39 - 1004ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 40 - 1028ms-37Mbps
+  - 🇺🇸 美国 (United States) 41 - 1031ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 42 - 1033ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 43 - 1055ms-37Mbps
+  - 🇺🇸 美国 (United States) 44 - 1060ms-37Mbps
+  - 🇺🇸 美国 (United States) 45 - 1107ms-37Mbps
+  - 🇩🇪 德国 (Germany) 46 - 1115ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 47 - 1125ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 48 - 1125ms-37Mbps
+  - 🇺🇸 美国 (United States) 49 - 1126ms-37Mbps
+  - 🇫🇷 法国 (France) 50 - 1129ms-37Mbps
+  - 🇩🇪 德国 (Germany) 51 - 1130ms-37Mbps
+  - 🇩🇪 德国 (Germany) 52 - 1133ms-37Mbps
+  - 🇺🇸 美国 (United States) 53 - 1141ms-17Mbps
+  - 🇩🇪 德国 (Germany) 54 - 1142ms-37Mbps
+  - 🇩🇪 德国 (Germany) 55 - 1145ms-37Mbps
+  - 🇫🇷 法国 (France) 56 - 1160ms-37Mbps
+  - 🇫🇷 法国 (France) 57 - 1182ms-37Mbps
+  - 🇩🇪 德国 (Germany) 58 - 1219ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 59 - 1225ms-16Mbps
+  - 🇫🇷 法国 (France) 60 - 1231ms-37Mbps
+  - 🇩🇪 德国 (Germany) 61 - 1231ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 62 - 1235ms-37Mbps
+  - 🇩🇪 德国 (Germany) 63 - 1247ms-37Mbps
+  - 🇩🇪 德国 (Germany) 64 - 1250ms-37Mbps
+  - 🇺🇸 美国 (United States) 65 - 1255ms-37Mbps
+  - 🇩🇪 德国 (Germany) 66 - 1258ms-37Mbps
+  - 🇩🇪 德国 (Germany) 67 - 1260ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 68 - 1272ms-8Mbps
+  - 🇩🇪 德国 (Germany) 69 - 1278ms-37Mbps
+  - 🇩🇪 德国 (Germany) 70 - 1286ms-37Mbps
+  - 🇩🇪 德国 (Germany) 71 - 1288ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 72 - 1293ms-37Mbps
+  - 🇩🇪 德国 (Germany) 73 - 1298ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 74 - 1300ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 75 - 1303ms-13Mbps
+  - 🇨🇦 加拿大 (Canada) 76 - 1314ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 77 - 1315ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 78 - 1315ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 79 - 1321ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 80 - 1323ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 81 - 1332ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 82 - 1334ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 83 - 1354ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 84 - 1366ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 85 - 1368ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 86 - 1377ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 87 - 1381ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 88 - 1388ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 89 - 1392ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 90 - 1409ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 91 - 1414ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 92 - 1414ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 93 - 1420ms-37Mbps
+  - 🇩🇪 德国 (Germany) 94 - 1430ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 95 - 1447ms-37Mbps
+  - 🇯🇵 日本 (Japan) 96 - 1449ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 97 - 1450ms-37Mbps
+  - 🇩🇪 德国 (Germany) 98 - 1471ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 99 - 1475ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 100 - 1481ms-37Mbps
+  - 🇹🇼 中国台湾 (Taiwan) 101 - 1487ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 102 - 1506ms-37Mbps
+  - 🇩🇪 德国 (Germany) 103 - 1509ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 104 - 1520ms-37Mbps
+  - 🇺🇸 美国 (United States) 105 - 1537ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 106 - 1537ms-37Mbps
+  - 🇩🇪 德国 (Germany) 107 - 1557ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 108 - 1570ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 109 - 1571ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 110 - 1615ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 111 - 1635ms-37Mbps
+  - 🇫🇷 法国 (France) 112 - 1637ms-37Mbps
+  - 🇩🇪 德国 (Germany) 113 - 1734ms-37Mbps
+  - 🇫🇮 芬兰 (Finland) 114 - 1802ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 115 - 1820ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 116 - 1831ms-37Mbps
+  - 🇺🇸 美国 (United States) 117 - 1989ms-37Mbps
 - name: AUTO
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 300
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 - 133ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 02 - 150ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 03 - 160ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 04 - 206ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 05 - 296ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 06 - 297ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 07 - 303ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 08 - 307ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 09 - 324ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 10 - 324ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 11 - 324ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 12 - 328ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 13 - 338ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 14 - 342ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 15 - 354ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 16 - 357ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 17 - 392ms-37Mbps
-  - 🇯🇵 日本 (Japan) 18 - 462ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 19 - 505ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 20 - 521ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 21 - 582ms-37Mbps
-  - 🇯🇵 日本 (Japan) 22 - 728ms-37Mbps
-  - 🇯🇵 日本 (Japan) 23 - 764ms-37Mbps
-  - 🇯🇵 日本 (Japan) 24 - 766ms-37Mbps
-  - 🇺🇸 美国 (United States) 25 - 818ms-37Mbps
-  - 🇯🇵 日本 (Japan) 26 - 819ms-37Mbps
-  - 🇺🇸 美国 (United States) 27 - 839ms-37Mbps
-  - 🇺🇸 美国 (United States) 28 - 840ms-37Mbps
-  - 🇯🇵 日本 (Japan) 29 - 845ms-37Mbps
-  - 🇺🇸 美国 (United States) 30 - 858ms-37Mbps
-  - 🇺🇸 美国 (United States) 31 - 864ms-37Mbps
-  - 🇯🇵 日本 (Japan) 32 - 864ms-37Mbps
-  - 🇺🇸 美国 (United States) 33 - 868ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 34 - 868ms-37Mbps
-  - 🇺🇸 美国 (United States) 35 - 868ms-37Mbps
-  - 🇺🇸 美国 (United States) 36 - 876ms-37Mbps
-  - 🇯🇵 日本 (Japan) 37 - 881ms-37Mbps
-  - 🇩🇪 德国 (Germany) 38 - 882ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 39 - 887ms-37Mbps
-  - 🇯🇵 日本 (Japan) 40 - 889ms-37Mbps
-  - 🇺🇸 美国 (United States) 41 - 891ms-37Mbps
-  - 🇺🇸 美国 (United States) 42 - 892ms-37Mbps
-  - 🇯🇵 日本 (Japan) 43 - 904ms-37Mbps
-  - 🇺🇸 美国 (United States) 44 - 913ms-37Mbps
-  - 🇯🇵 日本 (Japan) 45 - 923ms-37Mbps
-  - 🇯🇵 日本 (Japan) 46 - 931ms-16Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 47 - 946ms-37Mbps
-  - 🇯🇵 日本 (Japan) 48 - 958ms-37Mbps
-  - 🇺🇸 美国 (United States) 49 - 962ms-37Mbps
-  - 🇺🇸 美国 (United States) 50 - 963ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 51 - 966ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 52 - 983ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 53 - 986ms-37Mbps
-  - 🇺🇸 美国 (United States) 54 - 989ms-37Mbps
-  - 🇩🇪 德国 (Germany) 55 - 994ms-37Mbps
-  - 🇩🇪 德国 (Germany) 56 - 1009ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 57 - 1011ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 58 - 1011ms-37Mbps
-  - 🇩🇪 德国 (Germany) 59 - 1020ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 60 - 1021ms-37Mbps
-  - 🇩🇪 德国 (Germany) 61 - 1023ms-37Mbps
-  - 🇺🇸 美国 (United States) 62 - 1025ms-37Mbps
-  - 🇯🇵 日本 (Japan) 63 - 1029ms-37Mbps
-  - 🇺🇸 美国 (United States) 64 - 1031ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 65 - 1055ms-16Mbps
-  - 🇩🇪 德国 (Germany) 66 - 1059ms-37Mbps
-  - 🇫🇷 法国 (France) 67 - 1062ms-37Mbps
-  - 🇩🇪 德国 (Germany) 68 - 1076ms-37Mbps
-  - 🇩🇪 德国 (Germany) 69 - 1077ms-37Mbps
-  - 🇩🇪 德国 (Germany) 70 - 1080ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 71 - 1083ms-37Mbps
-  - 🇩🇪 德国 (Germany) 72 - 1087ms-37Mbps
-  - 🇩🇪 德国 (Germany) 73 - 1093ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 74 - 1093ms-37Mbps
-  - 🇺🇸 美国 (United States) 75 - 1096ms-37Mbps
-  - 🇩🇪 德国 (Germany) 76 - 1099ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 77 - 1116ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 78 - 1123ms-37Mbps
-  - 🇩🇪 德国 (Germany) 79 - 1127ms-18Mbps
-  - 🇩🇪 德国 (Germany) 80 - 1132ms-37Mbps
-  - 🇩🇪 德国 (Germany) 81 - 1140ms-37Mbps
-  - 🇫🇷 法国 (France) 82 - 1147ms-37Mbps
-  - 🇩🇪 德国 (Germany) 83 - 1152ms-37Mbps
-  - 🇩🇪 德国 (Germany) 84 - 1160ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 85 - 1162ms-37Mbps
-  - 🇩🇪 德国 (Germany) 86 - 1164ms-37Mbps
-  - 🇫🇷 法国 (France) 87 - 1164ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 88 - 1170ms-37Mbps
-  - 🇫🇷 法国 (France) 89 - 1175ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 90 - 1177ms-37Mbps
-  - 🇺🇸 美国 (United States) 91 - 1180ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 92 - 1190ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 93 - 1196ms-37Mbps
-  - 🇺🇸 美国 (United States) 94 - 1200ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 95 - 1206ms-37Mbps
-  - 🇩🇪 德国 (Germany) 96 - 1208ms-37Mbps
-  - 🇳🇱 荷兰 (Netherlands) 97 - 1211ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 98 - 1217ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 99 - 1223ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 100 - 1230ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 101 - 1242ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 102 - 1248ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 103 - 1249ms-37Mbps
-  - 🇩🇪 德国 (Germany) 104 - 1253ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 105 - 1262ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 106 - 1262ms-37Mbps
-  - 🇺🇸 美国 (United States) 107 - 1264ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 108 - 1268ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 109 - 1272ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 110 - 1279ms-37Mbps
-  - 🇩🇪 德国 (Germany) 111 - 1287ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 112 - 1295ms-37Mbps
-  - 🇺🇸 美国 (United States) 113 - 1297ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 114 - 1305ms-37Mbps
-  - 🇩🇪 德国 (Germany) 115 - 1308ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 116 - 1309ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 117 - 1332ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 118 - 1358ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 119 - 1361ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 120 - 1374ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 121 - 1375ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 122 - 1376ms-37Mbps
-  - 🇩🇪 德国 (Germany) 123 - 1379ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 124 - 1382ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 125 - 1409ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 126 - 1421ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 127 - 1422ms-37Mbps
-  - 🇨🇦 加拿大 (Canada) 128 - 1440ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 129 - 1454ms-37Mbps
-  - 🇩🇪 德国 (Germany) 130 - 1482ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 131 - 1484ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 132 - 1489ms-37Mbps
-  - 🇺🇸 美国 (United States) 133 - 1497ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 134 - 1515ms-16Mbps
-  - 🇫🇮 芬兰 (Finland) 135 - 1581ms-37Mbps
-  - 🇩🇪 德国 (Germany) 136 - 1622ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 137 - 1799ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 01 - 168ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 02 - 203ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 03 - 234ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 04 - 307ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 05 - 318ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 06 - 335ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 07 - 339ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 08 - 349ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 09 - 378ms-37Mbps
+  - 🇯🇵 日本 (Japan) 10 - 402ms-37Mbps
+  - 🇯🇵 日本 (Japan) 11 - 406ms-37Mbps
+  - 🇯🇵 日本 (Japan) 12 - 408ms-37Mbps
+  - 🇯🇵 日本 (Japan) 13 - 409ms-37Mbps
+  - 🇯🇵 日本 (Japan) 14 - 418ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 15 - 422ms-37Mbps
+  - 🇯🇵 日本 (Japan) 16 - 423ms-37Mbps
+  - 🇯🇵 日本 (Japan) 17 - 424ms-37Mbps
+  - 🇯🇵 日本 (Japan) 18 - 425ms-37Mbps
+  - 🇯🇵 日本 (Japan) 19 - 447ms-37Mbps
+  - 🇯🇵 日本 (Japan) 20 - 461ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 21 - 466ms-37Mbps
+  - 🇯🇵 日本 (Japan) 22 - 474ms-37Mbps
+  - 🇯🇵 日本 (Japan) 23 - 474ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 24 - 486ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 25 - 502ms-37Mbps
+  - 🇯🇵 日本 (Japan) 26 - 524ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 27 - 653ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 28 - 766ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 29 - 771ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 30 - 840ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 31 - 861ms-37Mbps
+  - 🇺🇸 美国 (United States) 32 - 887ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 33 - 894ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 34 - 913ms-37Mbps
+  - 🇺🇸 美国 (United States) 35 - 958ms-37Mbps
+  - 🇺🇸 美国 (United States) 36 - 970ms-37Mbps
+  - 🇺🇸 美国 (United States) 37 - 979ms-37Mbps
+  - 🇺🇸 美国 (United States) 38 - 1001ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 39 - 1004ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 40 - 1028ms-37Mbps
+  - 🇺🇸 美国 (United States) 41 - 1031ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 42 - 1033ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 43 - 1055ms-37Mbps
+  - 🇺🇸 美国 (United States) 44 - 1060ms-37Mbps
+  - 🇺🇸 美国 (United States) 45 - 1107ms-37Mbps
+  - 🇩🇪 德国 (Germany) 46 - 1115ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 47 - 1125ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 48 - 1125ms-37Mbps
+  - 🇺🇸 美国 (United States) 49 - 1126ms-37Mbps
+  - 🇫🇷 法国 (France) 50 - 1129ms-37Mbps
+  - 🇩🇪 德国 (Germany) 51 - 1130ms-37Mbps
+  - 🇩🇪 德国 (Germany) 52 - 1133ms-37Mbps
+  - 🇺🇸 美国 (United States) 53 - 1141ms-17Mbps
+  - 🇩🇪 德国 (Germany) 54 - 1142ms-37Mbps
+  - 🇩🇪 德国 (Germany) 55 - 1145ms-37Mbps
+  - 🇫🇷 法国 (France) 56 - 1160ms-37Mbps
+  - 🇫🇷 法国 (France) 57 - 1182ms-37Mbps
+  - 🇩🇪 德国 (Germany) 58 - 1219ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 59 - 1225ms-16Mbps
+  - 🇫🇷 法国 (France) 60 - 1231ms-37Mbps
+  - 🇩🇪 德国 (Germany) 61 - 1231ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 62 - 1235ms-37Mbps
+  - 🇩🇪 德国 (Germany) 63 - 1247ms-37Mbps
+  - 🇩🇪 德国 (Germany) 64 - 1250ms-37Mbps
+  - 🇺🇸 美国 (United States) 65 - 1255ms-37Mbps
+  - 🇩🇪 德国 (Germany) 66 - 1258ms-37Mbps
+  - 🇩🇪 德国 (Germany) 67 - 1260ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 68 - 1272ms-8Mbps
+  - 🇩🇪 德国 (Germany) 69 - 1278ms-37Mbps
+  - 🇩🇪 德国 (Germany) 70 - 1286ms-37Mbps
+  - 🇩🇪 德国 (Germany) 71 - 1288ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 72 - 1293ms-37Mbps
+  - 🇩🇪 德国 (Germany) 73 - 1298ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 74 - 1300ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 75 - 1303ms-13Mbps
+  - 🇨🇦 加拿大 (Canada) 76 - 1314ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 77 - 1315ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 78 - 1315ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 79 - 1321ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 80 - 1323ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 81 - 1332ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 82 - 1334ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 83 - 1354ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 84 - 1366ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 85 - 1368ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 86 - 1377ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 87 - 1381ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 88 - 1388ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 89 - 1392ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 90 - 1409ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 91 - 1414ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 92 - 1414ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 93 - 1420ms-37Mbps
+  - 🇩🇪 德国 (Germany) 94 - 1430ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 95 - 1447ms-37Mbps
+  - 🇯🇵 日本 (Japan) 96 - 1449ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 97 - 1450ms-37Mbps
+  - 🇩🇪 德国 (Germany) 98 - 1471ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 99 - 1475ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 100 - 1481ms-37Mbps
+  - 🇹🇼 中国台湾 (Taiwan) 101 - 1487ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 102 - 1506ms-37Mbps
+  - 🇩🇪 德国 (Germany) 103 - 1509ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 104 - 1520ms-37Mbps
+  - 🇺🇸 美国 (United States) 105 - 1537ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 106 - 1537ms-37Mbps
+  - 🇩🇪 德国 (Germany) 107 - 1557ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 108 - 1570ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 109 - 1571ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 110 - 1615ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 111 - 1635ms-37Mbps
+  - 🇫🇷 法国 (France) 112 - 1637ms-37Mbps
+  - 🇩🇪 德国 (Germany) 113 - 1734ms-37Mbps
+  - 🇫🇮 芬兰 (Finland) 114 - 1802ms-37Mbps
+  - 🇨🇦 加拿大 (Canada) 115 - 1820ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 116 - 1831ms-37Mbps
+  - 🇺🇸 美国 (United States) 117 - 1989ms-37Mbps
 rules:
 - MATCH,PROXIES
