@@ -4,41 +4,43 @@ allow-lan: true
 mode: rule
 log-level: info
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 - 318ms-13Mbps
+- name: 🇯🇵 日本 (Japan) 01 - 423ms-11Mbps
   server: 149.22.87.240
   port: 443
   udp: true
   type: ss
   cipher: aes-128-gcm
   password: shadowsocks
-- name: 🇯🇵 日本 (Japan) 02 - 322ms-15Mbps
+- name: 🇯🇵 日本 (Japan) 02 - 424ms-11Mbps
   server: 149.22.87.204
   port: 443
   udp: true
   type: ss
   cipher: aes-128-gcm
   password: shadowsocks
-- name: 🇯🇵 日本 (Japan) 03 - 383ms-15Mbps
+- name: 🇯🇵 日本 (Japan) 03 - 424ms-11Mbps
+  server: 45.32.57.118
+  port: 4433
+  udp: true
+  type: vmess
+  uuid: 35b89832-0a7c-48dd-8d1c-a2891b522195
+  alterId: 0
+  cipher: auto
+- name: 🇯🇵 日本 (Japan) 04 - 432ms-11Mbps
   server: 149.22.87.241
   port: 443
   udp: true
   type: ss
   cipher: aes-128-gcm
   password: shadowsocks
-- name: 🇯🇵 日本 (Japan) 04 - 423ms-14Mbps
-  server: 103.137.215.189
-  port: 443
+- name: 🇯🇵 日本 (Japan) 05 - 550ms-10Mbps
+  server: jp-2.gsafevpnapi.com
+  port: 31870
   udp: true
-  type: vless
-  uuid: d17a1e53-09c7-4174-aed8-033c01d39038
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: zPB0R1XcjjUCEWWXVrt4UAKXPFtFDVsrEQueuBRmKwA
-    short-id: aa76df495eafba20
-  servername: www.apple.com
-  client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 05 - 423ms-14Mbps
+  type: ss
+  cipher: aes-256-gcm
+  password: 2bf192f1-7d86-43a3-88b3-8f72b7eb5ad9
+- name: 🇯🇵 日本 (Japan) 06 - 576ms-10Mbps
   server: 154.31.114.248
   port: 50159
   udp: true
@@ -51,82 +53,14 @@ proxies:
     short-id: 091e1c5db8451757
   servername: www.cloudflare.com
   client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 06 - 445ms-14Mbps
-  server: 45.32.57.118
-  port: 4433
-  udp: true
-  type: vmess
-  uuid: 35b89832-0a7c-48dd-8d1c-a2891b522195
-  alterId: 0
-  cipher: auto
-- name: 🇯🇵 日本 (Japan) 07 - 457ms-15Mbps
-  server: 84.247.155.196
-  port: 80
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: 3eOFeNssde7PYYMv
-- name: 🇯🇵 日本 (Japan) 08 - 459ms-7Mbps
-  server: 168.138.43.75
-  port: 80
-  udp: true
-  type: vmess
-  uuid: 11c3627f-31e8-4695-dfbd-34076e2f1f5d
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /cctv13.m3u8
-    headers:
-      Host: None
-- name: 🇯🇵 日本 (Japan) 09 - 470ms-15Mbps
-  server: d3e887dc.459292.xyz
-  port: 8443
-  udp: true
-  type: hysteria2
-  password: 9b5ebb1c-5221-4381-850e-0b5eaac603e2
-  sni: localhost
-  skip-cert-verify: true
-- name: 🇯🇵 日本 (Japan) 10 - 472ms-13Mbps
-  server: jp06.459292.xyz
-  port: 8443
-  udp: true
-  type: hysteria2
-  password: 9b5ebb1c-5221-4381-850e-0b5eaac603e2
-  sni: jp06.459292.xyz
-  skip-cert-verify: true
-- name: 🇯🇵 日本 (Japan) 11 - 498ms-15Mbps
+- name: 🇯🇵 日本 (Japan) 07 - 602ms-9Mbps
   server: 84.247.155.196
   port: 443
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: 3eOFeNssde7PYYMv
-- name: 🇯🇵 日本 (Japan) 12 - 501ms-11Mbps
-  server: 3.114.220.22
-  port: 10583
-  udp: true
-  type: vless
-  uuid: 814bd064-544d-4255-a070-5705c03f6da9
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0
-    short-id: 48050fab
-  servername: www.apple.com
-  client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 13 - 513ms-11Mbps
-  server: 172.111.146.64
-  port: 80
-  udp: true
-  type: vmess
-  uuid: 05b8c783-7f59-47f9-9923-06a465679f6a
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /vmess/
-- name: 🇯🇵 日本 (Japan) 14 - 644ms-11Mbps
+- name: 🇯🇵 日本 (Japan) 08 - 632ms-5Mbps
   server: 3.114.220.22
   port: 19645
   udp: true
@@ -138,50 +72,15 @@ proxies:
     public-key: k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0
     short-id: 48050fab
   servername: www.apple.com
-  client-fingerprint: edge
-- name: 🇯🇵 日本 (Japan) 15 - 667ms-5Mbps
-  server: 3.114.220.22
-  port: 18007
-  udp: true
-  type: vless
-  uuid: 814bd064-544d-4255-a070-5705c03f6da9
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0
-    short-id: 48050fab
-  servername: www.apple.com
   client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 16 - 1003ms-1Mbps
-  server: 137.220.221.179
-  port: 443
+- name: 🇯🇵 日本 (Japan) 09 - 662ms-10Mbps
+  server: 84.247.155.196
+  port: 80
   udp: true
-  type: vless
-  uuid: a16a3336-c9ab-489f-9b85-c973f5e2cfa4
-- name: 🇯🇵 日本 (Japan) 17 - 1631ms-2Mbps
-  server: 104.21.70.21
-  port: 443
-  udp: true
-  type: vless
-  uuid: 4e4f1f70-5e56-4a76-bb9d-db087f4690c4
-  tls: true
-  servername: jp3.yohototo.top
-  skip-cert-verify: false
-  client-fingerprint: qq
-  network: ws
-  ws-opts:
-    path: /tyxyws
-    headers:
-      Host: jp3.yohototo.top
-- name: 🇯🇵 日本 (Japan) 18 - 1738ms-2Mbps
-  server: 138.3.208.26
-  port: 50160
-  udp: true
-  type: hysteria2
-  password: 184cdec28da5a09450803c8debcd2cc9
-  sni: www.bing.com
-  skip-cert-verify: true
-- name: 🇯🇵 日本 (Japan) 19 - 3005ms-12Mbps
+  type: ss
+  cipher: aes-256-gcm
+  password: 3eOFeNssde7PYYMv
+- name: 🇯🇵 日本 (Japan) 10 - 701ms-11Mbps
   server: 31.76.91.72
   port: 2087
   udp: true
@@ -196,8 +95,69 @@ proxies:
   network: grpc
   grpc-opts:
     grpc-service-name: grpc
-- name: 🇯🇵 日本 (Japan) 20 - 16593ms-0.8Mbps
-  server: oc.imfun.fun
+- name: 🇯🇵 日本 (Japan) 11 - 718ms-10Mbps
+  server: 207.148.112.220
+  port: 443
+  udp: true
+  type: vless
+  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
+  tls: true
+  servername: cdn8848.776676.xyz
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /discuss?ed=2560
+    headers:
+      Host: cdn8848.776676.xyz
+- name: 🇯🇵 日本 (Japan) 12 - 749ms-9Mbps
+  server: 210.152.85.154
+  port: 19364
+  udp: true
+  type: vless
+  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
+  tls: true
+  servername: cdn8848.776676.xyz
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /collect/user/products?ed=2560
+    headers:
+      Host: cdn8848.776676.xyz
+- name: 🇯🇵 日本 (Japan) 13 - 760ms-2Mbps
+  server: 3.114.220.22
+  port: 18007
+  udp: true
+  type: vless
+  uuid: 814bd064-544d-4255-a070-5705c03f6da9
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0
+    short-id: 48050fab
+  servername: www.apple.com
+  client-fingerprint: ios
+- name: 🇯🇵 日本 (Japan) 14 - 927ms-2Mbps
+  server: 3.114.220.22
+  port: 10583
+  udp: true
+  type: vless
+  uuid: 814bd064-544d-4255-a070-5705c03f6da9
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0
+    short-id: 48050fab
+  servername: www.apple.com
+  client-fingerprint: edge
+- name: 🇯🇵 日本 (Japan) 15 - 1070ms-0.6Mbps
+  server: 137.220.221.179
+  port: 443
+  udp: true
+  type: vless
+  uuid: a16a3336-c9ab-489f-9b85-c973f5e2cfa4
+- name: 🇯🇵 日本 (Japan) 16 - 3682ms-9Mbps
+  server: 168.110.60.104
   port: 18112
   udp: true
   type: vmess
@@ -209,50 +169,42 @@ proxy-groups:
   type: select
   proxies:
   - AUTO
-  - 🇯🇵 日本 (Japan) 01 - 318ms-13Mbps
-  - 🇯🇵 日本 (Japan) 02 - 322ms-15Mbps
-  - 🇯🇵 日本 (Japan) 03 - 383ms-15Mbps
-  - 🇯🇵 日本 (Japan) 04 - 423ms-14Mbps
-  - 🇯🇵 日本 (Japan) 05 - 423ms-14Mbps
-  - 🇯🇵 日本 (Japan) 06 - 445ms-14Mbps
-  - 🇯🇵 日本 (Japan) 07 - 457ms-15Mbps
-  - 🇯🇵 日本 (Japan) 08 - 459ms-7Mbps
-  - 🇯🇵 日本 (Japan) 09 - 470ms-15Mbps
-  - 🇯🇵 日本 (Japan) 10 - 472ms-13Mbps
-  - 🇯🇵 日本 (Japan) 11 - 498ms-15Mbps
-  - 🇯🇵 日本 (Japan) 12 - 501ms-11Mbps
-  - 🇯🇵 日本 (Japan) 13 - 513ms-11Mbps
-  - 🇯🇵 日本 (Japan) 14 - 644ms-11Mbps
-  - 🇯🇵 日本 (Japan) 15 - 667ms-5Mbps
-  - 🇯🇵 日本 (Japan) 16 - 1003ms-1Mbps
-  - 🇯🇵 日本 (Japan) 17 - 1631ms-2Mbps
-  - 🇯🇵 日本 (Japan) 18 - 1738ms-2Mbps
-  - 🇯🇵 日本 (Japan) 19 - 3005ms-12Mbps
-  - 🇯🇵 日本 (Japan) 20 - 16593ms-0.8Mbps
+  - 🇯🇵 日本 (Japan) 01 - 423ms-11Mbps
+  - 🇯🇵 日本 (Japan) 02 - 424ms-11Mbps
+  - 🇯🇵 日本 (Japan) 03 - 424ms-11Mbps
+  - 🇯🇵 日本 (Japan) 04 - 432ms-11Mbps
+  - 🇯🇵 日本 (Japan) 05 - 550ms-10Mbps
+  - 🇯🇵 日本 (Japan) 06 - 576ms-10Mbps
+  - 🇯🇵 日本 (Japan) 07 - 602ms-9Mbps
+  - 🇯🇵 日本 (Japan) 08 - 632ms-5Mbps
+  - 🇯🇵 日本 (Japan) 09 - 662ms-10Mbps
+  - 🇯🇵 日本 (Japan) 10 - 701ms-11Mbps
+  - 🇯🇵 日本 (Japan) 11 - 718ms-10Mbps
+  - 🇯🇵 日本 (Japan) 12 - 749ms-9Mbps
+  - 🇯🇵 日本 (Japan) 13 - 760ms-2Mbps
+  - 🇯🇵 日本 (Japan) 14 - 927ms-2Mbps
+  - 🇯🇵 日本 (Japan) 15 - 1070ms-0.6Mbps
+  - 🇯🇵 日本 (Japan) 16 - 3682ms-9Mbps
 - name: AUTO
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 300
   proxies:
-  - 🇯🇵 日本 (Japan) 01 - 318ms-13Mbps
-  - 🇯🇵 日本 (Japan) 02 - 322ms-15Mbps
-  - 🇯🇵 日本 (Japan) 03 - 383ms-15Mbps
-  - 🇯🇵 日本 (Japan) 04 - 423ms-14Mbps
-  - 🇯🇵 日本 (Japan) 05 - 423ms-14Mbps
-  - 🇯🇵 日本 (Japan) 06 - 445ms-14Mbps
-  - 🇯🇵 日本 (Japan) 07 - 457ms-15Mbps
-  - 🇯🇵 日本 (Japan) 08 - 459ms-7Mbps
-  - 🇯🇵 日本 (Japan) 09 - 470ms-15Mbps
-  - 🇯🇵 日本 (Japan) 10 - 472ms-13Mbps
-  - 🇯🇵 日本 (Japan) 11 - 498ms-15Mbps
-  - 🇯🇵 日本 (Japan) 12 - 501ms-11Mbps
-  - 🇯🇵 日本 (Japan) 13 - 513ms-11Mbps
-  - 🇯🇵 日本 (Japan) 14 - 644ms-11Mbps
-  - 🇯🇵 日本 (Japan) 15 - 667ms-5Mbps
-  - 🇯🇵 日本 (Japan) 16 - 1003ms-1Mbps
-  - 🇯🇵 日本 (Japan) 17 - 1631ms-2Mbps
-  - 🇯🇵 日本 (Japan) 18 - 1738ms-2Mbps
-  - 🇯🇵 日本 (Japan) 19 - 3005ms-12Mbps
-  - 🇯🇵 日本 (Japan) 20 - 16593ms-0.8Mbps
+  - 🇯🇵 日本 (Japan) 01 - 423ms-11Mbps
+  - 🇯🇵 日本 (Japan) 02 - 424ms-11Mbps
+  - 🇯🇵 日本 (Japan) 03 - 424ms-11Mbps
+  - 🇯🇵 日本 (Japan) 04 - 432ms-11Mbps
+  - 🇯🇵 日本 (Japan) 05 - 550ms-10Mbps
+  - 🇯🇵 日本 (Japan) 06 - 576ms-10Mbps
+  - 🇯🇵 日本 (Japan) 07 - 602ms-9Mbps
+  - 🇯🇵 日本 (Japan) 08 - 632ms-5Mbps
+  - 🇯🇵 日本 (Japan) 09 - 662ms-10Mbps
+  - 🇯🇵 日本 (Japan) 10 - 701ms-11Mbps
+  - 🇯🇵 日本 (Japan) 11 - 718ms-10Mbps
+  - 🇯🇵 日本 (Japan) 12 - 749ms-9Mbps
+  - 🇯🇵 日本 (Japan) 13 - 760ms-2Mbps
+  - 🇯🇵 日本 (Japan) 14 - 927ms-2Mbps
+  - 🇯🇵 日本 (Japan) 15 - 1070ms-0.6Mbps
+  - 🇯🇵 日本 (Japan) 16 - 3682ms-9Mbps
 rules:
 - MATCH,PROXIES

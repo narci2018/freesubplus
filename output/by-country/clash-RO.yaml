@@ -4,39 +4,15 @@ allow-lan: true
 mode: rule
 log-level: info
 proxies:
-- name: 🇷🇴 罗马尼亚 (Romania) 01 - 609ms-15Mbps
-  server: 205.237.109.165
-  port: 8443
-  udp: true
-  type: hysteria2
-  password: Oz_Kx9342gefwJ89x3_M9z32kzf9KJq003_s
-  sni: hopp-netherland-new.dynuddns.net
-  skip-cert-verify: true
-- name: 🇷🇴 罗马尼亚 (Romania) 02 - 663ms-14Mbps
-  server: 162.249.126.2
-  port: 8443
-  udp: true
-  type: hysteria2
-  password: 9Me_Jx935gnHx13_Nx45M_NYXe037js_Be4z
-  sni: hopp-germany-new.ddnsguru.com
-  skip-cert-verify: true
-- name: 🇷🇴 罗马尼亚 (Romania) 03 - 810ms-7Mbps
-  server: 85.204.107.171
-  port: 8443
-  udp: true
-  type: hysteria2
-  password: Jz40_mIJ934vK0_k9D3jz92_Vx48q_GHa1_sz0
-  sni: hopp-romania-new.roxa.org
-  skip-cert-verify: true
-- name: 🇷🇴 罗马尼亚 (Romania) 04 - 864ms-13Mbps
+- name: 🇷🇴 罗马尼亚 (Romania) 01 - 712ms-15Mbps
   server: 185.156.44.99
   port: 443
   udp: true
   type: hysteria2
   password: gf1:gfhysteria2024
-  sni: vk.com
+  sni: www.amazon.com
   skip-cert-verify: true
-- name: 🇷🇴 罗马尼亚 (Romania) 05 - 979ms-8Mbps
+- name: 🇷🇴 罗马尼亚 (Romania) 02 - 825ms-9Mbps
   server: 46.28.67.55
   port: 443
   udp: true
@@ -49,7 +25,14 @@ proxies:
     short-id: d06d78e974491b6e
   servername: www.cloudflare.com
   client-fingerprint: chrome
-- name: 🇷🇴 罗马尼亚 (Romania) 06 - 1772ms-2Mbps
+- name: 🇷🇴 罗马尼亚 (Romania) 03 - 1637ms-3Mbps
+  server: 154.46.31.106
+  port: 443
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: QFWzCw2uX9B9i6qAYeFBIE
+- name: 🇷🇴 罗马尼亚 (Romania) 04 - 8713ms-2Mbps
   server: bogging-eyeteeth-fly.freesocks.work
   port: 443
   udp: true
@@ -61,22 +44,18 @@ proxy-groups:
   type: select
   proxies:
   - AUTO
-  - 🇷🇴 罗马尼亚 (Romania) 01 - 609ms-15Mbps
-  - 🇷🇴 罗马尼亚 (Romania) 02 - 663ms-14Mbps
-  - 🇷🇴 罗马尼亚 (Romania) 03 - 810ms-7Mbps
-  - 🇷🇴 罗马尼亚 (Romania) 04 - 864ms-13Mbps
-  - 🇷🇴 罗马尼亚 (Romania) 05 - 979ms-8Mbps
-  - 🇷🇴 罗马尼亚 (Romania) 06 - 1772ms-2Mbps
+  - 🇷🇴 罗马尼亚 (Romania) 01 - 712ms-15Mbps
+  - 🇷🇴 罗马尼亚 (Romania) 02 - 825ms-9Mbps
+  - 🇷🇴 罗马尼亚 (Romania) 03 - 1637ms-3Mbps
+  - 🇷🇴 罗马尼亚 (Romania) 04 - 8713ms-2Mbps
 - name: AUTO
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 300
   proxies:
-  - 🇷🇴 罗马尼亚 (Romania) 01 - 609ms-15Mbps
-  - 🇷🇴 罗马尼亚 (Romania) 02 - 663ms-14Mbps
-  - 🇷🇴 罗马尼亚 (Romania) 03 - 810ms-7Mbps
-  - 🇷🇴 罗马尼亚 (Romania) 04 - 864ms-13Mbps
-  - 🇷🇴 罗马尼亚 (Romania) 05 - 979ms-8Mbps
-  - 🇷🇴 罗马尼亚 (Romania) 06 - 1772ms-2Mbps
+  - 🇷🇴 罗马尼亚 (Romania) 01 - 712ms-15Mbps
+  - 🇷🇴 罗马尼亚 (Romania) 02 - 825ms-9Mbps
+  - 🇷🇴 罗马尼亚 (Romania) 03 - 1637ms-3Mbps
+  - 🇷🇴 罗马尼亚 (Romania) 04 - 8713ms-2Mbps
 rules:
 - MATCH,PROXIES

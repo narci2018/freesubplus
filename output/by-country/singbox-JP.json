@@ -5,7 +5,7 @@
   "outbounds": [
     {
       "type": "shadowsocks",
-      "tag": "🇯🇵 日本 (Japan) 01 - 318ms-13Mbps",
+      "tag": "🇯🇵 日本 (Japan) 01 - 423ms-11Mbps",
       "server": "149.22.87.240",
       "server_port": 443,
       "method": "aes-128-gcm",
@@ -13,44 +13,39 @@
     },
     {
       "type": "shadowsocks",
-      "tag": "🇯🇵 日本 (Japan) 02 - 322ms-15Mbps",
+      "tag": "🇯🇵 日本 (Japan) 02 - 424ms-11Mbps",
       "server": "149.22.87.204",
       "server_port": 443,
       "method": "aes-128-gcm",
       "password": "shadowsocks"
     },
     {
+      "type": "vmess",
+      "tag": "🇯🇵 日本 (Japan) 03 - 424ms-11Mbps",
+      "server": "45.32.57.118",
+      "server_port": 4433,
+      "uuid": "35b89832-0a7c-48dd-8d1c-a2891b522195",
+      "security": "auto"
+    },
+    {
       "type": "shadowsocks",
-      "tag": "🇯🇵 日本 (Japan) 03 - 383ms-15Mbps",
+      "tag": "🇯🇵 日本 (Japan) 04 - 432ms-11Mbps",
       "server": "149.22.87.241",
       "server_port": 443,
       "method": "aes-128-gcm",
       "password": "shadowsocks"
     },
     {
-      "type": "vless",
-      "tag": "🇯🇵 日本 (Japan) 04 - 423ms-14Mbps",
-      "server": "103.137.215.189",
-      "server_port": 443,
-      "uuid": "d17a1e53-09c7-4174-aed8-033c01d39038",
-      "flow": "xtls-rprx-vision",
-      "tls": {
-        "enabled": true,
-        "server_name": "www.apple.com",
-        "utls": {
-          "enabled": true,
-          "fingerprint": "chrome"
-        },
-        "reality": {
-          "enabled": true,
-          "public_key": "zPB0R1XcjjUCEWWXVrt4UAKXPFtFDVsrEQueuBRmKwA",
-          "short_id": "aa76df495eafba20"
-        }
-      }
+      "type": "shadowsocks",
+      "tag": "🇯🇵 日本 (Japan) 05 - 550ms-10Mbps",
+      "server": "jp-2.gsafevpnapi.com",
+      "server_port": 31870,
+      "method": "aes-256-gcm",
+      "password": "2bf192f1-7d86-43a3-88b3-8f72b7eb5ad9"
     },
     {
       "type": "vless",
-      "tag": "🇯🇵 日本 (Japan) 05 - 423ms-14Mbps",
+      "tag": "🇯🇵 日本 (Japan) 06 - 576ms-10Mbps",
       "server": "154.31.114.248",
       "server_port": 50159,
       "uuid": "d56624b2-35bb-468c-9b2a-e0b0df7230c1",
@@ -70,63 +65,8 @@
       }
     },
     {
-      "type": "vmess",
-      "tag": "🇯🇵 日本 (Japan) 06 - 445ms-14Mbps",
-      "server": "45.32.57.118",
-      "server_port": 4433,
-      "uuid": "35b89832-0a7c-48dd-8d1c-a2891b522195",
-      "security": "auto"
-    },
-    {
       "type": "shadowsocks",
-      "tag": "🇯🇵 日本 (Japan) 07 - 457ms-15Mbps",
-      "server": "84.247.155.196",
-      "server_port": 80,
-      "method": "aes-256-gcm",
-      "password": "3eOFeNssde7PYYMv"
-    },
-    {
-      "type": "vmess",
-      "tag": "🇯🇵 日本 (Japan) 08 - 459ms-7Mbps",
-      "server": "168.138.43.75",
-      "server_port": 80,
-      "uuid": "11c3627f-31e8-4695-dfbd-34076e2f1f5d",
-      "security": "auto",
-      "transport": {
-        "type": "ws",
-        "path": "/cctv13.m3u8",
-        "headers": {
-          "Host": "None"
-        }
-      }
-    },
-    {
-      "type": "hysteria2",
-      "tag": "🇯🇵 日本 (Japan) 09 - 470ms-15Mbps",
-      "server": "d3e887dc.459292.xyz",
-      "server_port": 8443,
-      "password": "9b5ebb1c-5221-4381-850e-0b5eaac603e2",
-      "tls": {
-        "enabled": true,
-        "server_name": "localhost",
-        "insecure": true
-      }
-    },
-    {
-      "type": "hysteria2",
-      "tag": "🇯🇵 日本 (Japan) 10 - 472ms-13Mbps",
-      "server": "jp06.459292.xyz",
-      "server_port": 8443,
-      "password": "9b5ebb1c-5221-4381-850e-0b5eaac603e2",
-      "tls": {
-        "enabled": true,
-        "server_name": "jp06.459292.xyz",
-        "insecure": true
-      }
-    },
-    {
-      "type": "shadowsocks",
-      "tag": "🇯🇵 日本 (Japan) 11 - 498ms-15Mbps",
+      "tag": "🇯🇵 日本 (Japan) 07 - 602ms-9Mbps",
       "server": "84.247.155.196",
       "server_port": 443,
       "method": "aes-256-gcm",
@@ -134,40 +74,7 @@
     },
     {
       "type": "vless",
-      "tag": "🇯🇵 日本 (Japan) 12 - 501ms-11Mbps",
-      "server": "3.114.220.22",
-      "server_port": 10583,
-      "uuid": "814bd064-544d-4255-a070-5705c03f6da9",
-      "flow": "xtls-rprx-vision",
-      "tls": {
-        "enabled": true,
-        "server_name": "www.apple.com",
-        "utls": {
-          "enabled": true,
-          "fingerprint": "chrome"
-        },
-        "reality": {
-          "enabled": true,
-          "public_key": "k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0",
-          "short_id": "48050fab"
-        }
-      }
-    },
-    {
-      "type": "vmess",
-      "tag": "🇯🇵 日本 (Japan) 13 - 513ms-11Mbps",
-      "server": "172.111.146.64",
-      "server_port": 80,
-      "uuid": "05b8c783-7f59-47f9-9923-06a465679f6a",
-      "security": "auto",
-      "transport": {
-        "type": "ws",
-        "path": "/vmess/"
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "🇯🇵 日本 (Japan) 14 - 644ms-11Mbps",
+      "tag": "🇯🇵 日本 (Japan) 08 - 632ms-5Mbps",
       "server": "3.114.220.22",
       "server_port": 19645,
       "uuid": "814bd064-544d-4255-a070-5705c03f6da9",
@@ -177,27 +84,6 @@
         "server_name": "www.apple.com",
         "utls": {
           "enabled": true,
-          "fingerprint": "edge"
-        },
-        "reality": {
-          "enabled": true,
-          "public_key": "k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0",
-          "short_id": "48050fab"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "🇯🇵 日本 (Japan) 15 - 667ms-5Mbps",
-      "server": "3.114.220.22",
-      "server_port": 18007,
-      "uuid": "814bd064-544d-4255-a070-5705c03f6da9",
-      "flow": "xtls-rprx-vision",
-      "tls": {
-        "enabled": true,
-        "server_name": "www.apple.com",
-        "utls": {
-          "enabled": true,
           "fingerprint": "chrome"
         },
         "reality": {
@@ -208,50 +94,16 @@
       }
     },
     {
-      "type": "vless",
-      "tag": "🇯🇵 日本 (Japan) 16 - 1003ms-1Mbps",
-      "server": "137.220.221.179",
-      "server_port": 443,
-      "uuid": "a16a3336-c9ab-489f-9b85-c973f5e2cfa4"
+      "type": "shadowsocks",
+      "tag": "🇯🇵 日本 (Japan) 09 - 662ms-10Mbps",
+      "server": "84.247.155.196",
+      "server_port": 80,
+      "method": "aes-256-gcm",
+      "password": "3eOFeNssde7PYYMv"
     },
     {
       "type": "vless",
-      "tag": "🇯🇵 日本 (Japan) 17 - 1631ms-2Mbps",
-      "server": "104.21.70.21",
-      "server_port": 443,
-      "uuid": "4e4f1f70-5e56-4a76-bb9d-db087f4690c4",
-      "tls": {
-        "enabled": true,
-        "server_name": "jp3.yohototo.top",
-        "insecure": false,
-        "utls": {
-          "enabled": true,
-          "fingerprint": "qq"
-        }
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/tyxyws",
-        "headers": {
-          "Host": "jp3.yohototo.top"
-        }
-      }
-    },
-    {
-      "type": "hysteria2",
-      "tag": "🇯🇵 日本 (Japan) 18 - 1738ms-2Mbps",
-      "server": "138.3.208.26",
-      "server_port": 50160,
-      "password": "184cdec28da5a09450803c8debcd2cc9",
-      "tls": {
-        "enabled": true,
-        "server_name": "www.bing.com",
-        "insecure": true
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "🇯🇵 日本 (Japan) 19 - 3005ms-12Mbps",
+      "tag": "🇯🇵 日本 (Japan) 10 - 701ms-11Mbps",
       "server": "31.76.91.72",
       "server_port": 2087,
       "uuid": "524e00ce-ed89-481d-b4a4-6d7017f884e3",
@@ -274,9 +126,100 @@
       }
     },
     {
+      "type": "vless",
+      "tag": "🇯🇵 日本 (Japan) 11 - 718ms-10Mbps",
+      "server": "207.148.112.220",
+      "server_port": 443,
+      "uuid": "d342d11e-d424-4583-b36e-524ab1f0afa4",
+      "tls": {
+        "enabled": true,
+        "server_name": "cdn8848.776676.xyz",
+        "insecure": false,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/discuss?ed=2560",
+        "headers": {
+          "Host": "cdn8848.776676.xyz"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "🇯🇵 日本 (Japan) 12 - 749ms-9Mbps",
+      "server": "210.152.85.154",
+      "server_port": 19364,
+      "uuid": "d342d11e-d424-4583-b36e-524ab1f0afa4",
+      "tls": {
+        "enabled": true,
+        "server_name": "cdn8848.776676.xyz",
+        "insecure": false
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/collect/user/products?ed=2560",
+        "headers": {
+          "Host": "cdn8848.776676.xyz"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "🇯🇵 日本 (Japan) 13 - 760ms-2Mbps",
+      "server": "3.114.220.22",
+      "server_port": 18007,
+      "uuid": "814bd064-544d-4255-a070-5705c03f6da9",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.apple.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "ios"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0",
+          "short_id": "48050fab"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "🇯🇵 日本 (Japan) 14 - 927ms-2Mbps",
+      "server": "3.114.220.22",
+      "server_port": 10583,
+      "uuid": "814bd064-544d-4255-a070-5705c03f6da9",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.apple.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "edge"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0",
+          "short_id": "48050fab"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "🇯🇵 日本 (Japan) 15 - 1070ms-0.6Mbps",
+      "server": "137.220.221.179",
+      "server_port": 443,
+      "uuid": "a16a3336-c9ab-489f-9b85-c973f5e2cfa4"
+    },
+    {
       "type": "vmess",
-      "tag": "🇯🇵 日本 (Japan) 20 - 16593ms-0.8Mbps",
-      "server": "oc.imfun.fun",
+      "tag": "🇯🇵 日本 (Japan) 16 - 3682ms-9Mbps",
+      "server": "168.110.60.104",
       "server_port": 18112,
       "uuid": "ad45f8f6-0f0a-4cc4-b907-c4582407dc94",
       "security": "auto"
@@ -286,52 +229,44 @@
       "tag": "select",
       "outbounds": [
         "auto",
-        "🇯🇵 日本 (Japan) 01 - 318ms-13Mbps",
-        "🇯🇵 日本 (Japan) 02 - 322ms-15Mbps",
-        "🇯🇵 日本 (Japan) 03 - 383ms-15Mbps",
-        "🇯🇵 日本 (Japan) 04 - 423ms-14Mbps",
-        "🇯🇵 日本 (Japan) 05 - 423ms-14Mbps",
-        "🇯🇵 日本 (Japan) 06 - 445ms-14Mbps",
-        "🇯🇵 日本 (Japan) 07 - 457ms-15Mbps",
-        "🇯🇵 日本 (Japan) 08 - 459ms-7Mbps",
-        "🇯🇵 日本 (Japan) 09 - 470ms-15Mbps",
-        "🇯🇵 日本 (Japan) 10 - 472ms-13Mbps",
-        "🇯🇵 日本 (Japan) 11 - 498ms-15Mbps",
-        "🇯🇵 日本 (Japan) 12 - 501ms-11Mbps",
-        "🇯🇵 日本 (Japan) 13 - 513ms-11Mbps",
-        "🇯🇵 日本 (Japan) 14 - 644ms-11Mbps",
-        "🇯🇵 日本 (Japan) 15 - 667ms-5Mbps",
-        "🇯🇵 日本 (Japan) 16 - 1003ms-1Mbps",
-        "🇯🇵 日本 (Japan) 17 - 1631ms-2Mbps",
-        "🇯🇵 日本 (Japan) 18 - 1738ms-2Mbps",
-        "🇯🇵 日本 (Japan) 19 - 3005ms-12Mbps",
-        "🇯🇵 日本 (Japan) 20 - 16593ms-0.8Mbps"
+        "🇯🇵 日本 (Japan) 01 - 423ms-11Mbps",
+        "🇯🇵 日本 (Japan) 02 - 424ms-11Mbps",
+        "🇯🇵 日本 (Japan) 03 - 424ms-11Mbps",
+        "🇯🇵 日本 (Japan) 04 - 432ms-11Mbps",
+        "🇯🇵 日本 (Japan) 05 - 550ms-10Mbps",
+        "🇯🇵 日本 (Japan) 06 - 576ms-10Mbps",
+        "🇯🇵 日本 (Japan) 07 - 602ms-9Mbps",
+        "🇯🇵 日本 (Japan) 08 - 632ms-5Mbps",
+        "🇯🇵 日本 (Japan) 09 - 662ms-10Mbps",
+        "🇯🇵 日本 (Japan) 10 - 701ms-11Mbps",
+        "🇯🇵 日本 (Japan) 11 - 718ms-10Mbps",
+        "🇯🇵 日本 (Japan) 12 - 749ms-9Mbps",
+        "🇯🇵 日本 (Japan) 13 - 760ms-2Mbps",
+        "🇯🇵 日本 (Japan) 14 - 927ms-2Mbps",
+        "🇯🇵 日本 (Japan) 15 - 1070ms-0.6Mbps",
+        "🇯🇵 日本 (Japan) 16 - 3682ms-9Mbps"
       ]
     },
     {
       "type": "urltest",
       "tag": "auto",
       "outbounds": [
-        "🇯🇵 日本 (Japan) 01 - 318ms-13Mbps",
-        "🇯🇵 日本 (Japan) 02 - 322ms-15Mbps",
-        "🇯🇵 日本 (Japan) 03 - 383ms-15Mbps",
-        "🇯🇵 日本 (Japan) 04 - 423ms-14Mbps",
-        "🇯🇵 日本 (Japan) 05 - 423ms-14Mbps",
-        "🇯🇵 日本 (Japan) 06 - 445ms-14Mbps",
-        "🇯🇵 日本 (Japan) 07 - 457ms-15Mbps",
-        "🇯🇵 日本 (Japan) 08 - 459ms-7Mbps",
-        "🇯🇵 日本 (Japan) 09 - 470ms-15Mbps",
-        "🇯🇵 日本 (Japan) 10 - 472ms-13Mbps",
-        "🇯🇵 日本 (Japan) 11 - 498ms-15Mbps",
-        "🇯🇵 日本 (Japan) 12 - 501ms-11Mbps",
-        "🇯🇵 日本 (Japan) 13 - 513ms-11Mbps",
-        "🇯🇵 日本 (Japan) 14 - 644ms-11Mbps",
-        "🇯🇵 日本 (Japan) 15 - 667ms-5Mbps",
-        "🇯🇵 日本 (Japan) 16 - 1003ms-1Mbps",
-        "🇯🇵 日本 (Japan) 17 - 1631ms-2Mbps",
-        "🇯🇵 日本 (Japan) 18 - 1738ms-2Mbps",
-        "🇯🇵 日本 (Japan) 19 - 3005ms-12Mbps",
-        "🇯🇵 日本 (Japan) 20 - 16593ms-0.8Mbps"
+        "🇯🇵 日本 (Japan) 01 - 423ms-11Mbps",
+        "🇯🇵 日本 (Japan) 02 - 424ms-11Mbps",
+        "🇯🇵 日本 (Japan) 03 - 424ms-11Mbps",
+        "🇯🇵 日本 (Japan) 04 - 432ms-11Mbps",
+        "🇯🇵 日本 (Japan) 05 - 550ms-10Mbps",
+        "🇯🇵 日本 (Japan) 06 - 576ms-10Mbps",
+        "🇯🇵 日本 (Japan) 07 - 602ms-9Mbps",
+        "🇯🇵 日本 (Japan) 08 - 632ms-5Mbps",
+        "🇯🇵 日本 (Japan) 09 - 662ms-10Mbps",
+        "🇯🇵 日本 (Japan) 10 - 701ms-11Mbps",
+        "🇯🇵 日本 (Japan) 11 - 718ms-10Mbps",
+        "🇯🇵 日本 (Japan) 12 - 749ms-9Mbps",
+        "🇯🇵 日本 (Japan) 13 - 760ms-2Mbps",
+        "🇯🇵 日本 (Japan) 14 - 927ms-2Mbps",
+        "🇯🇵 日本 (Japan) 15 - 1070ms-0.6Mbps",
+        "🇯🇵 日本 (Japan) 16 - 3682ms-9Mbps"
       ],
       "url": "https://www.gstatic.com/generate_204"
     },

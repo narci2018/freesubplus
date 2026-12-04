@@ -4,30 +4,30 @@ allow-lan: true
 mode: rule
 log-level: info
 proxies:
-- name: 🇸🇨 塞舌尔 (Seychelles) 01 - 803ms-0.7Mbps
-  server: 156.226.168.221
-  port: 35193
+- name: 🇨🇿 捷克 (Czech) 01 - 695ms-7Mbps
+  server: 31.76.7.154
+  port: 7443
   udp: true
   type: vless
-  uuid: 35cbae61-ee10-4cb9-abb8-4950b35e9851
+  uuid: d7cad038-0c3f-4cce-8f8a-36464aaf66c0
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: d_pn_DMaIxhCkNh80h0Mc7nP94hrlN--I8liOIREDxE
-    short-id: e8daed2d
-  servername: www.apple.com
+    public-key: 1MLoHw7RVkGefh7XUyuGg4ndxwv4vDU9en-f9JxpXRQ
+    short-id: d2061bb1
+  servername: ya.ru
   client-fingerprint: chrome
 proxy-groups:
 - name: PROXIES
   type: select
   proxies:
   - AUTO
-  - 🇸🇨 塞舌尔 (Seychelles) 01 - 803ms-0.7Mbps
+  - 🇨🇿 捷克 (Czech) 01 - 695ms-7Mbps
 - name: AUTO
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 300
   proxies:
-  - 🇸🇨 塞舌尔 (Seychelles) 01 - 803ms-0.7Mbps
+  - 🇨🇿 捷克 (Czech) 01 - 695ms-7Mbps
 rules:
 - MATCH,PROXIES

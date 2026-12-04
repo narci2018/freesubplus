@@ -4,29 +4,21 @@ allow-lan: true
 mode: rule
 log-level: info
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 - 131ms-35Mbps
-  server: 108.162.198.178
-  port: 8080
+- name: 🇸🇬 新加坡 (Singapore) 01 - 610ms-7Mbps
+  server: 168.138.161.88
+  port: 56927
   udp: true
-  type: vless
-  uuid: 47fcef29-ab4e-4aa6-932b-d95a18f28a4e
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: 8nj2r.2k8t.f88.hh.vavava.kdns.fr
-- name: 🇸🇬 新加坡 (Singapore) 02 - 147ms-76Mbps
-  server: 172.64.32.108
-  port: 2052
+  type: ss
+  cipher: 2022-blake3-chacha20-poly1305
+  password: 760pNumYNb9c8Y7crKHqib5hYJ5CRYyzrdLhcnea8wc=
+- name: 🇸🇬 新加坡 (Singapore) 02 - 620ms-7Mbps
+  server: 167.150.100.115
+  port: 27755
   udp: true
-  type: vless
-  uuid: 47fcef29-ab4e-4aa6-932b-d95a18f28a4e
-  network: ws
-  ws-opts:
-    path: '/?ed=2560security=tls '
-    headers:
-      Host: 8nj2r.2k8t.f88.hh.vavava.kdns.fr
-- name: 🇸🇬 新加坡 (Singapore) 03 - 509ms-10Mbps
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: fnvo82p9y4AKykZXyIFtnodFy6fQmWnVlI2SvGleOB0=
+- name: 🇸🇬 新加坡 (Singapore) 03 - 649ms-8Mbps
   server: 149.88.23.207
   port: 18000
   udp: true
@@ -34,14 +26,14 @@ proxies:
   uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
   alterId: 0
   cipher: auto
-- name: 🇸🇬 新加坡 (Singapore) 04 - 513ms-9Mbps
-  server: 167.150.100.115
-  port: 27755
+- name: 🇸🇬 新加坡 (Singapore) 04 - 691ms-7Mbps
+  server: 194.233.74.160
+  port: 2342
   udp: true
   type: ss
-  cipher: 2022-blake3-aes-256-gcm
-  password: fnvo82p9y4AKykZXyIFtnodFy6fQmWnVlI2SvGleOB0=
-- name: 🇸🇬 新加坡 (Singapore) 05 - 539ms-10Mbps
+  cipher: chacha20-ietf-poly1305
+  password: XV4bvaJIWoxl3IYEC1e6W7
+- name: 🇸🇬 新加坡 (Singapore) 05 - 748ms-8Mbps
   server: 149.88.23.202
   port: 18000
   udp: true
@@ -49,27 +41,15 @@ proxies:
   uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
   alterId: 0
   cipher: auto
-- name: 🇸🇬 新加坡 (Singapore) 06 - 562ms-7Mbps
-  server: 176.97.64.144
-  port: 8388
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: TFElG2FVqyqG
-- name: 🇸🇬 新加坡 (Singapore) 07 - 678ms-8Mbps
-  server: 91.192.81.214
+- name: 🇸🇬 新加坡 (Singapore) 06 - 835ms-8Mbps
+  server: 13.212.32.171
   port: 443
   udp: true
-  type: vless
-  uuid: 607801ac-dbdd-4938-a167-129015d9978e
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: bMcyxNueltQhz5Kuxcf8odDStWHowYfLhKNdCbUweDc
-    short-id: d1742269
-  servername: www.cloudflare.com
-  client-fingerprint: random
-- name: 🇸🇬 新加坡 (Singapore) 08 - 686ms-8Mbps
+  type: hysteria2
+  password: qQe1z5kU8kN6SlKnDt9Ru3Qp
+  sni: vpn-sg-001.fastervpn.world
+  skip-cert-verify: true
+- name: 🇸🇬 新加坡 (Singapore) 07 - 843ms-7Mbps
   server: 217.217.254.126
   port: 2053
   udp: true
@@ -80,53 +60,8 @@ proxies:
     public-key: VzRjuHwcY-nLqkEIJS4S1CpButKc90Bh0gDbphyZ0Tw
     short-id: 87829de0e2bb82cb
   servername: www.cloudflare.com
-  client-fingerprint: firefox
-- name: 🇸🇬 新加坡 (Singapore) 09 - 702ms-9Mbps
-  server: 54.151.142.26
-  port: 443
-  udp: true
-  type: hysteria2
-  password: qQe1z5kU8kN6SlKnDt9Ru3Qp
-  sni: speedtest.tinkoff.ru
-  skip-cert-verify: true
-- name: 🇸🇬 新加坡 (Singapore) 10 - 705ms-9Mbps
-  server: 13.212.83.43
-  port: 443
-  udp: true
-  type: hysteria2
-  password: qQe1z5kU8kN6SlKnDt9Ru3Qp
-  sni: vpn-sg-001.fastervpn.world
-  skip-cert-verify: true
-- name: 🇸🇬 新加坡 (Singapore) 11 - 710ms-9Mbps
-  server: 47.129.189.148
-  port: 443
-  udp: true
-  type: hysteria2
-  password: qQe1z5kU8kN6SlKnDt9Ru3Qp
-  sni: vpn-sg-001.fastervpn.world
-  skip-cert-verify: true
-- name: 🇸🇬 新加坡 (Singapore) 12 - 716ms-8Mbps
-  server: 163.128.99.36
-  port: 443
-  udp: true
-  type: vless
-  uuid: 1a049739-b873-4242-9a2b-239951eb2dd3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 4S52pKhsJA4gK-_MLW8_R8TTeZsS4pH7ef6St-aKVBQ
-    short-id: ab1df8505f6e0072
-  servername: www.apple.com
-  client-fingerprint: safari
-- name: 🇸🇬 新加坡 (Singapore) 13 - 718ms-9Mbps
-  server: 47.129.241.226
-  port: 443
-  udp: true
-  type: hysteria2
-  password: qQe1z5kU8kN6SlKnDt9Ru3Qp
-  sni: vpn-sg-001.fastervpn.world
-  skip-cert-verify: true
-- name: 🇸🇬 新加坡 (Singapore) 14 - 722ms-9Mbps
+  client-fingerprint: chrome
+- name: 🇸🇬 新加坡 (Singapore) 08 - 858ms-7Mbps
   server: 146.235.16.130
   port: 19825
   udp: true
@@ -138,42 +73,29 @@ proxies:
     public-key: GvvkY8xYb9QjvwvzYq_uNC4tOGd0DCxRnz6770-xgkI
     short-id: 6ba85179e30d4fc2
   servername: sg2-8sb.6121999.dpdns.org
-  client-fingerprint: ''
-- name: 🇸🇬 新加坡 (Singapore) 15 - 727ms-9Mbps
-  server: 13.212.32.171
-  port: 443
+  client-fingerprint: chrome
+- name: 🇸🇬 新加坡 (Singapore) 09 - 874ms-3Mbps
+  server: sg-1.gsafevpnapi.com
+  port: 20270
+  udp: true
+  type: vless
+  uuid: c80d9d87-0aa6-4b45-9673-7a9d1e5e4d6b
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: q78tZmuaXQTsrrjZtjjRDtoni6tzN-HhXcAY-iT5zF0
+    short-id: fc13d6208ebbae16
+  servername: www.yahoo.com
+  client-fingerprint: chrome
+- name: 🇸🇬 新加坡 (Singapore) 10 - 937ms-5Mbps
+  server: 138.2.73.238
+  port: 50160
   udp: true
   type: hysteria2
-  password: qQe1z5kU8kN6SlKnDt9Ru3Qp
-  sni: vpn-sg-001.fastervpn.world
+  password: f87376e17da040ed04c9665ce8972930
+  sni: 138.2.73.238
   skip-cert-verify: true
-- name: 🇸🇬 新加坡 (Singapore) 16 - 749ms-6Mbps
-  server: 46.137.202.178
-  port: 12512
-  udp: true
-  type: vless
-  uuid: 2a6c617d-98e4-49c3-95ab-76f02fcf0150
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: sO0RBMr_l8TLtZaYBX8n3NdI9AtaugUqJpCR1szNsyA
-    short-id: e692a8250d2e2fd0
-  servername: www.intel.com
-  client-fingerprint: random
-- name: 🇸🇬 新加坡 (Singapore) 17 - 752ms-9Mbps
-  server: 1sg001.344211.cc
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 9b5ebb1c-5221-4381-850e-0b5eaac603e2
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 2a0ONLRiBeHJdr9qCruq5tPVf8_3c4fmZsg7YQorFSE
-    short-id: 04d59340
-  servername: www.python.org
-  client-fingerprint: firefox
-- name: 🇸🇬 新加坡 (Singapore) 18 - 757ms-7Mbps
+- name: 🇸🇬 新加坡 (Singapore) 11 - 992ms-2Mbps
   server: 3.0.111.82
   port: 12972
   udp: true
@@ -185,21 +107,118 @@ proxies:
     public-key: k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0
     short-id: 48050fab
   servername: www.apple.com
-  client-fingerprint: firefox
-- name: 🇸🇬 新加坡 (Singapore) 19 - 854ms-0.9Mbps
-  server: 54.251.224.5
-  port: 26017
+  client-fingerprint: edge
+- name: 🇸🇬 新加坡 (Singapore) 12 - 1049ms-7Mbps
+  server: 103.137.22.71
+  port: 443
   udp: true
   type: vless
-  uuid: d318cdac-0033-4b6e-98bf-35116e79c93f
+  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
+  tls: true
+  servername: cdn8848.776676.xyz
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /register?ed=2560
+    headers:
+      Host: cdn8848.776676.xyz
+- name: 🇸🇬 新加坡 (Singapore) 13 - 1121ms-1Mbps
+  server: 3.0.111.82
+  port: 17623
+  udp: true
+  type: vless
+  uuid: 814bd064-544d-4255-a070-5705c03f6da9
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: cy4ePzAdSz4pqRmAXXchMIgSoSKo8qjq2qLk5805LRA
-    short-id: af1c2e33b0c7dad7
-  servername: www.amd.com
-  client-fingerprint: firefox
-- name: 🇸🇬 新加坡 (Singapore) 20 - 876ms-6Mbps
+    public-key: k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0
+    short-id: 48050fab
+  servername: www.apple.com
+  client-fingerprint: edge
+- name: 🇸🇬 新加坡 (Singapore) 14 - 1124ms-6Mbps
+  server: 68.64.179.129
+  port: 443
+  udp: true
+  type: vless
+  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
+  tls: true
+  servername: cdn8848.776676.xyz
+  skip-cert-verify: false
+  client-fingerprint: android
+  network: ws
+  ws-opts:
+    path: /code?ed=2560
+    headers:
+      Host: cdn8848.776676.xyz
+- name: 🇸🇬 新加坡 (Singapore) 15 - 1150ms-7Mbps
+  server: 140.245.38.33
+  port: 2096
+  udp: true
+  type: vless
+  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
+  tls: true
+  servername: cdn8848.776676.xyz
+  skip-cert-verify: true
+  network: ws
+  ws-opts:
+    path: /class/season
+    headers:
+      Host: cdn8848.776676.xyz
+- name: 🇸🇬 新加坡 (Singapore) 16 - 1189ms-1Mbps
+  server: 45.77.241.190
+  port: 8441
+  udp: true
+  type: vless
+  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
+  tls: true
+  servername: cdn8848.776676.xyz
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /act/company/intro
+    headers:
+      Host: cdn8848.776676.xyz
+- name: 🇸🇬 新加坡 (Singapore) 17 - 1423ms-2Mbps
+  server: 141.193.213.20
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 29c3dd6b-b164-40ca-a0d5-f06aca52a8b2
+  tls: true
+  servername: u.srilankangrill.online
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: u.srilankangrill.online
+- name: 🇸🇬 新加坡 (Singapore) 18 - 1796ms-8Mbps
+  server: 170.114.46.6
+  port: 80
+  udp: true
+  type: vless
+  uuid: b8d8a5b0-867f-4491-b4e4-30edc04bb10e
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: u.srilankangrill.online
+- name: 🇸🇬 新加坡 (Singapore) 19 - 2087ms-8Mbps
+  server: 104.16.10.100
+  port: 443
+  udp: true
+  type: vless
+  uuid: b8d8a5b0-867f-4491-b4e4-30edc04bb10e
+  tls: true
+  servername: u.srilankangrill.online
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: u.srilankangrill.online
+- name: 🇸🇬 新加坡 (Singapore) 20 - 2269ms-2Mbps
   server: 3.0.111.82
   port: 10574
   udp: true
@@ -211,123 +230,66 @@ proxies:
     public-key: k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0
     short-id: 48050fab
   servername: www.apple.com
-  client-fingerprint: chrome
-- name: 🇸🇬 新加坡 (Singapore) 21 - 983ms-10Mbps
-  server: 141.193.213.21
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 29c3dd6b-b164-40ca-a0d5-f06aca52a8b2
-  tls: true
-  servername: u.srilankangrill.online
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: u.srilankangrill.online
-- name: 🇸🇬 新加坡 (Singapore) 22 - 984ms-10Mbps
-  server: support.zoom.us
-  port: 80
-  udp: true
-  type: vless
-  uuid: b8d8a5b0-867f-4491-b4e4-30edc04bb10e
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: u.srilankangrill.online
-- name: 🇸🇬 新加坡 (Singapore) 23 - 1021ms-13Mbps
-  server: sg1.xiaoliyu.cyou
-  port: 1933
-  udp: true
-  type: hysteria2
-  password: 19f72087-4591-4d72-930b-2697078ec2be
-  sni: sg1.xiaoliyu.cyou
-  skip-cert-verify: true
-- name: 🇸🇬 新加坡 (Singapore) 24 - 1200ms-8Mbps
-  server: 104.17.52.155
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 65c56e1f-5c41-40bc-b0b5-9346772476ca
-  tls: true
-  servername: singapore.36109178.xyz
-  skip-cert-verify: false
   client-fingerprint: edge
-  network: ws
-  ws-opts:
-    path: /static/media/video-chunk.f4v
-    headers:
-      Host: singapore.36109178.xyz
-- name: 🇸🇬 新加坡 (Singapore) 25 - 2405ms-6Mbps
-  server: 138.2.73.238
-  port: 50160
+- name: 🇸🇬 新加坡 (Singapore) 21 - 6279ms-3Mbps
+  server: cloud.lakshan.us
+  port: 119
   udp: true
-  type: hysteria2
-  password: f87376e17da040ed04c9665ce8972930
-  sni: 138.2.73.238
+  type: trojan
+  password: skynet
+  sni: cloud.lakshan.us
   skip-cert-verify: true
 proxy-groups:
 - name: PROXIES
   type: select
   proxies:
   - AUTO
-  - 🇸🇬 新加坡 (Singapore) 01 - 131ms-35Mbps
-  - 🇸🇬 新加坡 (Singapore) 02 - 147ms-76Mbps
-  - 🇸🇬 新加坡 (Singapore) 03 - 509ms-10Mbps
-  - 🇸🇬 新加坡 (Singapore) 04 - 513ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 05 - 539ms-10Mbps
-  - 🇸🇬 新加坡 (Singapore) 06 - 562ms-7Mbps
-  - 🇸🇬 新加坡 (Singapore) 07 - 678ms-8Mbps
-  - 🇸🇬 新加坡 (Singapore) 08 - 686ms-8Mbps
-  - 🇸🇬 新加坡 (Singapore) 09 - 702ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 10 - 705ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 11 - 710ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 12 - 716ms-8Mbps
-  - 🇸🇬 新加坡 (Singapore) 13 - 718ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 14 - 722ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 15 - 727ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 16 - 749ms-6Mbps
-  - 🇸🇬 新加坡 (Singapore) 17 - 752ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 18 - 757ms-7Mbps
-  - 🇸🇬 新加坡 (Singapore) 19 - 854ms-0.9Mbps
-  - 🇸🇬 新加坡 (Singapore) 20 - 876ms-6Mbps
-  - 🇸🇬 新加坡 (Singapore) 21 - 983ms-10Mbps
-  - 🇸🇬 新加坡 (Singapore) 22 - 984ms-10Mbps
-  - 🇸🇬 新加坡 (Singapore) 23 - 1021ms-13Mbps
-  - 🇸🇬 新加坡 (Singapore) 24 - 1200ms-8Mbps
-  - 🇸🇬 新加坡 (Singapore) 25 - 2405ms-6Mbps
+  - 🇸🇬 新加坡 (Singapore) 01 - 610ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 02 - 620ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 03 - 649ms-8Mbps
+  - 🇸🇬 新加坡 (Singapore) 04 - 691ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 05 - 748ms-8Mbps
+  - 🇸🇬 新加坡 (Singapore) 06 - 835ms-8Mbps
+  - 🇸🇬 新加坡 (Singapore) 07 - 843ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 08 - 858ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 09 - 874ms-3Mbps
+  - 🇸🇬 新加坡 (Singapore) 10 - 937ms-5Mbps
+  - 🇸🇬 新加坡 (Singapore) 11 - 992ms-2Mbps
+  - 🇸🇬 新加坡 (Singapore) 12 - 1049ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 13 - 1121ms-1Mbps
+  - 🇸🇬 新加坡 (Singapore) 14 - 1124ms-6Mbps
+  - 🇸🇬 新加坡 (Singapore) 15 - 1150ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 16 - 1189ms-1Mbps
+  - 🇸🇬 新加坡 (Singapore) 17 - 1423ms-2Mbps
+  - 🇸🇬 新加坡 (Singapore) 18 - 1796ms-8Mbps
+  - 🇸🇬 新加坡 (Singapore) 19 - 2087ms-8Mbps
+  - 🇸🇬 新加坡 (Singapore) 20 - 2269ms-2Mbps
+  - 🇸🇬 新加坡 (Singapore) 21 - 6279ms-3Mbps
 - name: AUTO
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 300
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 - 131ms-35Mbps
-  - 🇸🇬 新加坡 (Singapore) 02 - 147ms-76Mbps
-  - 🇸🇬 新加坡 (Singapore) 03 - 509ms-10Mbps
-  - 🇸🇬 新加坡 (Singapore) 04 - 513ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 05 - 539ms-10Mbps
-  - 🇸🇬 新加坡 (Singapore) 06 - 562ms-7Mbps
-  - 🇸🇬 新加坡 (Singapore) 07 - 678ms-8Mbps
-  - 🇸🇬 新加坡 (Singapore) 08 - 686ms-8Mbps
-  - 🇸🇬 新加坡 (Singapore) 09 - 702ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 10 - 705ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 11 - 710ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 12 - 716ms-8Mbps
-  - 🇸🇬 新加坡 (Singapore) 13 - 718ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 14 - 722ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 15 - 727ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 16 - 749ms-6Mbps
-  - 🇸🇬 新加坡 (Singapore) 17 - 752ms-9Mbps
-  - 🇸🇬 新加坡 (Singapore) 18 - 757ms-7Mbps
-  - 🇸🇬 新加坡 (Singapore) 19 - 854ms-0.9Mbps
-  - 🇸🇬 新加坡 (Singapore) 20 - 876ms-6Mbps
-  - 🇸🇬 新加坡 (Singapore) 21 - 983ms-10Mbps
-  - 🇸🇬 新加坡 (Singapore) 22 - 984ms-10Mbps
-  - 🇸🇬 新加坡 (Singapore) 23 - 1021ms-13Mbps
-  - 🇸🇬 新加坡 (Singapore) 24 - 1200ms-8Mbps
-  - 🇸🇬 新加坡 (Singapore) 25 - 2405ms-6Mbps
+  - 🇸🇬 新加坡 (Singapore) 01 - 610ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 02 - 620ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 03 - 649ms-8Mbps
+  - 🇸🇬 新加坡 (Singapore) 04 - 691ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 05 - 748ms-8Mbps
+  - 🇸🇬 新加坡 (Singapore) 06 - 835ms-8Mbps
+  - 🇸🇬 新加坡 (Singapore) 07 - 843ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 08 - 858ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 09 - 874ms-3Mbps
+  - 🇸🇬 新加坡 (Singapore) 10 - 937ms-5Mbps
+  - 🇸🇬 新加坡 (Singapore) 11 - 992ms-2Mbps
+  - 🇸🇬 新加坡 (Singapore) 12 - 1049ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 13 - 1121ms-1Mbps
+  - 🇸🇬 新加坡 (Singapore) 14 - 1124ms-6Mbps
+  - 🇸🇬 新加坡 (Singapore) 15 - 1150ms-7Mbps
+  - 🇸🇬 新加坡 (Singapore) 16 - 1189ms-1Mbps
+  - 🇸🇬 新加坡 (Singapore) 17 - 1423ms-2Mbps
+  - 🇸🇬 新加坡 (Singapore) 18 - 1796ms-8Mbps
+  - 🇸🇬 新加坡 (Singapore) 19 - 2087ms-8Mbps
+  - 🇸🇬 新加坡 (Singapore) 20 - 2269ms-2Mbps
+  - 🇸🇬 新加坡 (Singapore) 21 - 6279ms-3Mbps
 rules:
 - MATCH,PROXIES

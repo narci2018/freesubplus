@@ -4,30 +4,48 @@ allow-lan: true
 mode: rule
 log-level: info
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 - 939ms-8Mbps
-  server: 138.124.180.137
-  port: 443
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 - 612ms-16Mbps
+  server: 104.165.205.40
+  port: 8443
+  udp: true
+  type: hysteria2
+  password: 54d2f622-fd71-4f5f-8813-832b68f4ca3b
+  sni: speedtestmark.com
+  skip-cert-verify: true
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 - 670ms-16Mbps
+  server: 104.165.205.42
+  port: 8443
+  udp: true
+  type: hysteria2
+  password: 54d2f622-fd71-4f5f-8813-832b68f4ca3b
+  sni: speedtestmark.com
+  skip-cert-verify: false
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 - 750ms-9Mbps
+  server: atomic-prase23893.my-vm.work
+  port: 8088
   udp: true
   type: vless
-  uuid: 5234b2b7-5e07-422c-8159-d62a676c00c6
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: GBdkyDLfr0LIZo_94Xv8ycAKOmkjArYzwJAEMhuXX2c
-    short-id: 33acba1b
-  servername: www.apple.com
-  client-fingerprint: chrome
+  uuid: tmp_user
+  network: ws
+  ws-opts:
+    path: /api
+    headers:
+      Host: queuev4.vk.com
 proxy-groups:
 - name: PROXIES
   type: select
   proxies:
   - AUTO
-  - 🇱🇻 拉脱维亚 (Latvia) 01 - 939ms-8Mbps
+  - 🇱🇻 拉脱维亚 (Latvia) 01 - 612ms-16Mbps
+  - 🇱🇻 拉脱维亚 (Latvia) 02 - 670ms-16Mbps
+  - 🇱🇻 拉脱维亚 (Latvia) 03 - 750ms-9Mbps
 - name: AUTO
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 300
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 - 939ms-8Mbps
+  - 🇱🇻 拉脱维亚 (Latvia) 01 - 612ms-16Mbps
+  - 🇱🇻 拉脱维亚 (Latvia) 02 - 670ms-16Mbps
+  - 🇱🇻 拉脱维亚 (Latvia) 03 - 750ms-9Mbps
 rules:
 - MATCH,PROXIES
