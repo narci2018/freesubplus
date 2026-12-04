@@ -101,9 +101,11 @@
             <div class="help-text">CIDR 格式网段，每行一个。更改国家会自动重新加载。</div>
         </div>
         
-        <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+        <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
             <button class="btn btn-primary" onclick="startScan()" id="scanBtn">🚀 开始深度寻找</button>
+            <button class="btn" onclick="stopScan()" id="stopBtn" style="display: none; background: #ef4444; color: white;">⏹️ 终止扫描</button>
             <button class="btn btn-success" onclick="createCron()">📅 创建定时任务</button>
+            <button class="btn" onclick="pushToGitHub()" id="topPushGithubBtn" style="background: #24292f; color: white;">☁️ 推送到 GitHub</button>
             <button class="btn btn-secondary" onclick="openTokenModal()">🔑 设置GITHUB_TOKEN</button>
             <button class="btn btn-secondary" onclick="openJobsModal()">📋 查看定时任务</button>
         </div>
@@ -116,11 +118,19 @@
         <div class="form-group" style="margin-top: 20px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                 <label style="margin: 0;">CF IP 优选列表</label>
-                <span id="foundCount" style="font-size: 13px; color: #10b981; font-weight: bold;"></span>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span id="foundCount" style="font-size: 13px; color: #10b981; font-weight: bold;"></span>
+                    <button class="btn" onclick="pushToGitHub()" id="pushGithubBtn" style="background: #24292f; color: white; padding: 5px 12px; font-size: 13px; border-radius: 6px;">☁️ 推送到 GitHub Gist</button>
+                </div>
             </div>
             <textarea id="results" style="height: 300px; background: #f8fafc;" readonly placeholder="等待扫描结果..."></textarea>
-            <div class="help-text">
-                将右侧链接填入您的订阅源列表中即可使用： <code id="localSubLink">http://.../api/local_sub</code>
+            <div class="help-text" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+                <div>本地订阅直链： <code id="localSubLink">http://.../api/local_sub</code></div>
+                <div id="gistLinkRow" style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 8px 12px;">
+                    <span style="font-weight: 600; color: #15803d;">GitHub Gist 订阅直链：</span>
+                    <a id="gistSubLinkA" href="#" target="_blank" style="color: #0969da; word-break: break-all; font-family: monospace; font-size: 13px;"><code id="gistSubLink"></code></a>
+                    <button class="btn btn-secondary" style="padding: 3px 10px; font-size: 12px; margin-left: 10px;" onclick="copyGistLink()">📋 复制 Gist 直链</button>
+                </div>
             </div>
         </div>
     </div>
@@ -232,11 +242,43 @@
             }
         }
         
+        async function stopScan() {
+            if (!confirm("确定要提前终止当前的扫描任务吗？")) return;
+            const btn = document.getElementById('stopBtn');
+            btn.disabled = true;
+            btn.innerText = '终止中...';
+            try {
+                const res = await fetch('/api/custom_sub/stop', { method: 'POST' });
+                if (res.ok) {
+                    showToast("扫描任务已成功终止");
+                    if (pollInterval) clearInterval(pollInterval);
+                    document.getElementById('scanBtn').disabled = false;
+                    document.getElementById('scanBtn').innerText = '🚀 开始深度寻找';
+                    document.getElementById('stopBtn').style.display = 'none';
+                    document.getElementById('stopBtn').disabled = false;
+                    document.getElementById('stopBtn').innerText = '⏹️ 终止扫描';
+                    document.getElementById('progressText').innerText += " (已手动终止)";
+                } else {
+                    showToast("终止操作失败");
+                    btn.disabled = false;
+                    btn.innerText = '⏹️ 终止扫描';
+                }
+            } catch(e) {
+                console.error(e);
+                showToast("网络请求错误");
+                btn.disabled = false;
+                btn.innerText = '⏹️ 终止扫描';
+            }
+        }
+
         let pollInterval;
         function startPolling() {
             document.getElementById('progressContainer').style.display = 'block';
-            document.getElementById('results').value = '';
+            document.getElementById('stopBtn').style.display = 'inline-block';
+            document.getElementById('scanBtn').disabled = true;
+            document.getElementById('scanBtn').innerText = '扫描中...';
             
+            if (pollInterval) clearInterval(pollInterval);
             pollInterval = setInterval(async () => {
                 try {
                     const res = await fetch('/api/custom_sub/progress');
@@ -248,25 +290,92 @@
                     }
                     document.getElementById('progressBar').style.width = pct + '%';
                     document.getElementById('progressText').style.display = 'block';
-                    document.getElementById('progressText').innerText = `进度: ${data.scanned} / ${data.total}`;
+                    
+                    let extraStatus = "";
+                    if (data.resumed || data.resume_count > 0) {
+                        extraStatus = ` [已自动断点续扫·第${data.resume_count || 1}次恢复]`;
+                    }
+                    if (data.status === "recovering") {
+                        extraStatus = " [检测到中断，正在自动恢复中...]";
+                    }
+                    document.getElementById('progressText').innerText = `进度: ${data.scanned} / ${data.total}${extraStatus}`;
                     
                     if (data.results && data.results.length > 0) {
                         document.getElementById('results').value = data.results.join('\n') + '\n';
                         document.getElementById('foundCount').innerText = `共找到 ${data.results.length} 个优选IP`;
                     }
                     
-                    if (!data.is_running && data.total > 0) {
+                    if (!data.is_running && data.total > 0 && data.status !== "recovering") {
                         clearInterval(pollInterval);
                         document.getElementById('scanBtn').disabled = false;
                         document.getElementById('scanBtn').innerText = '🚀 开始深度寻找';
-                        document.getElementById('progressText').innerText += " (扫描完成)";
+                        document.getElementById('stopBtn').style.display = 'none';
+                        if (data.status === 'completed') {
+                            document.getElementById('progressText').innerText += " (扫描完成)";
+                        } else if (data.status === 'stopped') {
+                            document.getElementById('progressText').innerText += " (已终止)";
+                        }
                     }
                 } catch(e) {
-                    console.error(e);
+                    console.error("轮询进度异常:", e);
                 }
             }, 3000);
         }
         
+        // GitHub Gist Push
+        async function pushToGitHub() {
+            const btn = document.getElementById('pushGithubBtn');
+            const topBtn = document.getElementById('topPushGithubBtn');
+            const country = document.getElementById('countrySelect')?.value || 'custom';
+            const results = document.getElementById('results')?.value || '';
+            
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ 推送中...'; }
+            if (topBtn) { topBtn.disabled = true; topBtn.innerText = '⏳ 推送中...'; }
+            
+            try {
+                const res = await fetch('/api/custom_sub/push_github', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ country: country, content: results })
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    showToast('✅ ' + data.message);
+                    if (data.gist_url) {
+                        const gistRow = document.getElementById('gistLinkRow');
+                        const gistLink = document.getElementById('gistSubLink');
+                        const gistLinkA = document.getElementById('gistSubLinkA');
+                        if (gistRow && gistLink) {
+                            gistLink.innerText = data.gist_url;
+                            if (gistLinkA) gistLinkA.href = data.gist_url;
+                            gistRow.style.display = 'block';
+                        }
+                    }
+                } else {
+                    showToast('❌ ' + (data.message || '推送失败'));
+                    if (data.message && data.message.includes('未配置 GITHUB_TOKEN')) {
+                        setTimeout(openTokenModal, 800);
+                    }
+                }
+            } catch (e) {
+                showToast('请求异常: ' + e);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = '☁️ 推送到 GitHub Gist'; }
+                if (topBtn) { topBtn.disabled = false; topBtn.innerText = '☁️ 推送到 GitHub'; }
+            }
+        }
+
+        function copyGistLink() {
+            const link = document.getElementById('gistSubLink')?.innerText;
+            if (link) {
+                navigator.clipboard.writeText(link).then(() => {
+                    showToast('✅ Gist 直链已复制到剪贴板！');
+                }).catch(() => {
+                    showToast('复制失败，请手动长按复制');
+                });
+            }
+        }
+
         // Token Modal
         async function openTokenModal() {
             const res = await fetch('/api/config/github');
@@ -418,14 +527,30 @@
             }
         }
         
-        // Initial check for running task
+        // Initial check for running task or existing results
         fetch('/api/custom_sub/progress').then(res => res.json()).then(data => {
-            if (data.is_running) {
-                document.getElementById('scanBtn').disabled = true;
-                document.getElementById('scanBtn').innerText = '扫描中...';
+            if (data.results && data.results.length > 0) {
+                document.getElementById('results').value = data.results.join('\n') + '\n';
+                document.getElementById('foundCount').innerText = `共找到 ${data.results.length} 个优选IP`;
+            }
+            if (data.is_running || data.status === "recovering" || (data.total > 0 && data.scanned < data.total && data.status !== "stopped" && data.status !== "completed")) {
                 startPolling();
             }
         });
+
+        // Load existing Gist URL if available
+        fetch('/api/config/github').then(res => res.json()).then(data => {
+            if (data.last_gist_url) {
+                const gistRow = document.getElementById('gistLinkRow');
+                const gistLink = document.getElementById('gistSubLink');
+                const gistLinkA = document.getElementById('gistSubLinkA');
+                if (gistRow && gistLink) {
+                    gistLink.innerText = data.last_gist_url;
+                    if (gistLinkA) gistLinkA.href = data.last_gist_url;
+                    gistRow.style.display = 'block';
+                }
+            }
+        }).catch(() => {});
         
         loadZones();
     </script>

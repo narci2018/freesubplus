@@ -28,6 +28,7 @@ import json
 import time
 import uuid
 import base64
+import tempfile
 import shutil
 import socket
 import zipfile
@@ -98,22 +99,25 @@ PROBE_TIMEOUT          = 12      # 活性首击超时 (秒) — 容纳慢启动�
 PROBE_RETRY_TIMEOUT    = 4       # 活性重试超时 (秒) — 死节点快速放弃
 PORT_KNOCK_TIMEOUT     = 2.5     # 端口预检超时
 IP_ECHO_TIMEOUT        = 6.0     # 出口 IP 检测超时
-SPEED_TEST_BYTES       = 2_500_000   # 2.5MB 下载测速 (2.5MB 足以算准吞吐且 < 70KB/s 判定线不变)
-SPEED_TEST_BUDGET      = 5.0         # 测速时间预算 (秒) — 2.5MB@70KB/s=36s 必断流, 5s 预算足够判型
-SPEED_MIN_BYTES_PER_S  = 70_000      # 吞吐 < 70KB/s 判定断流/不可用 (标准不变)
+MAX_LATENCY_MS          = 2000    # 测延迟: 超过 2000ms 淘汰
+SPEED_TEST_BYTES       = 5_000_000   # 5MB 下载测速
+SPEED_TEST_BUDGET      = 5.0         # 测速时间预算 (秒)
+SPEED_MIN_BYTES_PER_S  = 1_000_000   # 测网速: 纯下载速率 < 1MB/s (1000KB/s) 淘汰
 IP_ECHO_URLS = [                    # 经代理获取出口 IP (多路冗余)
+    "http://ip-api.com/json/?fields=status,query,countryCode,isp,org,as",  # HTTP free, 准确识别亚太 WARP 落地
     "https://api.ip.sb/geoip",                         # JSON: country_code/asn/isp
     "https://ipinfo.io/json",                          # JSON: country/org
-    "http://ip-api.com/json/?fields=status,query,countryCode,isp,org,as",  # HTTP free
 ]
 LIVENESS_URLS = [                    # 活性探测 URL (全部要求代理链路完整)
     "https://www.gstatic.com/generate_204",       # 实测 204 OK
     "https://www.google.com/generate_204",
     "http://connectivitycheck.gstatic.com/generate_204",
 ]
-SPEED_TEST_URLS = [               # 测速端点多路 (实测部分节点商屏蔽 speed.cloudflare.com)
+SPEED_TEST_URLS = [               # 测速端点多路 (使用中立高可用端点，避免与 Cloudflare Workers 回环限流)
+    "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css",
+    "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css",
+    "https://unpkg.com/vue@3.4.21/dist/vue.global.prod.js",
     "https://speed.cloudflare.com/__down?bytes=" + str(SPEED_TEST_BYTES),
-    "https://cachefly.cachefly.net/10mb.test",
 ]
 TRACE_URL = "https://www.cloudflare.com/cdn-cgi/trace"      # warp=on 检测套壳节点
 MAX_WORKERS_TEST    = 48            # 同时 sing-box 实测节点数 (Azure 2C7G 实测 24→48 稳定; sing-box 单实例 < 30MB)
@@ -572,6 +576,25 @@ def _parse_tls_params(params: dict, host: str) -> dict:
             tls["utls"] = {"enabled": True, "fingerprint": params["fp"]}
         if tls.get("alpn") is None:
             del tls["alpn"]
+
+    if tls and tls.get("enabled"):
+        ech_param = params.get("ech", "")
+        if ech_param:
+            ech_val = urllib.parse.unquote(ech_param).strip()
+            if ech_val:
+                ech_opts = {"enabled": True}
+                if "+" in ech_val:
+                    query_server = ech_val.split("+")[0].strip()
+                    if query_server:
+                        ech_opts["query_server_name"] = query_server
+                elif ech_val.lower() in ("1", "true", "enabled"):
+                    ech_opts["enabled"] = True
+                elif "." in ech_val:
+                    ech_opts["query_server_name"] = ech_val
+                else:
+                    ech_opts["config"] = ech_val
+                tls["ech"] = ech_opts
+
     return tls or None
 
 
@@ -630,6 +653,8 @@ def parse_vless(uri: str):
         "server": host,
         "server_port": int(port),
         "uuid": user,
+        "raw_uri": uri,
+        "raw_params": params,
     }
     flow = params.get("flow", "")
     if flow and ("vision" in flow or "xtls" in flow):
@@ -658,6 +683,7 @@ def parse_vmess(uri: str):
         "server_port": port,
         "uuid": str(data.get("id", "")).strip(),
         "security": "auto",
+        "raw_uri": uri,
     }
     aid = int(data.get("aid", 0) or 0)
     if aid > 0:
@@ -710,6 +736,8 @@ def parse_trojan(uri: str):
         "server": host,
         "server_port": int(port),
         "password": urllib.parse.unquote(password),
+        "raw_uri": uri,
+        "raw_params": params,
         "tls": {
             "enabled": True,
             "server_name": params.get("sni", params.get("peer", host)),
@@ -720,6 +748,21 @@ def parse_trojan(uri: str):
         outbound["tls"]["alpn"] = params["alpn"].split(",")
     if params.get("fp"):
         outbound["tls"]["utls"] = {"enabled": True, "fingerprint": params["fp"]}
+    if params.get("ech"):
+        ech_val = urllib.parse.unquote(params["ech"]).strip()
+        if ech_val:
+            ech_opts = {"enabled": True}
+            if "+" in ech_val:
+                query_server = ech_val.split("+")[0].strip()
+                if query_server:
+                    ech_opts["query_server_name"] = query_server
+            elif ech_val.lower() in ("1", "true", "enabled"):
+                ech_opts["enabled"] = True
+            elif "." in ech_val:
+                ech_opts["query_server_name"] = ech_val
+            else:
+                ech_opts["config"] = ech_val
+            outbound["tls"]["ech"] = ech_opts
     transport = _parse_transport(params)
     if transport:
         outbound["transport"] = transport
@@ -975,8 +1018,9 @@ def extract_nodes_from_text(text: str) -> set:
     return results
 
 
-def fetch_raw_nodes(on_result_cb=None, front_proxy: str = None) -> list:
+def fetch_raw_nodes(on_result_cb=None, front_proxy: str = None, return_sources: bool = False):
     nodes = set()
+    source_map = {}
     print("[*] 抓取全部订阅源 ...")
 
     # 创建独立的直连会话 (严格直连出海)
@@ -997,6 +1041,31 @@ def fetch_raw_nodes(on_result_cb=None, front_proxy: str = None) -> list:
             p_url = "socks4a://" + p_url[len("socks4://"):]
         proxy_session.proxies = {"http": p_url, "https": p_url}
         proxy_session.headers.update({"User-Agent": USER_AGENT, "Accept": "*/*"})
+
+    # 自动探测本机常用代理端口 (v2rayN: 10808/10809, Clash: 7890, VPNGate: 28080 等) 作为兜底
+    auto_fallback_session = None
+    fallback_hint = ""
+    if not proxy_session:
+        import socket
+        probe_candidates = [
+            ("socks5h://127.0.0.1:10808", "127.0.0.1", 10808),
+            ("socks5h://127.0.0.1:7890", "127.0.0.1", 7890),
+            ("http://127.0.0.1:7890", "127.0.0.1", 7890),
+            ("socks5h://127.0.0.1:28080", "127.0.0.1", 28080),
+            ("socks5h://127.0.0.1:1080", "127.0.0.1", 1080),
+        ]
+        for p_cand, c_host, c_port in probe_candidates:
+            try:
+                with socket.create_connection((c_host, c_port), timeout=0.15):
+                    s = requests.Session()
+                    s.trust_env = False
+                    s.proxies = {"http": p_cand, "https": p_cand}
+                    s.headers.update({"User-Agent": USER_AGENT, "Accept": "*/*"})
+                    auto_fallback_session = s
+                    fallback_hint = f"{c_host}:{c_port}"
+                    break
+            except Exception:
+                pass
 
     def _fetch(url):
         # 尝试 1: 先直连更新
@@ -1035,6 +1104,16 @@ def fetch_raw_nodes(on_result_cb=None, front_proxy: str = None) -> list:
             # 全部尝试均失败
             return url, set(), f"直连失败({direct_err}) & 代理失败({proxy_err})", "失败"
         else:
+            # 若检测到本机有开启的代理客户端(如 10808 / 7890)，使用本地代理自动救急
+            if auto_fallback_session:
+                try:
+                    r = auto_fallback_session.get(url, timeout=20)
+                    if r.status_code == 200:
+                        got = extract_nodes_from_text(r.text)
+                        return url, got, None, f"本地代理({fallback_hint})"
+                except Exception:
+                    pass
+
             # 未配置前置代理时进行第 2 次直连重试 (退避 1.5 秒)
             time.sleep(1.5)
             try:
@@ -1064,6 +1143,7 @@ def fetch_raw_nodes(on_result_cb=None, front_proxy: str = None) -> list:
         futs = [ex.submit(_fetch, u) for u in SOURCE_URLS]
         for f in as_completed(futs):
             url, got, err, via = f.result()
+            source_map[url] = got
             if err:
                 print(f"[!] 拉取失败 {url} → {err}")
             else:
@@ -1076,6 +1156,8 @@ def fetch_raw_nodes(on_result_cb=None, front_proxy: str = None) -> list:
                     pass
             nodes.update(got)
     print(f"[*] 初始抓取总量: {len(nodes)}")
+    if return_sources:
+        return list(nodes), source_map
     return list(nodes)
 
 
@@ -1087,16 +1169,16 @@ def fetch_raw_nodes(on_result_cb=None, front_proxy: str = None) -> list:
 _DNS_CACHE = {}
 
 def resolve_host(host: str) -> str:
-    """DoH 解析 (带本地缓存); 失败退回系统 DNS"""
+    """DoH 解析 (带本地缓存); 国内直连优先使用 AliDNS / DNSPod 杜绝超时与污染; 失败退回系统 DNS"""
     if not host or is_ip_literal(host):
         return host or ""
     if host in _DNS_CACHE:
         return _DNS_CACHE[host]
-    # 1) DoH (Cloudflare 1.1.1.1, 走 DIRECT_SESSION 可过墙)
+    # 1) 优先阿里公共 DoH (国内极速 223.5.5.5，支持 JSON 格式，防 DNS 污染)
     try:
-        r = DIRECT_SESSION.get(
-            f"https://cloudflare-dns.com/dns-query?name={urllib.parse.quote(host)}&type=A",
-            headers={"Accept": "application/dns-json"}, timeout=5)
+        r = requests.get(
+            f"https://223.5.5.5/resolve?name={urllib.parse.quote(host)}&type=1",
+            headers={"Accept": "application/json"}, timeout=2.5)
         if r.status_code == 200:
             answers = r.json().get("Answer") or []
             for a in answers:
@@ -1105,9 +1187,23 @@ def resolve_host(host: str) -> str:
                     return a["data"]
     except Exception:
         pass
-    # 2) 系统 DNS 兜底
+    # 2) 腾讯 DNSPod DoH 兜底 (119.29.29.29)
     try:
-        return socket.getaddrinfo(host, None, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
+        r = requests.get(
+            f"https://119.29.29.29/d?dn={urllib.parse.quote(host)}&type=A", timeout=2.5)
+        if r.status_code == 200:
+            ip_str = r.text.strip().split(";")[0]
+            if is_ip_literal(ip_str):
+                _DNS_CACHE[host] = ip_str
+                return ip_str
+    except Exception:
+        pass
+    # 3) 系统 DNS 兜底
+    try:
+        ip_res = socket.getaddrinfo(host, None, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
+        if ip_res:
+            _DNS_CACHE[host] = ip_res
+            return ip_res
     except Exception:
         return ""
 
@@ -1161,6 +1257,9 @@ def _alloc_socks_port() -> int:
 def build_test_config(outbound: dict, socks_port: int, chain_relay: dict = None) -> dict:
     node = dict(outbound)
     node["tag"] = "node"
+    # 剥除内部保留参数，确保严格符合 sing-box 官方 schema 校验
+    for k in ("raw_uri", "raw_params", "encryption", "ech", "ps", "country"):
+        node.pop(k, None)
 
     outbounds = [node, {"type": "direct", "tag": "direct"}, {"type": "block", "tag": "block"}]
 
@@ -1178,7 +1277,7 @@ def build_test_config(outbound: dict, socks_port: int, chain_relay: dict = None)
     # 注意: 节点测活与测速严格使用本地网络 100% 直连测试，绝不套前置代理，确保测速与延迟数据绝对真实准确
 
     config = {
-        "log": {"level": "warn"},   # 实测: silent 不是合法级别 (trace/debug/info/warn/error/fatal/panic)
+        "log": {"level": "error"},   # 仅记录真实错误输出 (便于精准捕获证书/EOF/超时原因，且无多余冗余日志)
         "inbounds": [{
             "type": "socks",
             "tag": "socks-in",
@@ -1208,41 +1307,60 @@ def test_single_node(item, keep_alive_check=True, return_reason=False):
     task_id = uuid.uuid4().hex[:10]
     cfg_path = os.path.join(RUNTIME_DIR, f"sb_{task_id}.json")
 
-    # ★ 链式前置 (chain relay): 注入已验证存活节点作前置 (chain_retest 用, 模拟 v2rayN 链式)
-    chain_out = None
-    chain_json = os.environ.get("CHAIN_RELAY_OUT", "").strip()
-    if chain_json:
-        try:
-            chain_out = json.loads(chain_json)
-        except Exception:
-            chain_out = None
-    config = build_test_config(outbound, socks_port, chain_relay=chain_out)
-    with open(cfg_path, "w", encoding="utf-8") as f:
-        json.dump(config, f)
-
-    exe = SINGBOX_BIN + (".exe" if os.name == "nt" else "")
-
-    # --- 0) sing-box check 预校验: 快速淘汰 schema 错误 (实测可发现 2022 密钥长度/端口区间等错误) ---
-    try:
-        chk = subprocess.run([exe, "check", "-c", cfg_path],
-                             capture_output=True, text=True, timeout=15,
-                             creationflags=(subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0))
-        if chk.returncode != 0:
-            return (None, "schema_err") if return_reason else None
-    except FileNotFoundError:
-        return (None, "bin_missing") if return_reason else None
-    except Exception:
-        pass  # check 本身超时或异常不阻止后续 run 尝试
-
     proc = None
-    result = None
+    probe_session = None
+    err_file = None
+
     try:
-        proc = subprocess.Popen(
-            [exe, "run", "-c", cfg_path],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            creationflags=(subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0),
-        )
-        # 等 SOCKS 端口就绪 (主动探测而非盲 sleep — 修复旧版误杀)
+        # ★ 链式前置 (chain relay): 注入已验证存活节点作前置 (chain_retest 用, 模拟 v2rayN 链式)
+        chain_out = None
+        chain_json = os.environ.get("CHAIN_RELAY_OUT", "").strip()
+        if chain_json:
+            try:
+                chain_out = json.loads(chain_json)
+            except Exception:
+                chain_out = None
+        config = build_test_config(outbound, socks_port, chain_relay=chain_out)
+        try:
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                json.dump(config, f)
+        except OSError as e:
+            return (None, f"cfg_write_err: {e}") if return_reason else None
+
+        exe = SINGBOX_BIN + (".exe" if os.name == "nt" else "")
+
+        # --- 0) sing-box check 预校验: 快速淘汰 schema 错误 ---
+        try:
+            chk = subprocess.run([exe, "check", "-c", cfg_path],
+                                 capture_output=True, text=True, timeout=15,
+                                 creationflags=(subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0))
+            if chk.returncode != 0:
+                return (None, "schema_err") if return_reason else None
+        except FileNotFoundError:
+            return (None, "bin_missing") if return_reason else None
+        except Exception:
+            pass  # check 本身超时或异常不阻止后续 run 尝试
+
+        err_file = None
+        try:
+            err_file = tempfile.TemporaryFile(mode="w+b")
+        except Exception:
+            pass
+
+        try:
+            proc = subprocess.Popen(
+                [exe, "run", "-c", cfg_path],
+                stdout=subprocess.DEVNULL,
+                stderr=err_file if err_file else subprocess.DEVNULL,
+                creationflags=(subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0),
+            )
+        except OSError as e:
+            if err_file:
+                try: err_file.close()
+                except Exception: pass
+            return (None, f"spawn_fail: {e}") if return_reason else None
+
+        # 等 SOCKS 端口就绪 (主动探测而非盲 sleep)
         deadline = time.time() + 6
         ready = False
         while time.time() < deadline:
@@ -1255,119 +1373,145 @@ def test_single_node(item, keep_alive_check=True, return_reason=False):
             except Exception:
                 time.sleep(0.15)
         if not ready:
+            if err_file:
+                try: err_file.close()
+                except Exception: pass
             return (None, "start_fail") if return_reason else None
 
         proxies = {"http": f"socks5h://127.0.0.1:{socks_port}",
                    "https": f"socks5h://127.0.0.1:{socks_port}"}
 
-        # --- 1) 活性探测: 分层超时重试 (首击宽 12s 容慢节点保准确率; 重试窄 4s 快速放弃死节点) ---
+        # 独立隔离的 HTTP 探测 Session (用完即关, 释放全部底层 Socket 连接池, 根绝文件句柄泄漏)
+        probe_session = requests.Session()
+        probe_session.trust_env = False
+        probe_session.headers.update({"User-Agent": USER_AGENT})
+
+        # --- 1) 活性探测: 分层超时重试 ---
         alive_hits, latency_ms = 0, 99999
         t0 = time.time()
         for i, url in enumerate(LIVENESS_URLS):
             timeout = PROBE_TIMEOUT if i == 0 else PROBE_RETRY_TIMEOUT
             try:
-                r = PROBE_SESSION.get(url, proxies=proxies, timeout=timeout, allow_redirects=False)
-                if r.status_code in (204, 200):
-                    alive_hits += 1
-                    latency_ms = min(latency_ms, (time.time() - t0) * 1000)
-                    break  # 任一成功即可
+                r = probe_session.get(url, proxies=proxies, timeout=timeout, allow_redirects=False)
+                try:
+                    if r.status_code in (204, 200):
+                        alive_hits += 1
+                        latency_ms = min(latency_ms, (time.time() - t0) * 1000)
+                        break  # 任一成功即可
+                finally:
+                    r.close()
             except Exception:
                 continue
         if alive_hits == 0:
-            return (None, "timeout_or_blocked") if return_reason else None
+            if proc:
+                try:
+                    proc.terminate()
+                    proc.wait(timeout=1.0)
+                except Exception:
+                    pass
+            detailed_reason = "timeout_or_blocked (握手超时无响应)"
+            if err_file:
+                try:
+                    os.lseek(err_file.fileno(), 0, os.SEEK_SET)
+                    raw_bytes = os.read(err_file.fileno(), 8192)
+                    err_text = raw_bytes.decode("utf-8", errors="ignore")
+                    err_text = re.sub(r"\x1b\[[0-9;]*m", "", err_text)
+                    if "failed to verify certificate" in err_text:
+                        m = re.search(r"certificate is valid for ([^,\s]+)", err_text)
+                        dom = m.group(1) if m else "其他非CF证书"
+                        detailed_reason = f"tls_cert_mismatch (证书不匹配: 返回 {dom})"
+                    elif "EOF" in err_text:
+                        detailed_reason = "remote_eof (远端主动断开/服务未运行)"
+                    elif "connection reset" in err_text.lower():
+                        detailed_reason = "conn_reset (连接被重置/阻断)"
+                    elif "i/o timeout" in err_text.lower() or "deadline exceeded" in err_text.lower():
+                        detailed_reason = "handshake_timeout (握手超时无响应)"
+                    elif "connection refused" in err_text.lower():
+                        detailed_reason = "conn_refused (端口拒绝连接)"
+                    elif "no route to host" in err_text.lower():
+                        detailed_reason = "no_route (无可用网络路由)"
+                except Exception as e:
+                    print(f"[DEBUG] err_file exception: {e}")
+            return (None, detailed_reason) if return_reason else None
 
-        # --- 2) 真实出口 IP (多路冗余) ---
-        exit_ip, exit_country, exit_asn, exit_asn_org, exit_isp = None, None, None, None, None
-        for url in IP_ECHO_URLS:
-            try:
-                r = PROBE_SESSION.get(url, proxies=proxies, timeout=IP_ECHO_TIMEOUT)
-                if r.status_code != 200:
-                    continue
-                j = r.json()
-                ip = (j.get("ip") or j.get("query") or j.get("your_ip") or "").strip()
-                if not ip:
-                    continue
-                exit_ip = ip
-                if url.startswith("https://api.ip.sb"):
-                    exit_country = j.get("country_code")
-                    exit_asn = j.get("asn")
-                    exit_asn_org = (j.get("asn_organization") or j.get("organization") or "")
-                    exit_isp = (j.get("isp") or j.get("organization") or "")
-                elif url.startswith("https://ipinfo.io"):
-                    exit_country = exit_country or (j.get("country") or "").upper()
-                    org = j.get("org") or ""
-                    if org and not exit_asn:
-                        mm = re.match(r"^AS(\d+)\s+(.*)", org)
-                        if mm:
-                            exit_asn, exit_asn_org = int(mm.group(1)), mm.group(2)
-                    exit_isp = exit_isp or org
-                elif "ip-api.com" in url:
-                    exit_country = exit_country or (j.get("countryCode") or "").upper()
-                    exit_asn = exit_asn or j.get("as")
-                    exit_asn_org = exit_asn_org or j.get("asname") or j.get("org") or ""
-                    exit_isp = exit_isp or j.get("isp") or j.get("org") or ""
-                break
-            except Exception:
-                continue
+        # ══ 步骤 2: 测延迟 (延迟超过 2000ms 直接淘汰) ══
+        if latency_ms > MAX_LATENCY_MS:
+            return (None, f"latency_exceeded (延迟 {int(latency_ms)}ms > {MAX_LATENCY_MS}ms)") if return_reason else None
 
-        # --- 3) MITM 劫持检测 (轻量: 复用活性首击的 gstatic 请求已验证证书链) ---
-        # 3a) 独立复检一次带 verify=True 的请求: SSLError = TLS 拦截
-        mitm_risk = False
-        try:
-            r = PROBE_SESSION.get("https://www.gstatic.com/generate_204", proxies=proxies,
-                                  timeout=PROBE_RETRY_TIMEOUT, verify=True)
-            if r.status_code in (204, 200):
-                mitm_risk = False
-            else:
-                mitm_risk = r.status_code in (301, 302, 403, 407, 502, 503) or len(r.content) > 0
-        except requests.exceptions.SSLError:
-            # 证书链验证失败 = TLS 拦截 (MITM) 或劣质自签劫持
-            mitm_risk = True
-        except Exception:
-            pass  # 网络层失败不算 MITM (活性探测已通过)
-
-        # 3b) cloudflare trace: warp=on = 套壳 WARP 节点 (非真实出口, 降权标记) — 4s 窄超时
-        is_warp = False
-        try:
-            r = PROBE_SESSION.get(TRACE_URL, proxies=proxies, timeout=PROBE_RETRY_TIMEOUT, verify=True)
-            if r.status_code == 200:
-                if re.search(r"^warp=on", r.text, re.M):
-                    is_warp = True
-        except Exception:
-            pass
-
-        # --- 4) 断流检测: 限时下载测速 (chunked 读 + 空闲计时; 多端点兜底防测速站被屏蔽) ---
-        # 断流签名: 连接建立且首包正常, 但中途停止送数据 → 空闲超时强断
+        # ══ 步骤 3: 测网速 (纯下载速度 < 1MB/s 直接淘汰) ══
         speed_bps = 0
         for speed_url in SPEED_TEST_URLS:
             downloaded = 0
-            t_speed = time.time()
+            t_req_start = time.time()
+            t_first_byte = None
             last_chunk_time = time.time()
             try:
-                with PROBE_SESSION.get(speed_url, proxies=proxies,
-                                       timeout=(5, SPEED_TEST_BUDGET), stream=True) as r:
+                with probe_session.get(speed_url, proxies=proxies,
+                                       timeout=(6.0, SPEED_TEST_BUDGET), stream=True) as r:
                     if r.status_code == 200:
-                        for chunk in r.iter_content(chunk_size=65536):
+                        for chunk in r.iter_content(chunk_size=32768):
                             now = time.time()
                             if chunk:
+                                if t_first_byte is None:
+                                    t_first_byte = now
                                 downloaded += len(chunk)
                                 last_chunk_time = now
-                            # 总预算超限 → 正常截断 (拿已有数据算吞吐)
-                            if now - t_speed > SPEED_TEST_BUDGET:
+                            if t_first_byte and (now - t_first_byte > SPEED_TEST_BUDGET):
                                 break
-                            # 空闲 > 3s 无任何数据 → 断流签名, 立即中止
-                            if now - last_chunk_time > 3.0:
+                            elif (not t_first_byte) and (now - t_req_start > SPEED_TEST_BUDGET):
                                 break
-                elapsed = max(time.time() - t_speed, 0.001)
-                if downloaded > 0:
-                    speed_bps = int(downloaded / elapsed)
-                    break  # 首个成功端点的结果即有效
+                            if now - last_chunk_time > 2.5:
+                                break
+                if downloaded >= 5000 and t_first_byte:
+                    pure_elapsed = max(time.time() - t_first_byte, 0.05)
+                    cur_speed = int(downloaded / pure_elapsed)
+                    if cur_speed > speed_bps:
+                        speed_bps = cur_speed
+                    if speed_bps >= SPEED_MIN_BYTES_PER_S:
+                        break
             except Exception:
                 continue
-        # 全部端点都失败 (下载0字节) → 视为断流 (活性已过但无法承载数据流)
 
-        # 断流判定: 连 70KB/s 都达不到 → 断流/极慢, 真实不可用
-        is_stalled = speed_bps < SPEED_MIN_BYTES_PER_S
+        if speed_bps < SPEED_MIN_BYTES_PER_S:
+            cur_kb = speed_bps // 1024
+            return (None, f"speed_low (下载速度 {cur_kb}KB/s < 1MB/s)") if return_reason else None
+
+        # ══ 步骤 4: 获取出口 IP (仅存活优质节点查询，用于国家解析与去重) ══
+        exit_ip, exit_country, exit_asn, exit_asn_org, exit_isp = None, None, None, None, None
+        for url in IP_ECHO_URLS:
+            try:
+                r = probe_session.get(url, proxies=proxies, timeout=IP_ECHO_TIMEOUT)
+                try:
+                    if r.status_code != 200:
+                        continue
+                    j = r.json()
+                    ip = (j.get("ip") or j.get("query") or j.get("your_ip") or "").strip()
+                    if not ip:
+                        continue
+                    exit_ip = ip
+                    if url.startswith("https://api.ip.sb"):
+                        exit_country = j.get("country_code")
+                        exit_asn = j.get("asn")
+                        exit_asn_org = (j.get("asn_organization") or j.get("organization") or "")
+                        exit_isp = (j.get("isp") or j.get("organization") or "")
+                    elif url.startswith("https://ipinfo.io"):
+                        exit_country = exit_country or (j.get("country") or "").upper()
+                        org = j.get("org") or ""
+                        if org and not exit_asn:
+                            mm = re.match(r"^AS(\d+)\s+(.*)", org)
+                            if mm:
+                                exit_asn, exit_asn_org = int(mm.group(1)), mm.group(2)
+                        exit_isp = exit_isp or org
+                    elif "ip-api.com" in url:
+                        exit_country = exit_country or (j.get("countryCode") or "").upper()
+                        exit_asn = exit_asn or j.get("as")
+                        exit_asn_org = exit_asn_org or j.get("asname") or j.get("org") or ""
+                        exit_isp = exit_isp or j.get("isp") or j.get("org") or ""
+                    break
+                finally:
+                    r.close()
+            except Exception:
+                continue
 
         result = {
             "raw": raw,
@@ -1381,21 +1525,38 @@ def test_single_node(item, keep_alive_check=True, return_reason=False):
             "exit_asn_online": exit_asn,
             "exit_asn_org_online": (exit_asn_org or "")[:120],
             "exit_isp_online": (exit_isp or "")[:120],
-            "mitm_risk": mitm_risk,
-            "is_warp": is_warp,
+            "mitm_risk": False,
+            "is_warp": False,
             "speed_bps": speed_bps,
-            "is_stalled": is_stalled,
+            "is_stalled": False,
         }
         return (result, "ok") if return_reason else result
     except Exception as e:
         return (None, f"probe_err: {str(e)[:25]}") if return_reason else None
     finally:
-        if proc and proc.poll() is None:
-            proc.kill()
+        if err_file:
             try:
-                proc.wait(timeout=3)
+                err_file.close()
             except Exception:
                 pass
+        if probe_session:
+            try:
+                probe_session.close()
+            except Exception:
+                pass
+        if proc:
+            try:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=2)
+            except Exception:
+                pass
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                if stream:
+                    try:
+                        stream.close()
+                    except Exception:
+                        pass
         try:
             if os.path.exists(cfg_path):
                 os.remove(cfg_path)
@@ -1415,7 +1576,10 @@ def run_liveness_test(candidates: list) -> list:
         futs = {ex.submit(_work, it): it for it in candidates}
         for fut in as_completed(futs):
             done_count[0] += 1
-            r = fut.result()
+            try:
+                r = fut.result()
+            except Exception:
+                r = None
             if r:
                 results.append(r)
             if done_count[0] % 40 == 0:
@@ -1433,94 +1597,7 @@ def run_liveness_test(candidates: list) -> list:
 # ════════════════════════════════════════════════════════════════════
 
 def chain_retest(test_results: list) -> list:
-    """家宽链式复测: 模拟用户 v2rayN 链式 (前置 → 家宽节点 → 目标)
-
-    实测背景: 用户反馈家宽节点在 v2rayN 链式代理下仅 ~50% 可用。
-    根因: 单跳测活通过 ≠ 双跳可用 (部分节点不允许"已被代理的流量"再入,
-    或 UDP/QUIC 节点无法过 socks 链)。解决: CI 里用最快存活节点当前置,
-    对家宽候选做双跳复测 — 双跳通过的才进家宽专区。
-
-    流程: 先跑一遍轻量分类拿到家宽候选 → 取最快存活节点做 relay →
-    家宽候选逐个双跳复测 → 双跳也活的保留, 双跳死的降级普通区。
-    返回: 更新 net_type 后的 test_results (原对象原地修改)。
-    """
-    # 1) 轻量分类拿家宽候选 (复用 classify_and_export 的候选判定, 但不导出)
-    #    家宽候选 = ip-api/mmdb 六信号判 residential/mobile 的节点
-    ip_api_info = {}
-    all_exit_ips = list({r["exit_ip"] for r in test_results if r.get("exit_ip")})
-    if all_exit_ips:
-        try:
-            ip_api_info = ip_api_batch_lookup(all_exit_ips)
-        except Exception as e:
-            print(f"[!] 链式复测: ip-api 批量失败 ({e}), 跳过链式复测")
-            return test_results
-
-    res_candidates = {}
-    for r in test_results:
-        if not (r.get("alive") and not r.get("is_stalled")):
-            continue
-        rec = ip_api_info.get(r.get("exit_ip"), {})
-        t, c = classify_network_type(r["exit_ip"], r.get("exit_country_online"),
-                                     r.get("exit_asn_online"),
-                                     r.get("exit_asn_org_online"), rec or None)
-        if t in ("residential", "mobile") and c >= 60:
-            res_candidates[(r["server"].lower(), r["port"], r["proto"])] = r
-
-    if not res_candidates:
-        print("[*] 链式复测: 无家宽候选, 跳过")
-        return test_results
-    print(f"[*] 链式复测: {len(res_candidates)} 个家宽候选")
-
-    # 2) 选 relay: 全体存活节点里延迟最低、非家宽候选自己 (避免自己套自己)
-    alive_sorted = sorted(
-        [r for r in test_results if r.get("alive") and not r.get("is_stalled")],
-        key=lambda x: x.get("latency_ms", 99999))
-    relay_result = None
-    for r in alive_sorted:
-        if (r["server"].lower(), r["port"], r["proto"]) not in res_candidates:
-            relay_result = r
-            break
-    if not relay_result:
-        print("[!] 链式复测: 无可用 relay 节点, 跳过")
-        return test_results
-    relay_out = relay_result.get("outbound")
-    if not relay_out:
-        # 重新解析 relay 的 raw 拿 outbound
-        p = parse_node_uri(relay_result["raw"])
-        if p:
-            relay_out = p[0]
-    if not relay_out:
-        print("[!] 链式复测: relay outbound 构建失败, 跳过")
-        return test_results
-    # relay 必须剥离 detour (前置链复用时防循环)
-    relay_out = dict(relay_out)
-    relay_out.pop("detour", None)
-    print(f"[*] 链式 relay: {relay_result['proto']} {relay_result['server']}:{relay_result['port']} "
-          f"(延迟 {relay_result['latency_ms']}ms)")
-
-    # 3) 家宽候选逐个双跳复测 (注入 CHAIN_RELAY_OUT, test_single_node 自动加 detour)
-    os.environ["CHAIN_RELAY_OUT"] = json.dumps(relay_out)
-    chain_alive, chain_dead = [], []
-    try:
-        for key, r in res_candidates.items():
-            item = (r["raw"], r.get("outbound") or (parse_node_uri(r["raw"]) or [None])[0],
-                    r["server"], r["port"], r["proto"])
-            if not item[1]:
-                chain_dead.append(r)
-                continue
-            recheck = test_single_node(item)
-            if recheck and recheck.get("alive") and not recheck.get("is_stalled"):
-                chain_alive.append(r)
-            else:
-                chain_dead.append(r)
-    finally:
-        os.environ.pop("CHAIN_RELAY_OUT", None)
-
-    # 4) 双跳失败的 → 降级普通区 (不从订阅删除, 用户直连场景仍可能可用)
-    for r in chain_dead:
-        r["_chain_failed"] = True
-
-    print(f"[+] 链式复测完成: 双跳可用 {len(chain_alive)} | 双跳失败降级 {len(chain_dead)}")
+    """双跳复测已按要求停用，直接透传"""
     return test_results
 
 
@@ -1702,6 +1779,8 @@ def outbound_to_clash(node: dict, name: str) -> dict:
             proxy["skip-cert-verify"] = bool(tls.get("insecure"))
             if tls.get("utls"):
                 proxy["client-fingerprint"] = tls["utls"].get("fingerprint", "chrome")
+            if tls.get("ech"):
+                proxy["ech"] = True
         transport = node.get("transport") or {}
         if transport.get("type"):
             proxy["network"] = transport["type"]
@@ -1792,9 +1871,11 @@ def outbound_to_clash(node: dict, name: str) -> dict:
     return proxy
 
 
-def outbound_to_v2ray_link(node: dict, name: str) -> str:
-    """sing-box outbound → v2rayN 兼容 URI"""
+def outbound_to_v2ray_link(node: dict, name: str, raw_uri: str = None) -> str:
+    """sing-box outbound → v2rayN 兼容 URI (优先保留原节点的全部防阻断扩展参数如 ech 等)"""
     t = node.get("type")
+    raw = raw_uri or node.get("raw_uri", "")
+
     # 端口跳跃节点 (hy2 mport): 无 server_port 时取 server_ports 首区间起始端口
     if "server_port" in node:
         port = node["server_port"]
@@ -1802,44 +1883,33 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
         port = int(str(node["server_ports"][0]).split(":")[0])
     else:
         return ""
-    server = node["server"]
+    server = node.get("server", "")
     tls = node.get("tls") or {}
     transport = node.get("transport") or {}
 
-    if t == "vmess":
-        ttype = transport.get("type", "tcp")
-        data = {
-            "v": "2", "ps": name, "add": server, "port": str(port),
-            "id": node["uuid"], "aid": str(node.get("alter_id", 0)),
-            "scy": "auto", "net": ttype,
-            "type": "none",
-            "host": "", "path": "",
-            "tls": "tls" if tls.get("enabled") else "",
-            "sni": tls.get("server_name", ""),
-        }
-        if ttype == "ws":
-            if transport.get("path"):
-                data["path"] = transport["path"]
-            if (transport.get("headers") or {}).get("Host"):
-                data["host"] = transport["headers"]["Host"]
-            if transport.get("max_early_data"):
-                data["path"] = (data["path"] or "") + f"?ed={transport['max_early_data']}"
-        elif ttype == "grpc":
-            if transport.get("service_name"):
-                data["path"] = transport["service_name"]
-        elif ttype == "http":
-            if transport.get("path"):
-                data["path"] = transport["path"]
-            if transport.get("host"):
-                data["host"] = ",".join(transport["host"])
-        elif ttype == "httpupgrade":
-            if transport.get("path"):
-                data["path"] = transport["path"]
-            if transport.get("host"):
-                data["host"] = transport["host"]
-        return "vmess://" + base64.b64encode(json.dumps(data, ensure_ascii=False).encode()).decode()
     if t == "vless":
+        # 若有原始 vless 链接，以原始 query 为蓝本，100% 保留所有专有防阻断配置 (如 ech, encryption, fp 等)
+        if raw and raw.startswith("vless://"):
+            m = re.match(r"^vless://([^@#]+)@(\[[^\]]+\]|[^:@/]+):(\d+)(?:[/?]([^#]*))?(?:#(.*))?$", raw)
+            if m:
+                u_user, u_host, u_port, u_query, _ = m.groups()
+                q = dict(urllib.parse.parse_qsl(u_query or "", keep_blank_values=True))
+                if "encryption" not in q:
+                    q["encryption"] = "none"
+                srv_to_use = server or u_host
+                port_to_use = port or u_port
+                if tls.get("server_name"):
+                    q["sni"] = tls["server_name"]
+                query = urllib.parse.urlencode(q)
+                return f"vless://{u_user}@{srv_to_use}:{port_to_use}?{query}#{urllib.parse.quote(name)}"
+
+        # 兜底：从 outbound 重建
         q = {}
+        raw_p = node.get("raw_params") or {}
+        for k, v in raw_p.items():
+            if v is not None:
+                q[k] = v
+        q["encryption"] = q.get("encryption") or "none"
         ttype = transport.get("type")
         if ttype:
             q["type"] = ttype
@@ -1884,8 +1954,25 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
             q["flow"] = node["flow"]
         query = urllib.parse.urlencode(q)
         return f"vless://{node['uuid']}@{server}:{port}?{query}#{urllib.parse.quote(name)}"
+
     if t == "trojan":
+        if raw and raw.startswith("trojan://"):
+            m = re.match(r"^trojan://([^@#]+)@(\[[^\]]+\]|[^:@/]+):(\d+)(?:[/?]([^#]*))?(?:#(.*))?$", raw)
+            if m:
+                u_pwd, u_host, u_port, u_query, _ = m.groups()
+                q = dict(urllib.parse.parse_qsl(u_query or "", keep_blank_values=True))
+                srv_to_use = server or u_host
+                port_to_use = port or u_port
+                if tls.get("server_name"):
+                    q["sni"] = tls["server_name"]
+                query = urllib.parse.urlencode(q)
+                return f"trojan://{u_pwd}@{srv_to_use}:{port_to_use}?{query}#{urllib.parse.quote(name)}"
+
         q = {"security": "tls"}
+        raw_p = node.get("raw_params") or {}
+        for k, v in raw_p.items():
+            if v is not None:
+                q[k] = v
         if tls.get("server_name"):
             q["sni"] = tls["server_name"]
         if tls.get("alpn"):
@@ -1996,6 +2083,41 @@ def ipapi_is_verify(ip: str) -> dict:
         return {}
 
 
+def extract_tag_country(raw_uri: str):
+    """从原始节点 URI 中提取名称标注的国别代码 (如 #JP_日本_60ms, #SG_新加坡, [HK] 等)"""
+    if not raw_uri or "#" not in raw_uri:
+        return None
+    try:
+        tag = urllib.parse.unquote(raw_uri.split("#", 1)[1]).strip()
+        # 常见国家代码前缀: JP_, JP-, [JP], (JP)
+        m = re.match(r"^\[?([A-Za-z]{2})[_\-\s\]\)]", tag)
+        if m:
+            code = m.group(1).upper()
+            if code in COUNTRY_NAMES or code in ("HK", "TW", "MO", "SG", "JP", "US", "KR", "DE", "FR", "GB"):
+                return code
+        # 常见中文国名关键词匹配
+        for cc, name in COUNTRY_NAMES.items():
+            short_name = name.split()[0]  # 例如 '中国香港' -> '香港', '日本', '新加坡'
+            clean_short = short_name.replace("中国", "")
+            if (len(clean_short) >= 2 and clean_short in tag) or (len(short_name) >= 2 and short_name in tag):
+                return cc
+    except Exception:
+        pass
+    return None
+
+
+def safe_resolve_ip(host: str):
+    if not host:
+        return None
+    h = host.strip()
+    if is_ip_literal(h):
+        return h
+    try:
+        return socket.gethostbyname(h)
+    except Exception:
+        return None
+
+
 def classify_and_export(test_results: list):
     print("[*] 出口 IP 情报与分类 ...")
     # 收集全部出口 IP
@@ -2030,7 +2152,6 @@ def classify_and_export(test_results: list):
     for r in test_results:
         exit_ip = r["exit_ip"]
         online_country = r.get("exit_country_online")
-        country = online_country
         asn, org = r.get("exit_asn_online"), r.get("exit_asn_org_online")
         if isinstance(asn, int):
             pass
@@ -2040,9 +2161,7 @@ def classify_and_export(test_results: list):
 
         rec = ip_api_info.get(exit_ip, {})
 
-        # ══ 核心权威校准: 测活完成后重新检查节点出口 IP 国家信息 ══
-        # 很多节点入口为 CDN 节点 (如香港 Anycast)，但真实出口在欧美 (如 ping0.cc 显示美国)。
-        # 优先以出口 IP 的全球权威解析结果 (ip-api 及 MaxMind GeoLite2) 为准进行纠偏。
+        # 1) 出口 IP 在线与离线国别
         verified_country = None
         if rec and rec.get("countryCode"):
             verified_country = rec["countryCode"].strip().upper()
@@ -2050,30 +2169,93 @@ def classify_and_export(test_results: list):
             off_c, off_asn, off_org = offline_ip_lookup(exit_ip, country_reader, asn_reader)
             if off_c and off_c not in ("OTHER", "ZZ"):
                 verified_country = off_c.strip().upper()
+        exit_country = verified_country or online_country
 
-        if verified_country and verified_country not in ("OTHER", "ZZ"):
-            if country and country.upper() != verified_country:
-                print(f"[*] 国家信息校准: 出口IP {exit_ip} 识别纠正 {country} → {verified_country}")
-            country = verified_country
-        elif not country:
-            country = online_country
-
-        # 在线情报缺失 → 离线 mmdb 兜底 ASN 与 Org
-        if country_reader and (not country or not asn):
-            off_c, off_asn, off_org = offline_ip_lookup(exit_ip, country_reader, asn_reader)
-            country = country or off_c
-            asn = asn or off_asn
-            org = org or off_org
-
-        # ★ 出口 IP 彻底查不到国家 (云内网/中转隧道) → 回退用入口服务器 IP 定位国家
-        #    (中转节点出口常是内网地址, mmdb 也查不到; 入口国 ≠ 出口国但至少给用户可用地区)
-        if (not country or country in ("OTHER", "ZZ")) and r.get("server"):
-            srv_ip = r["server"] if is_ip_literal(r["server"]) else resolve_host(r["server"])
+        # 2) 入口服务器 IP 物理机房国别
+        server_country = None
+        if r.get("server"):
+            srv_ip = safe_resolve_ip(r["server"])
             if srv_ip and country_reader:
-                off_c, srv_asn, srv_org = offline_ip_lookup(srv_ip, country_reader, asn_reader)
-                if off_c and off_c not in ("OTHER", "ZZ"):
-                    country = off_c
-                    asn, org = asn or srv_asn, org or srv_org
+                srv_c, srv_asn, srv_org = offline_ip_lookup(srv_ip, country_reader, asn_reader)
+                if srv_c and srv_c not in ("OTHER", "ZZ"):
+                    server_country = srv_c.strip().upper()
+                asn = asn or srv_asn
+                org = org or srv_org
+
+        # 3) 原始节点备注标签国别
+        tag_country = extract_tag_country(r.get("raw", ""))
+
+        # 4) 域名级顶级国别标识识别 (针对 CDN 优选域名 如 .com.hk, .tw, .vn 等)
+        srv_str = str(r.get("server") or "").lower()
+        domain_country = None
+        if srv_str.endswith(".hk") or ".com.hk" in srv_str or "sasa.com" in srv_str:
+            domain_country = "HK"
+        elif srv_str.endswith(".tw") or ".com.tw" in srv_str:
+            domain_country = "TW"
+        elif srv_str.endswith(".jp") or ".co.jp" in srv_str:
+            domain_country = "JP"
+        elif srv_str.endswith(".sg") or ".com.sg" in srv_str:
+            domain_country = "SG"
+        elif srv_str.endswith(".vn") or ".com.vn" in srv_str:
+            domain_country = "VN"
+        elif srv_str.endswith(".kr") or ".co.kr" in srv_str:
+            domain_country = "KR"
+
+        # ══ 真实出口第一原则 (用户端落地国家决断准则) ══
+        # 用户在客户端 (v2rayN/Clash/浏览器) 访问 Google/YouTube/Netflix/测速站时，
+        # 体验到的物理落地国家 100% 决定于节点真实测活出口国 (exit_country)。
+        
+        # 避税群岛与虚假离岸注册地黑名单 (MaxMind 等离线库中常见的离岸壳公司注册地)
+        TAX_HAVENS = {
+            "SC", "MH", "PA", "BZ", "VG", "KY", "CY", "BS", "MU", "WS", "VU", "BM", "GI", "JE", "GG", "IM"
+        }
+
+        # 跨洋/远距离洲际国家名单 (从中国直连物理光纤往返延迟 RTT 绝对不可能低于 85ms)
+        DISTANT_COUNTRIES = {
+            # 北美 / 南美 (中国到加/美物理单程距离 8000~12000公里，光缆 RTT 极限 >120ms)
+            "CA", "US", "MX", "BR", "AR", "CL", "CO", "PE",
+            # 欧洲
+            "GB", "DE", "FR", "NL", "RU", "IT", "ES", "SE", "PL", "CH", "FI", "NO", "DK",
+            "IE", "AT", "BE", "CZ", "RO", "GR", "PT", "HU", "UA", "BG", "SK", "HR",
+            # 非洲与大洋洲
+            "ZA", "EG", "KE", "NG", "SC", "MU", "AU", "NZ"
+        }
+
+        # 核心决断逻辑：
+        # 1. 最高准则：真实测活出口国 (经过 sing-box 代理实测，由 ip-api.com / api.ip.sb 权威认证)
+        if exit_country and exit_country not in ("OTHER", "ZZ"):
+            country = exit_country
+        elif domain_country:
+            # 2. 域名显式国别 (针对 .com.hk, .tw 等企业优选域名)
+            country = domain_country
+        elif server_country and server_country not in TAX_HAVENS and server_country not in ("CN", "OTHER", "ZZ"):
+            # 3. 次优兜底: 若未能探测到真实出口 (如探测超时)，优先使用入口服务器物理机房国 (排除避税群岛假国)
+            country = server_country
+        elif tag_country and tag_country not in TAX_HAVENS:
+            # 4. 标签兜底: 原始节点标签 (排除避税群岛假国)
+            country = tag_country
+        elif server_country and server_country not in ("OTHER", "ZZ"):
+            country = server_country
+        elif tag_country:
+            country = tag_country
+        else:
+            country = "OTHER"
+
+        country = (country or "OTHER").upper()
+
+        # 5. 光速物理法则纠偏 (针对 Shopify CDN / Cloudflare Anycast / 租赁 IP 注册地归属加拿大/欧洲，但亚太近场直连延迟 <85ms 的情形)
+        # 例如 Shopify CDN IP 23.227.38.65 注册于加拿大渥太华，但在中国大陆访问命中香港/台北边缘节点，延迟仅 30~50ms
+        # 物理上绝无可能直连跨洋到加拿大，因此必须纠正为真实物理接入的亚太近场！
+        node_lat = float(r.get("latency_ms", 9999.0))
+        if country in DISTANT_COUNTRIES and node_lat < 85.0:
+            if domain_country:
+                country = domain_country
+            elif exit_country and exit_country not in DISTANT_COUNTRIES and exit_country not in ("OTHER", "ZZ"):
+                country = exit_country
+            elif tag_country and tag_country not in DISTANT_COUNTRIES and tag_country not in TAX_HAVENS:
+                country = tag_country
+            else:
+                country = "HK"  # 默认亚太近场骨干 Anycast (香港)
 
         net_type, confidence = classify_network_type(
             exit_ip, country, asn, org, rec or None)
@@ -2106,123 +2288,35 @@ def classify_and_export(test_results: list):
     if asn_reader:
         asn_reader.close()
 
-    # ── 风险过滤 ──
-    # MITM 劫持节点: 高危, 直接丢弃 (204 能通但证书被劫持 = 中间人)
-    safe_nodes = [n for n in nodes if not n["mitm_risk"]]
-    mitm_dropped = len(nodes) - len(safe_nodes)
-    # 断流节点已无 (在 liveness 阶段淘汰), 但 double-check
-    safe_nodes = [n for n in safe_nodes if not n["is_stalled"]]
-    print(f"[*] MITM 劫持高风险节点已剔除: {mitm_dropped}")
-
-    # ── Scamalytics 风控评分 (免费 HTML, 逐个; 只查家宽候选 + 抽样普通节点) ──
-    # 家宽候选: 全查 (宁缺毋滥); 普通节点: 每 IP 查一次 (通常 <= 出口 IP 数)
-    scam_candidates = set()
-    for n in safe_nodes:
-        if n["net_type"] in ("residential", "mobile") and n["exit_ip"]:
-            scam_candidates.add(n["exit_ip"])
-    if scam_candidates:
-        print(f"[*] Scamalytics 风控评分: 查询 {len(scam_candidates)} 个家宽候选出口 IP ...")
-        def _scam(ip):
-            return ip, scamalytics_fraud_score(ip)
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            for ip, score in ex.map(_scam, scam_candidates):
-                scam_scores[ip] = score
-        got = sum(1 for v in scam_scores.values() if v >= 0)
-        print(f"[+] Scamalytics 评分获得: {got}/{len(scam_candidates)}")
-
-    # ── ipapi.is 交叉核验 (只查家宽候选, 免费 1000 次/天) ──
-    # ip-api 判 hosting/proxy 也有漏 (伪装家宽: 收购 DSL 段的云边网络)。
-    # ipapi.is 独立数据源: company 含 IDC 词 → 否决家宽
-    ipapi_verify = {}
-    verify_candidates = set()
-    for n in safe_nodes:
-        if n["net_type"] in ("residential", "mobile") and n["exit_ip"]:
-            verify_candidates.add(n["exit_ip"])
-    if verify_candidates:
-        print(f"[*] ipapi.is 交叉核验: {len(verify_candidates)} 个家宽候选 ...")
-        def _verify(ip):
-            return ip, ipapi_is_verify(ip)
-        with ThreadPoolExecutor(max_workers=4) as ex:
-            for ip, info in ex.map(_verify, verify_candidates):
-                ipapi_verify[ip] = info
-        # 否决: company/asn 含机房词
-        vetoed = 0
-        for n in safe_nodes:
-            if n["net_type"] not in ("residential", "mobile"):
-                continue
-            info = ipapi_verify.get(n["exit_ip"]) or {}
-            comp_asn = (info.get("company", "") + " " + info.get("asn", "")).lower()
-            if any(kw in comp_asn for kw in (
-                "zenlayer", "bunny", "cloudflare", "akamai", "fastly",
-                "amazon", "google llc", "microsoft", "digitalocean", "vultr",
-                "hetzner", "ovh", "contabo", "leaseweb", "datacamp",
-                "serverius", "clouvider", "m247", "gcore", "g-core",
-                "choopa", "linode", "alibaba", "tencent", "huawei cloud",
-            )):
-                n["net_type"] = "datacenter"
-                n["confidence"] = 85
-                vetoed += 1
-        if vetoed:
-            print(f"[*] ipapi.is 否决假家宽: {vetoed} 个 (云商收购家宽段伪装)")
-
-    # 风险分 >= 75 的家宽候选降级为普通 (fraud 池/被滥用 IP 绝不入家宽区)
-    downgraded = 0
-    for n in safe_nodes:
-        sc = scam_scores.get(n["exit_ip"], -1)
-        n["fraud_score"] = sc
-        if n["net_type"] in ("residential", "mobile") and sc >= 75:
-            n["net_type"] = "datacenter"  # 高 fraud 分: 大概率代理池滥用 IP
-            n["confidence"] = 60
-            downgraded += 1
-    if downgraded:
-        print(f"[*] 高 fraud 分 (≥75) 家宽候选降级: {downgraded} 个")
-
-    # ── 去重 (同出口IP+端口 只留最快) ──
+    # ── 去重 (同 入口server + 端口 + 出口IP，只留延迟最低者) ──
     best_by_key = {}
-    for n in safe_nodes:
-        key = f"{n['exit_ip']}:{n['port']}" if n["exit_ip"] else f"{n['server']}:{n['port']}|{n['raw'][:64]}"
+    for n in nodes:
+        srv = str(n.get("server", "")).lower().strip()
+        exit_ip = str(n.get("exit_ip", "")).strip()
+        port = n.get("port", 0)
+        if srv and exit_ip:
+            key = f"{srv}|{exit_ip}:{port}"
+        elif exit_ip:
+            key = f"{exit_ip}:{port}"
+        else:
+            key = f"{srv}:{port}|{n['raw'][:64]}"
+
         cur = best_by_key.get(key)
         if not cur or n["latency_ms"] < cur["latency_ms"]:
             best_by_key[key] = n
     unique_nodes = list(best_by_key.values())
-    dup_dropped = len(safe_nodes) - len(unique_nodes)
-    print(f"[*] 去重: {len(safe_nodes)} → {len(unique_nodes)} (剔除重复 {dup_dropped})")
+    dup_dropped = len(nodes) - len(unique_nodes)
+    print(f"[*] 去重: {len(nodes)} → {len(unique_nodes)} (剔除真正重复 {dup_dropped})")
 
-    # 去重: 出口IP+端口 唯一化, 家宽区严格防同IP刷屏
-    # ★ 链式复测 (chain_retest) 双跳失败的家宽候选 → 不进家宽专区 (降级普通)
-    chain_failed_raws = set()
-    for r in test_results:
-        if r.get("_chain_failed"):
-            chain_failed_raws.add(r.get("raw"))
     residential = []
-    res_seen_ip = set()
-    for n in unique_nodes:
-        if n["net_type"] in ("residential", "mobile") and n["confidence"] >= 60:
-            if n.get("raw") in chain_failed_raws:
-                n["net_type"] = "datacenter"
-                n["confidence"] = 70
-                continue
-            if n["exit_ip"] and n["exit_ip"] not in res_seen_ip:
-                res_seen_ip.add(n["exit_ip"])
-                residential.append(n)
-    # fraud 分极高 (≥90) 的节点整体剔除 (任何区都不要)
-    before_total = len(unique_nodes)
-    unique_nodes = [n for n in unique_nodes if not (0 <= n.get("fraud_score", -1) >= 90)]
-    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= 90)]
-    if len(unique_nodes) < before_total:
-        print(f"[*] 极高危节点 (fraud≥90) 剔除: {before_total - len(unique_nodes)} 个")
+    non_residential = unique_nodes
+    print(f"[*] 优选高速存活节点: {len(unique_nodes)}")
 
-    non_residential = [n for n in unique_nodes if n not in residential]
-    print(f"[*] 家宽/移动网络节点: {len(residential)} | 普通(机房/CDN): {len(non_residential)}")
-
-    # 排序: 家宽在前, 延迟升序
-    unique_nodes.sort(key=lambda x: (0 if x in residential else 1, x["latency_ms"]))
-    residential.sort(key=lambda x: x["latency_ms"])
+    # 排序: 延迟升序
+    unique_nodes.sort(key=lambda x: x["latency_ms"])
     non_residential.sort(key=lambda x: x["latency_ms"])
-    # ★ 链式复测双跳失败的家宽 → 降级普通区 (v2rayN 链式场景不可靠)
-    #    保留在总订阅/国家订阅里 (直连场景仍可用), 只是退出家宽专区
 
-    # 重建 outbound (测活阶段的 outbound 已验证可用); 剥离测试专用字段 (detour 等绝不入订阅)
+    # 重建 outbound
     for n in unique_nodes:
         parsed = parse_node_uri(n["raw"])
         if parsed:
@@ -2267,7 +2361,7 @@ def export_all(unique_nodes, residential, non_residential):
             ob = item["outbound"]
             if not ob:
                 continue
-            links.append(outbound_to_v2ray_link(ob, name))
+            links.append(outbound_to_v2ray_link(ob, name, raw_uri=item.get("raw")))
             cp = outbound_to_clash(ob, name)
             if cp:
                 proxies.append(cp)

@@ -1,6 +1,14 @@
 import sys
-import httpx
 import json
+import re
+
+try:
+    import httpx
+    HAS_HTTPX = True
+except ImportError:
+    HAS_HTTPX = False
+
+import requests
 
 def upload_to_gist(github_token: str, gist_filename: str, content: str):
     headers = {
@@ -8,57 +16,84 @@ def upload_to_gist(github_token: str, gist_filename: str, content: str):
         "Accept": "application/vnd.github.v3+json",
     }
     
-    # 1. Search for an existing gist with this filename or a generic "EdgeTunnel Prober Custom Subs" gist
     GIST_DESCRIPTION = "EdgeTunnel Prober Custom Subs"
-    with httpx.Client(timeout=30) as client:
-        # Get user's gists
-        resp = client.get("https://api.github.com/gists", headers=headers)
-        if resp.status_code != 200:
-            print(f"Failed to fetch gists: {resp.text}")
-            return None
-            
-        gists = resp.json()
-        target_gist_id = None
-        
-        for gist in gists:
-            if gist.get("description") == GIST_DESCRIPTION:
-                target_gist_id = gist["id"]
-                break
-                
-        payload = {
-            "description": GIST_DESCRIPTION,
-            "public": True,
-            "files": {
-                gist_filename: {
-                    "content": content
-                }
+    payload = {
+        "description": GIST_DESCRIPTION,
+        "public": True,
+        "files": {
+            gist_filename: {
+                "content": content
             }
         }
-                
-        if target_gist_id:
-            # Update existing gist
-            patch_resp = client.patch(f"https://api.github.com/gists/{target_gist_id}", headers=headers, json=payload)
-            if patch_resp.status_code == 200:
-                print("Updated gist successfully.")
-                res_data = patch_resp.json()
-                raw_url = res_data["files"][gist_filename]["raw_url"]
-                import re
-                return re.sub(r'(/raw/)[^/]+/(.*)', r'\1\2', raw_url)
-            else:
-                print(f"Failed to update gist: {patch_resp.text}")
-                return None
+    }
+    
+    try:
+        if HAS_HTTPX:
+            with httpx.Client(timeout=30) as client:
+                resp = client.get("https://api.github.com/gists", headers=headers)
+                if resp.status_code != 200:
+                    print(f"Failed to fetch gists: {resp.text}")
+                    return None
+                    
+                gists = resp.json()
+                target_gist_id = None
+                for gist in gists:
+                    if gist.get("description") == GIST_DESCRIPTION:
+                        target_gist_id = gist["id"]
+                        break
+                        
+                if target_gist_id:
+                    patch_resp = client.patch(f"https://api.github.com/gists/{target_gist_id}", headers=headers, json=payload)
+                    if patch_resp.status_code == 200:
+                        print("Updated gist successfully.")
+                        res_data = patch_resp.json()
+                        raw_url = res_data["files"][gist_filename]["raw_url"]
+                        return re.sub(r'(/raw/)[^/]+/(.*)', r'\1\2', raw_url)
+                    else:
+                        print(f"Failed to update gist: {patch_resp.text}")
+                        return None
+                else:
+                    post_resp = client.post("https://api.github.com/gists", headers=headers, json=payload)
+                    if post_resp.status_code == 201:
+                        print("Created gist successfully.")
+                        res_data = post_resp.json()
+                        raw_url = res_data["files"][gist_filename]["raw_url"]
+                        return re.sub(r'(/raw/)[^/]+/(.*)', r'\1\2', raw_url)
+                    else:
+                        print(f"Failed to create gist: {post_resp.text}")
+                        return None
         else:
-            # Create new gist
-            post_resp = client.post("https://api.github.com/gists", headers=headers, json=payload)
-            if post_resp.status_code == 201:
-                print("Created gist successfully.")
-                res_data = post_resp.json()
-                raw_url = res_data["files"][gist_filename]["raw_url"]
-                import re
-                return re.sub(r'(/raw/)[^/]+/(.*)', r'\1\2', raw_url)
-            else:
-                print(f"Failed to create gist: {post_resp.text}")
+            resp = requests.get("https://api.github.com/gists", headers=headers, timeout=30)
+            if resp.status_code != 200:
+                print(f"Failed to fetch gists: {resp.text}")
                 return None
+            gists = resp.json()
+            target_gist_id = None
+            for gist in gists:
+                if gist.get("description") == GIST_DESCRIPTION:
+                    target_gist_id = gist["id"]
+                    break
+            if target_gist_id:
+                patch_resp = requests.patch(f"https://api.github.com/gists/{target_gist_id}", headers=headers, json=payload, timeout=30)
+                if patch_resp.status_code == 200:
+                    res_data = patch_resp.json()
+                    raw_url = res_data["files"][gist_filename]["raw_url"]
+                    return re.sub(r'(/raw/)[^/]+/(.*)', r'\1\2', raw_url)
+                else:
+                    print(f"Failed to update gist: {patch_resp.text}")
+                    return None
+            else:
+                post_resp = requests.post("https://api.github.com/gists", headers=headers, json=payload, timeout=30)
+                if post_resp.status_code == 201:
+                    res_data = post_resp.json()
+                    raw_url = res_data["files"][gist_filename]["raw_url"]
+                    return re.sub(r'(/raw/)[^/]+/(.*)', r'\1\2', raw_url)
+                else:
+                    print(f"Failed to create gist: {post_resp.text}")
+                    return None
+    except Exception as e:
+        print(f"Upload to gist exception: {e}")
+        return None
 
 if __name__ == "__main__":
     if len(sys.argv) < 4:

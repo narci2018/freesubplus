@@ -1,0 +1,45 @@
+﻿Line 40, Col 14: Array index expression is missing or not valid. | Token: 
+Line 83, Col 40: Unexpected token ']' in expression or statement. | Token: ]
+Line 83, Col 40: Missing closing ')' after expression in 'if' statement. | Token: ]
+Line 138, Col 63: The string is missing the terminator: '. | Token: ') {
+    $deployUrl = $Matches[0]
+} else {
+    $deployUrl = "https://${projectName}.workers.dev"
+}
+
+$pathPrefix = if ($customPath) { $customPath } else { $uuid }
+$panelUrl = "$deployUrl/$pathPrefix"
+$subUrl = "$deployUrl/$pathPrefix/sub?name=$projectName"
+
+Write-Host "`n======================================================" -ForegroundColor Green
+Write-Host "             馃帀 CFBox 閮ㄧ讲鎴愬姛锛?         " -ForegroundColor Green
+Write-Host "======================================================" -ForegroundColor Green
+Write-Host "馃敼 Worker 鍩熷悕:    $deployUrl" -ForegroundColor Cyan
+Write-Host "馃敼 绠＄悊闈㈡澘鍦板潃:   $panelUrl" -ForegroundColor Cyan
+Write-Host "馃敼 涓撳睘璁㈤槄鍦板潃:   $subUrl" -ForegroundColor Cyan
+Write-Host "馃敼 鑺傜偣 UUID:      $uuid" -ForegroundColor Cyan
+if ($adminPass) {
+    Write-Host "馃敼 绠＄悊鍛樺瘑鐮?     $adminPass" -ForegroundColor Cyan
+}
+if ($customPath) {
+    Write-Host "馃敼 鑷畾涔夎矾寰?     /$customPath" -ForegroundColor Cyan
+}
+Write-Host "------------------------------------------------------"
+Write-Host "銆怭rober 鑺傜偣绠＄悊閰嶇疆鍙傛暟銆?" -ForegroundColor Yellow
+Write-Host "  娓犻亾绫诲瀷:   CFBox"
+Write-Host "  鑺傜偣鍚嶇О:   $projectName"
+Write-Host "  鏈嶅姟鍩熷悕:   $deployUrl"
+Write-Host "  鑺傜偣UUID:   $uuid"
+if ($adminPass) {
+    Write-Host "  绠＄悊瀵嗙爜:   $adminPass"
+}
+if ($customPath) {
+    Write-Host "  鑷畾涔夎矾寰? $customPath"
+}
+Write-Host "======================================================" -ForegroundColor Green
+
+Line 83, Col 43: Missing type name after '['. | Token: 
+Line 174, Col 1: Missing closing ')' in expression. | Token: 
+Line 81, Col 17: Missing closing '}' in statement block or type definition. | Token: {
+Line 34, Col 30: Missing closing '}' in statement block or type definition. | Token: {
+Line 15, Col 117: Missing closing '}' in statement block or type definition. | Token: {

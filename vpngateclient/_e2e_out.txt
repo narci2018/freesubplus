@@ -1,0 +1,49 @@
+=== 管理员上下文, 真隧道 E2E (专用中转架构) ===
+桥接节点: 219.100.37.207:443 | 中转候选: 183 个 (最优: [US 美国 8.43ms])
+[桥接中转] 候选 [HK 香港 15.28ms] (TCP 0.2s 活) -> 启动专用 xray
+[桥接中转] 就绪 socks 127.0.0.1:50479 (金丝雀 TLS OK, 静态选线不参与测活轮换)
+[桥接] 使用专用中转: socks5://127.0.0.1:50479
+[桥接] 拉起隧道 🇯🇵 219.100.37.207:443 -> socks 127.0.0.1:18190
+[订阅] HTTP 服务就绪: http://0.0.0.0:18169/sub
+[桥接] ✓ 🇯🇵 日本 | 219.100.37.207:443 隧道 UP (IP 10.245.127.189), socks 127.0.0.1:18190
+[桥接] 已下发 1 条隧道 (启动中), 订阅地址 http://0.0.0.0:18169/sub (隧道就绪一个收录一个)
+start: {'started': 1, 'failed': 0}
+隧道 UP: 隧道IP=10.245.127.189 socks=:18190 耗时 19s
+[订阅] 已响应订阅拉取 (第 1 次, 1 节点)
+订阅: socks://192.168.11.42:18190#🇯🇵 日本 | 219.100.37.207:443
+PASS: 订阅含局域网 IP 192.168.11.42 (v2rayN 两段解析可用)
+[socks:18190] 隧道 DNS 未解析 api.ipify.org, 回退系统解析
+[桥接] ⚠ 219.100.37.207 隧道进程退出, 自动重启 (第 1 次)...
+[桥接] 拉起隧道 🇯🇵 219.100.37.207:443 -> socks 127.0.0.1:18190
+[桥接] ✓ 🇯🇵 日本 | 219.100.37.207:443 隧道 UP (IP 10.245.127.189), socks 127.0.0.1:18190
+[桥接] ⚠ 219.100.37.207 隧道进程退出, 自动重启 (第 2 次)...
+[桥接] 拉起隧道 🇯🇵 219.100.37.207:443 -> socks 127.0.0.1:18190
+[桥接] ✓ 🇯🇵 日本 | 219.100.37.207:443 隧道 UP (IP 10.245.127.189), socks 127.0.0.1:18190
+[桥接] ⚠ 219.100.37.207 隧道进程退出, 自动重启 (第 3 次)...
+[桥接] 拉起隧道 🇯🇵 219.100.37.207:443 -> socks 127.0.0.1:18190
+[桥接] ✓ 🇯🇵 日本 | 219.100.37.207:443 隧道 UP (IP 10.245.127.189), socks 127.0.0.1:18190
+[socks:18190] 会话失败: TimeoutError('timed out') (bind=10.245.127.189)
+出站失败: GeneralProxyError()
+socks 入口明细: TimeoutError('timed out')
+Traceback (most recent call last):
+  File "C:\Users\narci\anaconda3\Lib\site-packages\socks.py", line 809, in connect
+    negotiate(self, dest_addr, dest_port)
+  File "C:\Users\narci\anaconda3\Lib\site-packages\socks.py", line 443, in _negotiate_SOCKS5
+    self.proxy_peername, self.proxy_sockname = self._SOCKS5_request(
+                                               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\narci\anaconda3\Lib\site-packages\socks.py", line 533, in _SOCKS5_request
+    raise SOCKS5Error("{:#04x}: {}".format(status, error))
+socks.SOCKS5Error: 0x01: General SOCKS server failure
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Tools2\freesub\vpngateclient\_tmp_e2e_tunnel.py", line 97, in run_e2e
+    s.connect(("api.ipify.org", 80))
+  File "C:\Users\narci\anaconda3\Lib\site-packages\socks.py", line 47, in wrapper
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\narci\anaconda3\Lib\site-packages\socks.py", line 814, in connect
+    raise GeneralProxyError("Socket error", error)
+socks.GeneralProxyError: Socket error: 0x01: General SOCKS server failure
+

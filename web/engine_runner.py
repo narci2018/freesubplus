@@ -191,12 +191,6 @@ class EngineRunner:
                 cc = item["country"]
                 flag = mv.get_country_flag(cc)
                 cname = mv.COUNTRY_NAMES.get(cc, cc)
-                is_res = item["net_type"] in ("residential", "mobile") and (item["confidence"] >= 60 or force_residential)
-                tag = ""
-                if is_res:
-                    tag = " (家宽)" if item["net_type"] == "residential" else " (移动家宽)"
-                fraud = item.get("fraud_score", -1)
-                risk_tag = f" R{fraud}" if 0 <= fraud < 75 and fraud >= 40 else (" ⚠R" if fraud >= 75 else "")
 
                 lat = item.get("latency_ms") or 0
                 lat_str = f"{int(lat)}ms" if lat > 0 else "0ms"
@@ -207,18 +201,18 @@ class EngineRunner:
 
                 proto_label = mv.PROTOCOL_LABELS.get(item.get("proto", ""), item.get("proto", "").upper())
 
-                tmpl = cfg.get("naming_rule", {}).get("template", "{flag} {cname} {idx:02d}{tag}{risk_tag} - {lat_str}-{spd_str}")
+                tmpl = cfg.get("naming_rule", {}).get("template", "{flag} {cname} {idx:02d} - {lat_str}-{spd_str}")
                 try:
                     name = tmpl.format(
                         flag=flag, cname=cname, country=cname, cc=cc,
-                        idx=idx, tag=tag, risk_tag=risk_tag,
+                        idx=idx, tag="", risk_tag="",
                         lat_str=lat_str, latency=lat_str,
                         spd_str=spd_str, speed=spd_str,
                         proto=proto_label
                     )
                     return name
                 except Exception:
-                    return f"{flag} {cname} {idx:02d}{tag}{risk_tag} - {lat_str}-{spd_str}"
+                    return f"{flag} {cname} {idx:02d} - {lat_str}-{spd_str}"
 
             mv.make_node_name = custom_make_node_name
 
@@ -244,7 +238,7 @@ class EngineRunner:
                 via_tag = f"[{via}] " if via else ""
                 log_buffer.write(f"    {'[✓]' if success else '[✗]'} {via_tag}{src_url} → {status_txt}")
 
-            raw_nodes = mv.fetch_raw_nodes(on_result_cb=_on_source_result, front_proxy=fetch_proxy)
+            raw_nodes, source_nodes_map = mv.fetch_raw_nodes(on_result_cb=_on_source_result, front_proxy=fetch_proxy, return_sources=True)
             log_buffer.write(f"[+] 初始抓取去重前总数: {len(raw_nodes)}")
 
             # 4. 解析协议
@@ -273,7 +267,10 @@ class EngineRunner:
             seen_keys, deduped = {}, []
             for item in candidates:
                 uri, outbound, server, port, proto = item
-                key = (server.lower() if server else "", port, proto, str(outbound.get("uuid") or outbound.get("password") or ""))
+                sni = str(outbound.get("tls", {}).get("server_name") or "") if isinstance(outbound, dict) else ""
+                path = str(outbound.get("transport", {}).get("path") or "") if isinstance(outbound, dict) else ""
+                cred = str(outbound.get("uuid") or outbound.get("password") or "") if isinstance(outbound, dict) else ""
+                key = (server.lower() if server else "", port, proto, cred, sni.lower(), path)
                 if key not in seen_keys:
                     seen_keys[key] = [uri]
                     deduped.append(item)
@@ -287,55 +284,123 @@ class EngineRunner:
             log_buffer.write("[*] 正在进行端口预检...")
             candidates = mv.prefilter_candidates(candidates)
 
-            # 8. 真实测活
+            # 8. 真实测活 (分批呼吸冷却机制，彻底杜绝海量节点高并发导致端口耗尽与运营商限流)
             self.current_stage = "probing"
             total_cand = len(candidates)
-            log_buffer.write(f"[*] 启动 sing-box 多进程真实测活 (总量: {total_cand})...")
+            max_workers = cfg.get("network", {}).get("max_workers", 16)
+            batch_size = 150  # 每批 150 个节点，批次间休眠 1.5s 彻底释放 TIME_WAIT 与系统句柄
+            total_batches = (total_cand + batch_size - 1) // batch_size if total_cand else 1
+            log_buffer.write(f"[*] 启动 sing-box 多进程真实测活: 总量 {total_cand} 个，并发 {max_workers}，分 {total_batches} 批执行...")
             self.progress = {"current": 0, "total": total_cand, "percentage": 0}
 
             # 包装带进度的单节点测试与失败原因诊断
             test_results = []
+            failed_nodes_detail = []
             done_cnt = 0
             fail_stats = {}
-            with mv.ThreadPoolExecutor(max_workers=cfg.get("network", {}).get("max_workers", 32)) as ex:
-                futs = {ex.submit(mv.test_single_node, item, True, True): item for item in candidates}
-                for f in mv.as_completed(futs):
-                    done_cnt += 1
-                    res, reason = f.result()
-                    if res:
-                        test_results.append(res)
-                    else:
-                        fail_stats[reason] = fail_stats.get(reason, 0) + 1
-                    pct = int(done_cnt / total_cand * 100) if total_cand else 100
-                    self.progress = {"current": done_cnt, "total": total_cand, "percentage": pct}
-                    if done_cnt % 20 == 0 or done_cnt == total_cand:
-                        log_buffer.write(f"[*] 测活进度: {done_cnt}/{total_cand} ({pct}%), 存活: {len(test_results)}")
 
-            # 测活总结诊断
-            if not test_results and total_cand > 0:
-                log_buffer.write(f"[!] 测活诊断: 候选节点存活数为 0。淘汰原因详细分布: {fail_stats}")
-                if fail_stats.get("bin_missing", 0) > 0:
-                    log_buffer.write("[❌] 致命错误: 未检测到 sing-box 内核文件，请先执行 download_assets.py 同步组件！")
-                elif fail_stats.get("start_fail", 0) > (total_cand * 0.5):
-                    log_buffer.write("[❌] 严重警告: 大量节点 sing-box 启动后端口未就绪，可能存在端口冲突或权限限制！")
-                elif fail_stats.get("schema_err", 0) > (total_cand * 0.5):
-                    log_buffer.write("[❌] 警告: 大量节点未通过 sing-box check 配置校验，可能包含不支持的协议加密格式！")
-                else:
-                    log_buffer.write(f"[*] 说明: 淘汰均为远端节点未响应、离线或被 GFW 拦截阻断，本地测试无虚标死节点")
-            elif test_results:
-                log_buffer.write(f"[+] 测活完成! 共筛选出 {len(test_results)} 个真存活低延迟优质节点")
+            for b_idx in range(total_batches):
+                chunk = candidates[b_idx * batch_size : (b_idx + 1) * batch_size]
+                if not chunk:
+                    continue
 
-            # 9. 家宽链式复测
-            self.current_stage = "chain_retest"
-            log_buffer.write("[*] 执行家宽链式双跳复测...")
-            test_results = mv.chain_retest(test_results)
+                with mv.ThreadPoolExecutor(max_workers=max_workers) as ex:
+                    futs = {ex.submit(mv.test_single_node, item, True, True): item for item in chunk}
+                    for f in mv.as_completed(futs):
+                        done_cnt += 1
+                        item = futs[f]
+                        try:
+                            res, reason = f.result()
+                        except Exception as e:
+                            res, reason = None, f"err_{e}"
+                        if res:
+                            test_results.append(res)
+                        else:
+                            fail_stats[reason] = fail_stats.get(reason, 0) + 1
+                            srv = item[2]
+                            port = item[3]
+                            proto = item[4]
+                            ps = item[1].get("ps", "") if isinstance(item[1], dict) else ""
+                            failed_nodes_detail.append({"server": srv, "port": port, "proto": proto, "ps": ps, "reason": reason})
 
-            # 10. 分类与多格式导出
+                        pct = int(done_cnt / total_cand * 100) if total_cand else 100
+                        self.progress = {"current": done_cnt, "total": total_cand, "percentage": pct}
+                        if done_cnt % 20 == 0 or done_cnt == total_cand:
+                            log_buffer.write(f"[*] 测活进度: {done_cnt}/{total_cand} ({pct}%), 存活: {len(test_results)}")
+
+                # 批次间呼吸冷却：主动垃圾回收并让操作系统释放 TIME_WAIT 套接字
+                if b_idx < total_batches - 1:
+                    import gc
+                    gc.collect()
+                    time.sleep(1.5)
+
+            # 淘汰原因分类汇总与逐点诊断日志 (严格三道铁律判定)
+            conn_fails = {k: v for k, v in fail_stats.items() if not k.startswith("latency_exceeded") and not k.startswith("speed_low")}
+            lat_fails = {k: v for k, v in fail_stats.items() if k.startswith("latency_exceeded")}
+            spd_fails = {k: v for k, v in fail_stats.items() if k.startswith("speed_low")}
+
+            fail_conn_cnt = sum(conn_fails.values())
+            fail_lat_cnt = sum(lat_fails.values())
+            fail_spd_cnt = sum(spd_fails.values())
+
+            if fail_stats:
+                log_buffer.write(f"[📊] 测活硬淘汰统计 (共淘汰 {len(failed_nodes_detail)} 个节点):")
+                if conn_fails:
+                    log_buffer.write(f"    【1. 无法建立连接淘汰: {fail_conn_cnt} 个】")
+                    for r_name, r_cnt in sorted(conn_fails.items(), key=lambda x: x[1], reverse=True):
+                        log_buffer.write(f"        - {r_name}: {r_cnt} 个")
+                if lat_fails:
+                    log_buffer.write(f"    【2. 延迟超标淘汰 (>2000ms): {fail_lat_cnt} 个】")
+                    for r_name, r_cnt in sorted(lat_fails.items(), key=lambda x: x[1], reverse=True):
+                        log_buffer.write(f"        - {r_name}: {r_cnt} 个")
+                if spd_fails:
+                    log_buffer.write(f"    【3. 网速过慢淘汰 (<1MB/s): {fail_spd_cnt} 个】")
+                    for r_name, r_cnt in sorted(spd_fails.items(), key=lambda x: x[1], reverse=True):
+                        log_buffer.write(f"        - {r_name}: {r_cnt} 个")
+
+            if failed_nodes_detail:
+                log_buffer.write(f"[*] 淘汰节点明细清单 (共 {len(failed_nodes_detail)} 个):")
+                for f_item in failed_nodes_detail[:50]:
+                    ps_str = f" [{f_item['ps']}]" if f_item['ps'] else ""
+                    log_buffer.write(f"    [✗ 淘汰] {f_item['proto'].upper()} {f_item['server']}:{f_item['port']}{ps_str} → 原因: {f_item['reason']}")
+                if len(failed_nodes_detail) > 50:
+                    log_buffer.write(f"    ... (其余 {len(failed_nodes_detail) - 50} 个淘汰节点原因同上，已归入上述三类统计)")
+
+            log_buffer.write(f"[+] 测活完成! 共筛选出 {len(test_results)} 个连通/低延迟/高速优质存活节点")
+
+            # 9. 分类与多格式导出
             self.current_stage = "exporting"
             log_buffer.write("[*] 分析出口 IP 情报并导出多格式订阅...")
             unique_nodes, residential, non_residential = mv.classify_and_export(test_results)
+
+            fail_dup_cnt = len(test_results) - len(unique_nodes)
+            high_quality_cnt = len(unique_nodes)
+
+            log_buffer.write("================ 测活核心统计报告 ================")
+            log_buffer.write(f"测活节点共：{total_cand}个")
+            log_buffer.write(f"延迟超2000ms淘汰：{fail_lat_cnt}个")
+            log_buffer.write(f"节点无法建立连接淘汰：{fail_conn_cnt}个")
+            log_buffer.write(f"下载速度小于1m淘汰：{fail_spd_cnt}个")
+            log_buffer.write(f"重复节点检测淘汰：{fail_dup_cnt}个")
+            log_buffer.write(f"推荐使用高质量节点：{high_quality_cnt}个")
+            log_buffer.write("==================================================")
+
             total_out, res_out = mv.export_all(unique_nodes, residential, non_residential)
             mv.update_readme(total_out, res_out)
+
+            # 计算各订阅源的实测节点存活率 (供订阅源管理标记劣质源)
+            try:
+                survived_uris = {res["raw"] for res in test_results if isinstance(res, dict) and "raw" in res}
+                source_stats = {}
+                for src_url, nodes_in_src in source_nodes_map.items():
+                    s_url = src_url.strip().rstrip("/")
+                    total_s = len(nodes_in_src)
+                    alive_s = len(survived_uris & set(nodes_in_src))
+                    rate_s = round((alive_s / total_s) * 100, 1) if total_s > 0 else 0.0
+                    source_stats[s_url] = {"total": total_s, "alive": alive_s, "rate": rate_s}
+                config_mgr.record_source_survival_rate(source_stats)
+            except Exception as e:
+                log_buffer.write(f"[!] 记录订阅源存活率异常: {e}")
 
             duration = int(time.time() - t0)
             now_iso = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M:%S")
@@ -366,7 +431,8 @@ class EngineRunner:
                         branch=gh_cfg.get("branch", "main"),
                         target_dir=gh_cfg.get("target_dir", "output"),
                         local_dir=config_mgr.get_output_dir(),
-                        log_cb=log_buffer.write
+                        log_cb=log_buffer.write,
+                        trigger="auto"
                     )
                     cdn_links = github_sync.generate_cdn_links(
                         repo=gh_cfg.get("repo", ""),

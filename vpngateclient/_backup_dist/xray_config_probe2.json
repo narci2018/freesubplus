@@ -1,0 +1,64 @@
+{
+  "log": {
+    "loglevel": "warning",
+    "access": "",
+    "error": "C:\\Tools2\\freesub\\vpngateclient\\dist\\AuraApp\\logs\\xray.log"
+  },
+  "inbounds": [
+    {
+      "tag": "socks-in",
+      "listen": "127.0.0.1",
+      "port": 28120,
+      "protocol": "socks",
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls"
+        ]
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "158.220.96.149",
+            "port": 443,
+            "users": [
+              {
+                "id": "b9cea5d5-028d-4443-8010-860727d4d759",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "tkricher.kdns.fr",
+          "fingerprint": "chrome"
+        },
+        "wsSettings": {
+          "path": "/socks5://8888:8888@47.236.168.243:1080?ed=2560",
+          "headers": {
+            "Host": "tkricher.kdns.fr"
+          }
+        }
+      },
+      "tag": "proxy"
+    },
+    {
+      "protocol": "freedom",
+      "tag": "direct"
+    }
+  ]
+}

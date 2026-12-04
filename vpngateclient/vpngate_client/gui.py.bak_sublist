@@ -1,0 +1,2321 @@
+"""
+vpngate_client.gui — 现代化桌面界面 (CustomTkinter 6)
+
+设计: 深空科技风 · Win11 质感 · 圆角卡片 · 三分类 Tab
+业务逻辑与旧版一一对应, 仅重写 UI 层。
+"""
+
+import queue
+import subprocess
+import sys
+import time
+import threading
+from datetime import datetime
+from typing import Optional, Dict, Any, List, Tuple, Callable
+
+import tkinter as tk
+from tkinter import ttk, messagebox
+import customtkinter as ctk
+
+from .core import VpnGateClientCore, detect_tap_adapter_ip
+from .constants import DEFAULT_SUBSCRIPTION_URL, DEFAULT_UPSTREAM_SUB_URL, IS_FROZEN
+from .tun_manager import TunManager
+from .local_proxy import LocalHTTPProxy
+from .win_proxy import (
+    run_as_admin, set_system_proxy, clear_system_proxy, recover_stale_system_proxy,
+    set_system_proxy_disabled,
+)
+from .fancy_table import FancyTable
+from .texts import t
+from .upstream_nodes import node_key
+from .logging_util import get_logger
+
+
+def tap_ip_hint_ok(gw: str) -> bool:
+    """网关应是 TAP 网段的私网 IP (OpenVPN vpn_gateway), 排除解析异常"""
+    parts = gw.split(".")
+    if len(parts) != 4:
+        return False
+    try:
+        octets = [int(p) for p in parts]
+    except ValueError:
+        return False
+    return all(0 <= o <= 255 for o in octets) and octets[0] in (10, 172, 192)
+
+
+def elevate_route_add(gateway: str) -> bool:
+    """一次 UAC 提权补加 TAP 默认路由 (单条 route add 命令, 静默窗口)。
+
+    成功依据: route print 中出现该路由。失败/用户取消 UAC 返回 False。
+    """
+    import ctypes
+    if not sys.platform.startswith("win"):
+        return False
+    try:
+        ret = ctypes.windll.shell32.ShellExecuteW(
+            None, "runas", "route.exe",
+            f"add 0.0.0.0 mask 0.0.0.0 {gateway} metric 1000",
+            None, 0)  # SW_HIDE: 不闪控制台
+        if ret <= 32:
+            return False
+    except Exception:
+        return False
+    # UAC 同意后给系统一点时间写入路由
+    for _ in range(10):
+        time.sleep(0.4)
+        try:
+            r = subprocess.run(["route", "print", "0.0.0.0"],
+                               capture_output=True, text=True,
+                               creationflags=0x08000000)
+            for ln in r.stdout.splitlines():
+                if "0.0.0.0" in ln and gateway in ln:
+                    return True
+        except Exception:
+            pass
+    return False
+
+logger = get_logger("gui")
+
+# CJK 字体回退链
+if sys.platform == "win32":
+    _FONT = "Microsoft YaHei UI"
+    _MONO = "Consolas"
+else:
+    _FONT = "Helvetica"
+    _MONO = "monospace"
+
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
+
+ACCENT = "#22d3ee"        # 霓虹青 (主强调)
+ACCENT_DIM = "#0e7490"
+INDIGO = "#818cf8"        # 电感蓝紫 (次强调)
+GREEN = "#34d399"
+RED = "#f87171"
+AMBER = "#fbbf24"
+BG = "#05080f"            # 页面底色
+CARD = "#0c1424"          # 卡片
+SURFACE = "#111c30"       # 二级表面
+INPUT_BG = "#091120"
+BORDER = "#1c2a44"
+TEXT = "#e8eef7"
+DIM = "#8fa3bd"
+
+
+class ScrollableRelayDropdown(ctk.CTkFrame):
+    """现代化自定义中转节点下拉选择器 (彻底解决 Win32 Menu 无法滚轮滚动、卡死主界面的问题)
+    
+    核心特性:
+      - 绝对杜绝 Win32 Menu 模态消息死锁与卡顿，永不造成主界面卡死
+      - 原生支持鼠标滚轮平滑滚动 (<MouseWheel>)，即使 200+ 节点也极速丝滑
+      - 悬浮面板正对在下拉框正下方展开，自带高科技深空暗黑边框
+      - 顶部提供实时搜索过滤输入框 (可按名称、国家、IP 毫秒级即时过滤)
+      - 清晰标注彩色延迟指示灯 (🟢 🟡 🟠 ⚫)、节点名称、延迟与下行测速
+      - 单击任意行立即选中并收起面板
+      - 点击空白处、按 Esc 键、再次点击下拉框均可自动收起
+    """
+    def __init__(self, master, width: int = 410, height: int = 30,
+                 get_nodes_fn: Optional[Callable[[], List[Dict[str, Any]]]] = None,
+                 on_select_fn: Optional[Callable[[str], None]] = None,
+                 selected_key_fn: Optional[Callable[[], Optional[str]]] = None,
+                 font_family: str = _FONT,
+                 **kwargs):
+        self._bg_color = kwargs.pop("fg_color", INPUT_BG)
+        self._border_color = kwargs.pop("border_color", BORDER)
+        self._hover_color = "#16243d"
+        self._text_color = kwargs.pop("text_color", TEXT)
+        self._font = (font_family, 12)
+
+        super().__init__(master, width=width, height=height,
+                         corner_radius=8, border_width=1,
+                         fg_color=self._bg_color, border_color=self._border_color,
+                         cursor="hand2", **kwargs)
+        self.pack_propagate(False)
+
+        self.get_nodes_fn = get_nodes_fn or (lambda: [])
+        self.on_select_fn = on_select_fn
+        self.selected_key_fn = selected_key_fn or (lambda: None)
+        self.font_family = font_family
+
+        self.lbl_text = ctk.CTkLabel(self, text="请选择中转节点...", anchor="w",
+                                     font=self._font, text_color=self._text_color)
+        self.lbl_text.pack(side="left", fill="x", expand=True, padx=(10, 4))
+
+        self.lbl_arrow = ctk.CTkLabel(self, text="▼", font=(font_family, 10), text_color=DIM)
+        self.lbl_arrow.pack(side="right", padx=(4, 10))
+
+        for w in (self, self.lbl_text, self.lbl_arrow):
+            w.bind("<Button-1>", lambda e: self.toggle_dropdown())
+            w.bind("<Enter>", lambda e: self._on_enter())
+            w.bind("<Leave>", lambda e: self._on_leave())
+
+        self._popup: Optional[ctk.CTkToplevel] = None
+        self._global_bind_id = None
+        self._root_config_id = None
+
+    def _on_enter(self):
+        self.configure(fg_color=self._hover_color, border_color="#334155")
+
+    def _on_leave(self):
+        self.configure(fg_color=self._bg_color, border_color=self._border_color)
+
+    def set(self, text: str):
+        try:
+            self.lbl_text.configure(text=text)
+        except Exception:
+            pass
+
+    def get(self) -> str:
+        try:
+            return self.lbl_text.cget("text")
+        except Exception:
+            return ""
+
+    def configure(self, **kwargs):
+        if "values" in kwargs:
+            kwargs.pop("values")  # 兼容 CTkComboBox.configure(values=...) 调用
+        super().configure(**kwargs)
+
+    def toggle_dropdown(self):
+        if self._popup and self._popup.winfo_exists():
+            self.close_dropdown()
+        else:
+            self.open_dropdown()
+
+    def close_dropdown(self):
+        try:
+            root = self.winfo_toplevel()
+            if self._global_bind_id:
+                root.unbind("<Button-1>", self._global_bind_id)
+                self._global_bind_id = None
+            if self._root_config_id:
+                root.unbind("<Configure>", self._root_config_id)
+                self._root_config_id = None
+        except Exception:
+            pass
+        if self._popup and self._popup.winfo_exists():
+            try:
+                self._popup.destroy()
+            except Exception:
+                pass
+        self._popup = None
+        try:
+            self.lbl_arrow.configure(text="▼")
+        except Exception:
+            pass
+
+    def open_dropdown(self):
+        self.close_dropdown()
+        try:
+            self.lbl_arrow.configure(text="▲")
+        except Exception:
+            pass
+
+        self.update_idletasks()
+        rx = self.winfo_rootx()
+        ry = self.winfo_rooty() + self.winfo_height() + 2
+        w = max(540, self.winfo_width())
+        h = 350
+
+        screen_w = self.winfo_screenwidth()
+        screen_h = self.winfo_screenheight()
+        if rx + w > screen_w - 10:
+            rx = screen_w - w - 10
+        if ry + h > screen_h - 40:
+            ry = max(10, self.winfo_rooty() - h - 2)
+
+        popup = ctk.CTkToplevel(self)
+        popup.overrideredirect(True)
+        popup.attributes("-topmost", True)
+        popup.geometry(f"{w}x{h}+{rx}+{ry}")
+        self._popup = popup
+
+        outer = ctk.CTkFrame(popup, corner_radius=10, border_width=1,
+                             border_color="#334155", fg_color=CARD)
+        outer.pack(fill="both", expand=True)
+
+        top_bar = ctk.CTkFrame(outer, fg_color="transparent", height=36)
+        top_bar.pack(fill="x", padx=10, pady=(8, 4))
+
+        search_var = tk.StringVar()
+        search_entry = ctk.CTkEntry(top_bar, textvariable=search_var,
+                                    placeholder_text="🔍 快速搜索中转节点名称、国家、IP...",
+                                    height=28, corner_radius=6, font=(self.font_family, 11),
+                                    fg_color=INPUT_BG, border_color=BORDER)
+        search_entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
+
+        lbl_count = ctk.CTkLabel(top_bar, text="", font=(self.font_family, 10), text_color=DIM)
+        lbl_count.pack(side="left", padx=(0, 8))
+
+        btn_close = ctk.CTkButton(top_bar, text="✕", width=26, height=26, corner_radius=6,
+                                  fg_color=SURFACE, hover_color="#1c2a45",
+                                  font=(self.font_family, 11), command=self.close_dropdown)
+        btn_close.pack(side="right")
+
+        tree_frame = ctk.CTkFrame(outer, fg_color="transparent")
+        tree_frame.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+
+        cols = ("name", "ping", "speed")
+        tree = ttk.Treeview(tree_frame, columns=cols, show="headings",
+                            selectmode="browse", style="Aura.Treeview")
+        tree.heading("name", text="节点名称", anchor="w")
+        tree.heading("ping", text="延迟", anchor="center")
+        tree.heading("speed", text="实测速率", anchor="center")
+        tree.column("name", width=w - 190, anchor="w")
+        tree.column("ping", width=75, anchor="center")
+        tree.column("speed", width=85, anchor="center")
+
+        sb = ttk.Scrollbar(tree_frame, orient="vertical", command=tree.yview)
+        tree.configure(yscrollcommand=sb.set)
+        tree.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+
+        # 鼠标滚轮原生平滑滚动
+        def _on_wheel(e):
+            try:
+                tree.yview_scroll(-int(e.delta / 60), "units")
+            except Exception:
+                pass
+        tree.bind("<MouseWheel>", _on_wheel, add="+")
+        outer.bind("<MouseWheel>", _on_wheel, add="+")
+
+        nodes = self.get_nodes_fn()
+        cur_key = self.selected_key_fn()
+
+        def _populate(filter_kw: str = ""):
+            tree.delete(*tree.get_children())
+            kw = filter_kw.strip().lower()
+            rendered = 0
+            for n in nodes:
+                name = n.get("name", "")
+                addr = f"{n.get('address', '')}:{n.get('port', '')}"
+                if kw and kw not in name.lower() and kw not in addr.lower():
+                    continue
+                rendered += 1
+                ping = int(n.get("ping_ms", 9999))
+                mbps = float(n.get("speed_mbps", 0) or 0)
+                dot = "⚫" if ping >= 9999 else ("🟢" if ping <= 100 else ("🟡" if ping <= 300 else "🟠"))
+                ping_txt = "超时" if ping >= 9999 else f"{ping}ms"
+                speed_txt = f"{mbps:.1f} Mbps" if mbps > 0 else "--"
+
+                k = node_key(n)
+                tags = []
+                if k == cur_key:
+                    tags.append("connected_node")
+                elif ping <= 100:
+                    tags.append("fast")
+                elif ping <= 300:
+                    tags.append("medium")
+                elif ping < 9999:
+                    tags.append("slow")
+                else:
+                    tags.append("dead")
+
+                tree.insert("", "end", iid=k, values=(f"{dot} {name}", ping_txt, speed_txt), tags=tuple(tags))
+            lbl_count.configure(text=f"共 {rendered} / {len(nodes)} 个节点")
+
+        search_var.trace_add("write", lambda *_: _populate(search_var.get()))
+        _populate()
+
+        def _on_select_item(event):
+            try:
+                if tree.identify_region(event.x, event.y) in ("cell", "tree"):
+                    row_id = tree.identify_row(event.y)
+                    if not row_id:
+                        sel = tree.selection()
+                        row_id = sel[0] if sel else None
+                    if row_id:
+                        values = tree.item(row_id, "values")
+                        if values:
+                            self.set(f"{values[0]} · {values[1]}")
+                        self.close_dropdown()
+                        if self.on_select_fn:
+                            self.on_select_fn(row_id)
+            except Exception:
+                pass
+
+        tree.bind("<ButtonRelease-1>", _on_select_item)
+        tree.bind("<Return>", lambda e: _on_select_item(e))
+        popup.bind("<Escape>", lambda _: self.close_dropdown())
+
+        # 点击外部或按 Esc 自动关闭
+        root = self.winfo_toplevel()
+        def _check_outside(e):
+            if not self._popup or not self._popup.winfo_exists():
+                return
+            px, py = self._popup.winfo_rootx(), self._popup.winfo_rooty()
+            pw, ph = self._popup.winfo_width(), self._popup.winfo_height()
+            if not (px <= e.x_root <= px + pw and py <= e.y_root <= py + ph):
+                bx, by = self.winfo_rootx(), self.winfo_rooty()
+                bw, bh = self.winfo_width(), self.winfo_height()
+                if not (bx <= e.x_root <= bx + bw and by <= e.y_root <= by + bh):
+                    self.close_dropdown()
+
+        self._global_bind_id = root.bind("<Button-1>", _check_outside, add="+")
+        self._root_config_id = root.bind("<Configure>", lambda e: self.close_dropdown() if e.widget == root else None, add="+")
+
+        try:
+            search_entry.focus_set()
+        except Exception:
+            pass
+
+
+class VpnGateClientGUI:
+    def __init__(self, root: ctk.CTk):
+        self.root = root
+        self.root.title(t("app.title"))
+        self.root.geometry("1240x800")
+        self.root.minsize(1040, 680)
+        self.root.configure(fg_color=BG)
+
+        self.core = VpnGateClientCore()
+        self.tun = TunManager(self.core)
+        self.proxy_mode = ctk.StringVar(value=self.core.config.get("proxy_mode", "tun"))
+        self._local_proxy: Optional[LocalHTTPProxy] = None
+        try:
+            recover_stale_system_proxy()
+        except Exception:
+            pass
+        self._connecting = False
+
+        # 后台线程 -> UI 线程的回调队列 (线程安全; 由主线程 _drain_ui_queue 消化)
+        self._ui_queue: "queue.Queue" = queue.Queue()
+        self.displayed_nodes: List[Dict[str, Any]] = []
+        self.current_selected_node: Optional[Dict[str, Any]] = None
+        self._relay_display_map: Dict[str, str] = {}  # 下拉文本 -> 节点 key
+        self.relay_enabled = ctk.BooleanVar(value=True)  # 『启用中转』开关, 默认打开
+        self._official_merging = False  # 官方节点后台合并单飞标记
+
+        self._fixed_widgets: list = []  # 垂直布局中的固定高度区域 (布局计算用)
+        self._build_ui()
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        self._show_loading(t("loading.data"))
+        # 窗口显示后按实际高度分配表格/日志区 (保证动作条按钮始终可见)
+        self.root.after(300, self._apply_layout_heights)
+        self.root.bind("<Configure>", self._on_window_resize)
+        # 启动 UI 队列消化循环 (替代后台线程直接调 root.after 的不安全模式)
+        self.root.after(100, self._drain_ui_queue)
+        self.root.after(200, self._async_bootstrap)
+
+    def _on_window_resize(self, event):
+        """窗口尺寸变化时保持布局: 表格自适应剩余, 日志区高度不变。"""
+        if event.widget is not self.root:
+            return
+        if getattr(self, "_layout_timer", None):
+            try:
+                self.root.after_cancel(self._layout_timer)
+            except Exception:
+                pass
+        self._layout_timer = self.root.after(150, self._apply_layout_heights)
+
+    def _apply_layout_heights(self):
+        """布局由 pack 顺序保证: 日志/动作条先锁定高度, 表格吃剩余。
+        此处只需在窗口尺寸变化时重申日志高度。"""
+        self._apply_log_height()
+
+    # ==================================================================
+    # UI 构建
+    # ==================================================================
+    def _build_ui(self):
+        main = ctk.CTkFrame(self.root, fg_color="transparent")
+        main.pack(fill="both", expand=True, padx=16, pady=12)
+
+        # ---- 顶部卡片区容器 (header+mode+relay): 高度可由拖动条调整 ----
+        self._top_holder = ctk.CTkFrame(main, fg_color="transparent")
+        self._top_holder.pack(fill="x")
+        self._top_height = 0  # 0 = 自适应内容; >0 = 拖动锁定高度
+        top = self._top_holder
+
+        # ---- 顶栏: 品牌区 | 状态徽章 | 订阅源 ----
+        header = ctk.CTkFrame(top, fg_color=CARD, corner_radius=14,
+                              border_width=1, border_color=BORDER)
+        header.pack(fill="x", pady=(0, 10))
+        self._fixed_widgets.append(header)
+
+        brand = ctk.CTkFrame(header, fg_color="transparent")
+        brand.pack(side="left", padx=(16, 0), pady=10)
+        ctk.CTkLabel(brand, text=t("app.brand"), font=(_FONT, 20, "bold"),
+                     text_color=ACCENT).pack(anchor="w")
+        ctk.CTkLabel(brand, text=t("app.subtitle"),
+                     font=(_FONT, 11), text_color=DIM).pack(anchor="w")
+
+        self.status_badge = ctk.CTkLabel(header, text="● " + t("status.not_connected"),
+                                         height=30, corner_radius=15,
+                                         fg_color=INPUT_BG, text_color=DIM,
+                                         font=(_FONT, 12, "bold"))
+        self.status_badge.pack(side="right", padx=(8, 16), pady=10)
+
+        self.admin_badge = ctk.CTkLabel(header, text="", height=30, corner_radius=15,
+                                        fg_color=INPUT_BG, text_color=DIM, font=(_FONT, 11, "bold"))
+        self.admin_badge.pack(side="right", padx=0, pady=10)
+
+        self.btn_elevate = ctk.CTkButton(header, text=t("topbar.elevate"), width=88, height=30,
+                                         corner_radius=8, font=(_FONT, 11, "bold"),
+                                         fg_color="#7c2d12", hover_color="#9a3412",
+                                         command=self._on_elevate)
+        self._refresh_admin_badge()
+
+        sub = ctk.CTkFrame(header, fg_color="transparent")
+        sub.pack(side="right", padx=12, pady=10)
+        self.entry_sub_url = ctk.CTkEntry(sub, width=330, height=30, corner_radius=8,
+                                          fg_color=INPUT_BG, border_color=BORDER,
+                                          text_color="#7dd3fc", font=(_MONO, 11))
+        self.entry_sub_url.insert(0, DEFAULT_SUBSCRIPTION_URL)
+        self.entry_sub_url.pack(side="left", padx=(0, 6))
+        self.btn_refresh = ctk.CTkButton(sub, text=t("topbar.refresh_sub"), width=104, height=30,
+                                         corner_radius=8, font=(_FONT, 12, "bold"),
+                                         fg_color=ACCENT_DIM, hover_color="#155e75",
+                                         command=self._async_refresh_nodes)
+        self.btn_refresh.pack(side="left")
+
+        # ---- 本地服务端直读行: 订阅行下方, 直接拉取本机 Hub 内存池刚测活通过的节点 ----
+        local_row = ctk.CTkFrame(sub, fg_color="transparent")
+        local_row.pack(side="bottom", pady=(6, 0))
+        ctk.CTkLabel(local_row, text="⌂ 本地服务端 (绕过 CDN, 直读刚测活节点)",
+                     font=(_FONT, 11), text_color=DIM).pack(side="left", padx=(0, 8))
+        self.btn_load_local = ctk.CTkButton(
+            local_row, text="⚡ 直读本地测活", width=128, height=30, corner_radius=8,
+            font=(_FONT, 12, "bold"), fg_color="#065f46", hover_color="#047857",
+            command=self._async_load_local_hub)
+        self.btn_load_local.pack(side="left")
+
+        # ---- 模式选择卡 ----
+        mode_bar = ctk.CTkFrame(top, fg_color=CARD, corner_radius=14,
+                                border_width=1, border_color=BORDER)
+        mode_bar.pack(fill="x", pady=(0, 10))
+        self._fixed_widgets.append(mode_bar)
+
+        row_mode = ctk.CTkFrame(mode_bar, fg_color="transparent")
+        row_mode.pack(fill="x", padx=14, pady=8)
+        ctk.CTkLabel(row_mode, text=t("mode.label"), font=(_FONT, 12, "bold"),
+                     text_color=INDIGO).pack(side="left", padx=(2, 12))
+
+        self._mode_btns: Dict[str, ctk.CTkButton] = {}
+        for m_key, m_text in [("tun", t("mode.tun")), ("system", t("mode.system"))]:
+            btn = ctk.CTkButton(
+                row_mode, text=m_text, width=140, height=30, corner_radius=8,
+                font=(_FONT, 12, "bold"),
+                command=lambda k=m_key: self._on_select_mode(k),
+            )
+            btn.pack(side="left", padx=(0, 8))
+            self._mode_btns[m_key] = btn
+
+        self.lbl_mode_tip = ctk.CTkLabel(
+            row_mode, text="", font=(_FONT, 11), text_color=DIM
+        )
+        self.lbl_mode_tip.pack(side="left", padx=(8, 0))
+        self._update_mode_ui()
+
+        # ---- 中转订阅卡 (两行: 订阅地址/更新/模式 + 节点手选下拉/状态) ----
+        relay_bar = ctk.CTkFrame(top, fg_color=CARD, corner_radius=14,
+                                 border_width=1, border_color=BORDER)
+        relay_bar.pack(fill="x", pady=(0, 10))
+        self._fixed_widgets.append(relay_bar)
+
+        row1 = ctk.CTkFrame(relay_bar, fg_color="transparent")
+        row1.pack(fill="x", padx=14, pady=(8, 2))
+        ctk.CTkLabel(row1, text=t("relay.card_title"), font=(_FONT, 12, "bold"),
+                     text_color=INDIGO).pack(side="left", padx=(2, 10))
+        self.entry_relay_url = ctk.CTkEntry(row1, width=430, height=30, corner_radius=8,
+                                            fg_color=INPUT_BG, border_color=BORDER,
+                                            text_color="#7dd3fc", font=(_MONO, 11))
+        self.entry_relay_url.insert(0, self.core.config.get("upstream_sub_url")
+                                    or DEFAULT_UPSTREAM_SUB_URL)
+        self.entry_relay_url.pack(side="left", padx=(0, 8))
+        self.btn_relay_update = ctk.CTkButton(
+            row1, text=t("relay.update"), width=132, height=30, corner_radius=8,
+            font=(_FONT, 12, "bold"), fg_color="#4338ca", hover_color="#4f46e5",
+            command=self._async_update_relay)
+        self.btn_relay_update.pack(side="left", padx=(0, 8))
+        self.btn_relay_mode = ctk.CTkButton(
+            row1, text=t("relay.mode_auto"), width=92, height=30, corner_radius=8,
+            font=(_FONT, 12, "bold"), fg_color="#065f46", hover_color="#047857",
+            command=self._on_toggle_relay_mode)
+        self.btn_relay_mode.pack(side="left")
+
+        row2 = ctk.CTkFrame(relay_bar, fg_color="transparent")
+        row2.pack(fill="x", padx=14, pady=(2, 8))
+        ctk.CTkLabel(row2, text=t("toolbar.relay_node"), font=(_FONT, 12, "bold"),
+                     text_color=DIM).pack(side="left", padx=(2, 8))
+        self.cb_relay_node = ScrollableRelayDropdown(
+            row2, width=410, height=30,
+            get_nodes_fn=lambda: self.core.relay.nodes_sorted(),
+            on_select_fn=self._on_pick_relay_node_key,
+            selected_key_fn=lambda: self.core.relay.selected_key,
+            font_family=_FONT,
+            fg_color=INPUT_BG, border_color=BORDER, text_color=TEXT)
+        self.cb_relay_node.set(t("toolbar.relay_node_hint"))
+        self.cb_relay_node.pack(side="left", padx=(0, 8))
+        self.btn_relay_list = ctk.CTkButton(
+            row2, text="📋 列表浏览", width=92, height=30, corner_radius=8,
+            font=(_FONT, 12), fg_color=SURFACE, hover_color="#1c2a45",
+            border_width=1, border_color=BORDER,
+            command=self._open_relay_node_dialog)
+        self.btn_relay_list.pack(side="left", padx=(0, 12))
+        self.lbl_relay_status = ctk.CTkLabel(
+            row2, text=t("relay.not_ready"), font=(_FONT, 11), text_color=DIM)
+        self.lbl_relay_status.pack(side="left")
+
+        # ---- 工具条: 国家筛选 + 搜索 + 排序 ----
+        toolbar = ctk.CTkFrame(top, fg_color=CARD, corner_radius=14,
+                               border_width=1, border_color=BORDER)
+        toolbar.pack(fill="x", pady=(0, 6))
+        self._fixed_widgets.append(toolbar)
+
+        # ---- 顶部区拖动条: 拖动调整顶部卡片区 (品牌/模式/中转/工具条) 的可见高度 ----
+        self._sash_top = ctk.CTkFrame(main, fg_color="#16243d", height=8,
+                                      corner_radius=4, cursor="sb_v_double_arrow")
+        self._sash_top.pack(fill="x", pady=(0, 6))
+        self._sash_top.bind("<ButtonPress-1>", self._sash_top_press)
+        self._sash_top.bind("<B1-Motion>", self._sash_top_drag)
+
+        ctk.CTkLabel(toolbar, text=t("toolbar.country"), font=(_FONT, 12, "bold"),
+                     text_color=DIM).pack(side="left", padx=(16, 6), pady=10)
+        self.cb_country = ctk.CTkComboBox(toolbar, width=200, height=30, corner_radius=8,
+                                          fg_color=INPUT_BG, border_color=BORDER,
+                                          button_color=SURFACE, button_hover_color="#1c2a45",
+                                          text_color=TEXT, dropdown_fg_color=CARD,
+                                          font=(_FONT, 12), command=lambda _=None: self._filter_nodes())
+        self.cb_country.set(t("toolbar.country_all"))
+        self.cb_country.pack(side="left", padx=(0, 14))
+
+        ctk.CTkLabel(toolbar, text=t("toolbar.search"), font=(_FONT, 12, "bold"),
+                     text_color=DIM).pack(side="left", padx=(0, 6))
+        self.entry_search = ctk.CTkEntry(toolbar, width=180, height=30, corner_radius=8,
+                                         fg_color=INPUT_BG, border_color=BORDER,
+                                         placeholder_text=t("toolbar.search_placeholder"),
+                                         font=(_FONT, 12))
+        self.entry_search.pack(side="left", padx=(0, 14))
+        self.entry_search.bind("<KeyRelease>", lambda e: self._filter_nodes())
+
+        ctk.CTkButton(toolbar, text=t("toolbar.sort_ping"), width=92, height=30, corner_radius=8,
+                      font=(_FONT, 12), fg_color=SURFACE, hover_color="#1c2a45",
+                      border_width=1, border_color=BORDER,
+                      command=self._sort_by_ping).pack(side="left", padx=(0, 6))
+        ctk.CTkButton(toolbar, text=t("toolbar.sort_speed"), width=92, height=30, corner_radius=8,
+                      font=(_FONT, 12), fg_color=SURFACE, hover_color="#1c2a45",
+                      border_width=1, border_color=BORDER,
+                      command=self._sort_by_speed).pack(side="left", padx=(0, 6))
+
+        self.lbl_stats = ctk.CTkLabel(toolbar, text=t("toolbar.stats", shown=0, total=0),
+                                      font=(_FONT, 11), text_color=DIM)
+        self.lbl_stats.pack(side="right", padx=16)
+
+        # ---- 三分类 Tab ----
+        self.notebook = ctk.CTkTabview(main, fg_color=CARD, corner_radius=14,
+                                       border_width=1, border_color=BORDER,
+                                       segmented_button_fg_color=SURFACE,
+                                       segmented_button_selected_color=ACCENT_DIM,
+                                       segmented_button_selected_hover_color="#155e75",
+                                       segmented_button_unselected_color=SURFACE,
+                                       text_color=DIM)
+        # 表格区 fill=both expand=True 吃掉剩余空间; 但 pack 顺序在日志区【之后】
+        # (见下方 _pack_table), 保证日志/动作条优先锁定高度, 按钮永不被挤出窗口。
+        self.tab_all = self.notebook.add(t("tab.all"))
+        self.tab_direct = self.notebook.add(t("tab.direct", n=0))
+        self.tab_relay = self.notebook.add(t("tab.relay", n=0))
+        self.tab_unreach = self.notebook.add(t("tab.unreachable", n=0))
+
+        self.table_all = self._make_table(self.tab_all, show_conn=True)
+        self.table_direct = self._make_table(self.tab_direct, show_conn=False)
+        self.table_relay = self._make_table(self.tab_relay, show_conn=False)
+        self.table_unreach = self._make_table(self.tab_unreach, show_conn=False)
+        self._tables = (self.table_all, self.table_direct, self.table_relay, self.table_unreach)
+
+        # 数据加载占位层 (无节点数据期间覆盖表格区)
+        self.lbl_loading = ctk.CTkLabel(
+            self.notebook, text=t("loading.data"),
+            font=(_FONT, 22, "bold"), text_color=ACCENT, fg_color=BG,
+            width=420, height=72, corner_radius=14)
+
+        # ---- 日志区拖动条: 紧贴日志区上方, 拖动改变日志高度 ----
+        # (与顶部拖动条分离: 顶部拖动条在工具条下方, 各管一段)
+        self._log_height = 118  # 日志区当前高度 (px)
+        self._table_height = 330  # 表格区当前高度 (px)
+        # (拖动条在日志卡之后 pack: side=bottom 先 pack 的在最底部, 故日志卡最底,
+        #  拖动条紧贴其上方 — 即“日志区上方”的正确位置)
+        self._log_sash = ctk.CTkFrame(main, fg_color="#16243d", height=8, corner_radius=4, cursor="sb_v_double_arrow")
+        self._log_sash.bind("<ButtonPress-1>", self._sash_press)
+        self._log_sash.bind("<B1-Motion>", self._sash_drag)
+        self._log_sash.bind("<ButtonRelease-1>", lambda e: None)
+
+        # ---- 动作条 + 进度 ----
+        action = ctk.CTkFrame(main, fg_color="transparent")
+        action.pack(fill="x", pady=(0, 8))
+        self._fixed_widgets.append(action)
+
+        self.btn_connect = ctk.CTkButton(action, text=t("action.connect"), width=130, height=36,
+                                         corner_radius=10, font=(_FONT, 13, "bold"),
+                                         fg_color="#047857", hover_color="#059669",
+                                         command=self._on_connect)
+        self.btn_connect.pack(side="left", padx=(0, 8))
+        self.btn_disconnect = ctk.CTkButton(action, text=t("action.disconnect"), width=92, height=36,
+                                            corner_radius=10, font=(_FONT, 13, "bold"),
+                                            fg_color="#b91c1c", hover_color="#dc2626",
+                                            command=self._on_disconnect, state="disabled")
+        self.btn_disconnect.pack(side="left", padx=(0, 16))
+
+        self.btn_probe_all = ctk.CTkButton(action, text="⚡ 测活全部节点", width=125, height=36,
+                                           corner_radius=10, font=(_FONT, 12, "bold"),
+                                           fg_color="#0e7490", hover_color="#0891b2", text_color="#ffffff",
+                                           command=self._on_probe_all_nodes)
+        self.btn_probe_all.pack(side="left", padx=(0, 8))
+        self.btn_classify = self.btn_probe_all
+        self.btn_ping_all = self.btn_probe_all
+
+        ctk.CTkButton(action, text=t("action.single_ping"), width=95, height=36, corner_radius=10,
+                      font=(_FONT, 12), fg_color=SURFACE, hover_color="#1c2a45", border_width=1,
+                      border_color=BORDER, command=self._on_single_ping).pack(side="left", padx=(0, 8))
+        self.btn_speed_test = ctk.CTkButton(action, text=t("action.speed_test"), width=95, height=36,
+                                            corner_radius=10, font=(_FONT, 12), fg_color=SURFACE,
+                                            hover_color="#1c2a45", border_width=1, border_color=BORDER,
+                                            command=self._on_speed_test)
+        self.btn_speed_test.pack(side="left", padx=(0, 8))
+
+        # 『启用中转』开关: 打开时一键连接经选中中转节点链式代理, 关闭则本机直连
+        self.sw_relay = ctk.CTkSwitch(
+            action, text=t("action.relay_switch"), variable=self.relay_enabled,
+            width=110, height=24, font=(_FONT, 12, "bold"),
+            progress_color=ACCENT_DIM, button_color=TEXT,
+            button_hover_color="#e2e8f0", fg_color=INPUT_BG, border_color=BORDER,
+            border_width=1)
+        self.sw_relay.pack(side="left", padx=(6, 4))
+
+        # 『暴露为订阅』: 判活节点经真隧道桥接为 v2rayN 可解析的本地订阅
+        self.btn_expose_sub = ctk.CTkButton(
+            action, text=" ⇲ 暴露为订阅", width=108, height=30, corner_radius=8,
+            font=(_FONT, 12, "bold"), fg_color="#4c1d95", hover_color="#5b21b6",
+            text_color="#e0d7ff", command=self._on_expose_subscription)
+        self.btn_expose_sub.pack(side="left", padx=(6, 0))
+
+        self.progressbar = ctk.CTkProgressBar(action, width=180, height=8, corner_radius=4,
+                                              progress_color=ACCENT, fg_color="#0a1322")
+        self.progressbar.set(0)
+        self.progressbar.pack(side="right", padx=(10, 0))
+        self.lbl_progress = ctk.CTkLabel(action, text="", font=(_FONT, 11), text_color=DIM)
+        self.lbl_progress.pack(side="right")
+
+        # ---- 日志区 (side=bottom 贴底: 锁定自身高度, 表格吃中间剩余) ----
+        # pack 顺序 (side=bottom): 日志卡最贴底, 拖动条紧贴其上方 → 拖动条在日志区上方
+        log_card = ctk.CTkFrame(main, fg_color=CARD, corner_radius=14,
+                                border_width=1, border_color=BORDER)
+        log_card.pack(side="bottom", fill="x")
+        self._log_sash.pack(side="bottom", fill="x", pady=(6, 0))
+        log_head = ctk.CTkFrame(log_card, fg_color="transparent")
+        log_head.pack(fill="x", padx=14, pady=(8, 2))
+        ctk.CTkLabel(log_head, text=t("log.title"), font=(_FONT, 11, "bold"),
+                     text_color=DIM).pack(side="left")
+        ctk.CTkButton(log_head, text=t("log.clear"), width=52, height=22, corner_radius=6,
+                      font=(_FONT, 11), fg_color=INPUT_BG, hover_color="#16243d",
+                      text_color=DIM, command=self._clear_log).pack(side="right")
+
+        self.txt_log = ctk.CTkTextbox(log_card, height=130, fg_color="#060b15",
+                                      text_color="#9fb3d1", font=(_MONO, 11))
+        self.txt_log.pack(fill="both", expand=True, padx=8, pady=(2, 8))
+        self._log_card = log_card
+        self._apply_log_height()
+        # 表格区最后 pack (fill=both expand=True): 高度 = 顶部固定区与底部日志区之间的剩余空间
+        self.notebook.pack(fill="both", expand=True, pady=(0, 6))
+        self._log_tag_map = {"[错误]": "err", "error": "err",
+                             "已连接": "ok", "成功": "ok", "[连接]": "conn"}
+        try:
+            self.txt_log.tag_config("err", foreground=RED)
+            self.txt_log.tag_config("ok", foreground=GREEN)
+            self.txt_log.tag_config("conn", foreground=ACCENT)
+            self.txt_log.tag_config("ts", foreground="#3b5578")
+        except Exception:
+            self._log_tag_map = None
+
+    # ------------------------------------------------------------------
+    def _make_table(self, parent, show_conn: bool) -> FancyTable:
+        """霓虹风高级表格: 表头排序/斑马纹/悬停辉光/延迟彩点/带宽条"""
+        columns = [
+            {"key": "flag_country", "title": t("col.country"), "width": 140, "anchor": "w"},
+            {"key": "ip_port", "title": t("col.addr"), "width": 170, "anchor": "center"},
+            {"key": "proto", "title": t("col.proto"), "width": 64, "anchor": "center"},
+        ]
+        if show_conn:
+            columns.append({"key": "conn", "title": t("col.conn"), "width": 92,
+                            "anchor": "center"})
+        columns += [
+            {"key": "ping", "title": t("col.ping"), "width": 108, "anchor": "center"},
+            {"key": "speed", "title": t("col.speed"), "width": 158, "anchor": "center"},
+            {"key": "uptime", "title": t("col.uptime"), "width": 88, "anchor": "center"},
+            {"key": "sessions", "title": t("col.sessions"), "width": 64, "anchor": "center"},
+            {"key": "operator", "title": t("col.operator"), "width": 240, "anchor": "w",
+             "stretch": True},
+        ]
+        table = FancyTable(parent, columns,
+                           on_select=self._on_tree_select_key,
+                           on_double=lambda _k: self._on_connect(),
+                           font_family=_FONT)
+        table.pack(fill="both", expand=True)
+        return table
+
+    def _sash_top_press(self, event):
+        """顶部拖动开始: 记录起点。"""
+        self._top_drag_y = event.y_root
+        self._top_drag_h = self._top_holder.winfo_height()
+
+    def _top_natural_height(self) -> int:
+        """顶部卡片区内容自然高度 (header+mode+relay+toolbar + 间距)。"""
+        natural = 16
+        for w in self._fixed_widgets[:4]:
+            try:
+                natural += w.winfo_reqheight() + 10
+            except Exception:
+                pass
+        return natural
+
+    def _sash_top_drag(self, event):
+        """拖动调整顶部卡片区高度 (范围: 三卡折叠 110px ~ 自然高度)。"""
+        try:
+            delta = event.y_root - getattr(self, "_top_drag_y", event.y_root)
+            natural = self._top_natural_height()
+            new_h = max(110, min(natural, self._top_drag_h + delta))
+            if new_h != self._top_height:
+                self._top_height = new_h
+                self._top_holder.pack_propagate(False)
+                self._top_holder.configure(height=new_h)
+        except Exception:
+            pass
+
+    def _sash_press(self, event):
+        """拖动开始: 记录起始位置与日志区高度。"""
+        self._drag_start_y = event.y_root
+        self._drag_start_h = self._log_height
+
+    def _sash_drag(self, event):
+        """拖动中: 日志区高度随之改变 (向上拖 = 日志变高)。"""
+        try:
+            delta = event.y_root - getattr(self, "_drag_start_y", event.y_root)
+            new_log = max(60, min(500, self._drag_start_h - delta))
+            if new_log != self._log_height:
+                self._log_height = new_log
+                self._apply_log_height()
+        except Exception:
+            pass
+
+    def _apply_log_height(self):
+        """把日志区高度设为 _log_height (表格区自动吃剩余空间)。"""
+        try:
+            self._log_card.pack_propagate(False)
+            self._log_card.configure(height=self._log_height)
+            self.txt_log.configure(height=max(40, self._log_height - 40))
+        except Exception:
+            pass
+
+    def _refresh_admin_badge(self):
+        is_adm = self.core.is_admin()
+        self.admin_badge.configure(
+            text=(t("topbar.admin_yes") if is_adm else t("topbar.admin_no")),
+            text_color=GREEN if is_adm else AMBER,
+            fg_color="#064e3b" if is_adm else "#451a03")
+        if not is_adm:
+            self.btn_elevate.pack_forget()
+            self.btn_elevate.pack(side="right", padx=(8, 0), pady=10)
+        else:
+            self.btn_elevate.pack_forget()
+
+    # ==================================================================
+    # 模式 / 日志 / 状态
+    # ==================================================================
+    def _update_mode_ui(self):
+        cur = self.proxy_mode.get()
+        for k, btn in self._mode_btns.items():
+            if k == cur:
+                btn.configure(
+                    fg_color=ACCENT_DIM, hover_color="#155e75",
+                    text_color="#ffffff", border_width=0
+                )
+            else:
+                btn.configure(
+                    fg_color=SURFACE, hover_color="#1c2a45",
+                    text_color=DIM, border_width=1, border_color=BORDER
+                )
+        tip_text = t(f"mode.tip.{cur}") if f"mode.tip.{cur}" in {"mode.tip.tun", "mode.tip.system"} else ""
+        if hasattr(self, "lbl_mode_tip"):
+            self.lbl_mode_tip.configure(text=tip_text)
+
+    def _on_mode_change(self):
+        self._update_mode_ui()
+
+    def _on_select_mode(self, mode: str):
+        if self._connecting or self.core.connection_status == "connected":
+            messagebox.showinfo(t("dialog.title"), "请先断开当前连接后再切换代理模式")
+            return
+        self.proxy_mode.set(mode)
+        self.core.config["proxy_mode"] = mode
+        try:
+            from .core import save_client_config
+            save_client_config(self.core.config)
+        except Exception:
+            pass
+        self._update_mode_ui()
+        self._log(f"[*] 切换代理模式: {t(f'mode.{mode}')}")
+
+    def _log(self, text: str):
+        def _append():
+            try:
+                # 防止日志无限增长拖垮 Text 渲染: 超过 800 行裁剪掉最早的 200 行
+                end_line = int(self.txt_log.index("end-1c").split(".")[0])
+                if end_line > 800:
+                    self.txt_log.delete("1.0", f"{end_line - 600}.0")
+                ts = datetime.now().strftime("%H:%M:%S")
+                self.txt_log.insert("end", f"{ts} ", "ts")
+                self.txt_log.insert("end", text + "\n")
+                low = text.lower()
+                if "[错误]" in text or "error" in low:
+                    tag = "err"
+                elif "已连接" in text or "成功" in text:
+                    tag = "ok"
+                elif "[连接]" in text:
+                    tag = "conn"
+                else:
+                    tag = None
+                if tag:
+                    self.txt_log.tag_add(tag, "end-2l", "end-1l")
+                self.txt_log.see("end")
+            except Exception:
+                pass
+        try:
+            self.root.after(0, _append)
+        except RuntimeError:
+            pass
+
+    def _clear_log(self):
+        self.txt_log.delete("1.0", "end")
+
+    def _update_status(self, status: str, text: str):
+        def _apply():
+            try:
+                if status == "connected":
+                    self.status_badge.configure(text=f"● {text}", text_color=GREEN, fg_color="#064e3b")
+                    self.btn_connect.configure(state="disabled")
+                    self.btn_disconnect.configure(state="normal")
+                    self._connecting = False
+                elif status == "connecting":
+                    self.status_badge.configure(text=f"● {text}", text_color=AMBER, fg_color="#451a03")
+                    self.btn_connect.configure(state="disabled")
+                    self.btn_disconnect.configure(state="normal")
+                elif status == "error":
+                    self.status_badge.configure(text=f"● 错误: {text}", text_color=RED, fg_color="#450a0a")
+                    self.btn_connect.configure(state="normal")
+                    self.btn_disconnect.configure(state="disabled")
+                    self._connecting = False
+                else:
+                    self.status_badge.configure(text=f"● {text}", text_color=DIM, fg_color=INPUT_BG)
+                    self.btn_connect.configure(state="normal")
+                    self.btn_disconnect.configure(state="disabled")
+                    self._connecting = False
+            except Exception:
+                pass
+        try:
+            self.root.after(0, _apply)
+        except RuntimeError:
+            pass
+
+    def _set_progress(self, fraction: Optional[float] = None, text: str = ""):
+        def _apply():
+            try:
+                if fraction is None:
+                    self.progressbar.set(0)
+                else:
+                    self.progressbar.set(max(0.0, min(1.0, fraction)))
+                self.lbl_progress.configure(text=text)
+            except Exception:
+                pass
+        try:
+            self.root.after(0, _apply)
+        except RuntimeError:
+            pass
+
+    # ==================================================================
+    # 加载占位层
+    # ==================================================================
+    def _show_loading(self, text: Optional[str] = None):
+        text = text if text is not None else t("loading.data")
+        def _apply():
+            try:
+                self.lbl_loading.configure(text=text)
+                self.lbl_loading.place(relx=0.5, rely=0.5, anchor="center",
+                                       in_=self.notebook)
+                self.lbl_loading.lift()
+            except Exception:
+                pass
+        try:
+            self.root.after(0, _apply)
+        except RuntimeError:
+            pass
+
+    def _hide_loading(self):
+        def _apply():
+            try:
+                self.lbl_loading.place_forget()
+            except Exception:
+                pass
+        try:
+            self.root.after(0, _apply)
+        except RuntimeError:
+            pass
+
+    # ==================================================================
+    # 启动引导: 缓存秒启中转 → 缓存节点立即渲染 → 缺失才走网络
+    # ==================================================================
+    def _async_bootstrap(self):
+        """启动时序:
+        1) 后台启动中转 (有本地缓存 0 等待恢复, 无缓存才拉订阅, 快速选 HK<100ms);
+        2) 住宅节点优先读本地缓存立即渲染; 无缓存才通过中转链路拉取。
+        """
+        self._run_startup_doctor()
+        self._show_loading(t("loading.relay"))
+        self._set_relay_status(t("relay.quick_starting"), AMBER)
+        sub_url = self.entry_sub_url.get().strip() or DEFAULT_SUBSCRIPTION_URL
+        relay_url = self.entry_relay_url.get().strip() or DEFAULT_UPSTREAM_SUB_URL
+        self.status_badge.configure(text=t("status.fetching"), text_color=ACCENT,
+                                    fg_color="#083344")
+
+        def _task():
+            # 住宅节点与中转链路并行拉取: 订阅拉取不依赖 xray, 不应等它。
+            # 缓存优先: 命中则立即渲染; 无缓存才走网络 (多源合并)。
+            nodes_done = threading.Event()
+
+            def _load_nodes():
+                try:
+                    data = self.core.load_cached_nodes(sub_url)
+                    if data:
+                        self._marshal(lambda: self._on_nodes_loaded(data, from_cache=True))
+                    else:
+                        self._log(t("fetch.log.cache_missing"))
+                        # 无缓存 → 网络拉取 (fetch_nodes 内部已并行拉官方源合并去重)
+                        self._async_refresh_nodes(sub_url)
+                except Exception:
+                    self._async_refresh_nodes(sub_url)
+                finally:
+                    nodes_done.set()
+
+            threading.Thread(target=_load_nodes, daemon=True).start()
+
+            # 1) 中转链路 (失败不阻塞; 官方源在就绪后由刷新/合并补拉)
+            try:
+                ok = self.core.boot_relay(
+                    relay_url,
+                    log_cb=lambda m: self._log(m),
+                    progress_cb=lambda m: self._set_relay_status(m, AMBER),
+                    nodes_cb=lambda: self._marshal(self._on_relay_nodes_changed))
+                self._wire_relay_ui_hooks()
+                self._marshal(lambda: self._refresh_relay_ui(update_combo_values=True))
+                if not ok:
+                    self._set_relay_status(t("relay.not_ready"), RED)
+            except Exception as e:
+                self._log(t("fetch.log.error", err=e))
+                self._set_relay_status(t("relay.not_ready"), RED)
+
+        threading.Thread(target=_task, daemon=True).start()
+
+    def _marshal(self, fn):
+        """后台线程 → UI 线程安全调度 (队列 + 主线程轮询, 绝不在后台线程触碰 Tk)。
+
+        旧实现直接从后台线程调用 root.after(), 需要抢 Tcl 全局锁, 与主线程
+        渲染互相阻塞 (py-spy 实测卡在 Misc._register), 是 UI 卡顿主因之一。
+        现在只往线程安全队列投递, 由主线程 _drain_ui_queue 定时消化。
+        """
+        try:
+            self._ui_queue.put_nowait(fn)
+        except Exception:
+            pass
+
+    def _drain_ui_queue(self):
+        """主线程定时任务: 批量消化后台线程投递的 UI 回调 (每次最多 60 个)。"""
+        try:
+            n = 0
+            while n < 60:
+                try:
+                    fn = self._ui_queue.get_nowait()
+                except queue.Empty:
+                    break
+                self._safe(fn)
+                n += 1
+        finally:
+            try:
+                self.root.after(150, self._drain_ui_queue)
+            except RuntimeError:
+                pass  # 窗口已销毁
+
+    @staticmethod
+    def _safe(fn):
+        try:
+            fn()
+        except Exception:
+            logger.debug("UI 回调异常", exc_info=True)
+
+    # ------------------------------------------------------------------
+    # 中转: UI 钩子 / 下拉框 / 手动自动模式 / 更新订阅
+    # ------------------------------------------------------------------
+    def _wire_relay_ui_hooks(self):
+        """把 RelayManager 的后台事件接到 UI (boot/update 之后调用,
+        保留 core 自身的 on_relay_changed 同步逻辑)。"""
+        r = self.core.relay
+        r.on_log = lambda m: self._log(m)
+        r.on_progress = lambda m: self._set_relay_status(m, AMBER)
+        r.on_nodes_changed = lambda: self._marshal(self._on_relay_nodes_changed)
+        core_hook = r.on_relay_changed
+        def _hook(node):
+            if core_hook:
+                try:
+                    core_hook(node)
+                except Exception:
+                    pass
+            self._marshal(self._refresh_relay_ui)
+        r.on_relay_changed = _hook
+
+    _relay_ui_pending = False
+
+    def _on_relay_nodes_changed(self):
+        """中转节点指标变动回调: 500ms 节流, 仅更新状态标签和当前项, 绝不破坏性重建下拉菜单。"""
+        if self._relay_ui_pending:
+            return
+        self._relay_ui_pending = True
+        def _fire():
+            self._relay_ui_pending = False
+            self._refresh_relay_ui(update_combo_values=False)
+        try:
+            self.root.after(500, _fire)
+        except RuntimeError:
+            self._relay_ui_pending = False
+
+    def _refresh_relay_ui(self, update_combo_values: bool = False):
+        """刷新模式按钮 / 状态行 / 节点下拉 (始终在 UI 线程执行)。"""
+        r = self.core.relay
+        node = r.selected_node()
+        if r.mode == "manual":
+            self.btn_relay_mode.configure(text="🔒 手动锁定",
+                                          fg_color="#7c2d12", hover_color="#9a3412")
+            if r.is_healthy and node:
+                self._set_relay_status_immediate(
+                    f"🔒 手动锁定: {node.get('name', '')[:28]} | 延迟 {node.get('ping_ms', 0)}ms | {float(node.get('speed_mbps', 0) or 0):.1f} Mbps",
+                    "#38bdf8")
+            else:
+                self._set_relay_status_immediate(t("relay.not_ready"), AMBER)
+        else:
+            self.btn_relay_mode.configure(text="⚡ 自动最优",
+                                          fg_color="#065f46", hover_color="#047857")
+            if r.is_healthy and node:
+                self._set_relay_status_immediate(
+                    f"⚡ 自动选优: {node.get('name', '')[:28]} | 延迟 {node.get('ping_ms', 0)}ms | {float(node.get('speed_mbps', 0) or 0):.1f} Mbps (已自动选优)",
+                    GREEN)
+            else:
+                self._set_relay_status_immediate(t("relay.not_ready"), AMBER)
+            # 假就绪自动恢复: xray 活着但选中节点不可达 → 后台切到可达节点
+            if r.is_ready and not r._paused and not getattr(self, "_relay_healing", False):
+                self._relay_healing = True
+                def _heal():
+                    try:
+                        r.ensure_healthy()
+                    except Exception:
+                        pass
+                    finally:
+                        self._relay_healing = False
+                    self._marshal(self._refresh_relay_ui)
+                threading.Thread(target=_heal, daemon=True).start()
+        self._refresh_relay_combo(node, update_values=update_combo_values)
+
+    def _set_relay_status_immediate(self, text: str, color: str):
+        try:
+            self.lbl_relay_status.configure(text=text, text_color=color)
+        except Exception:
+            pass
+
+    def _refresh_relay_combo(self, selected: Optional[Dict[str, Any]] = None, update_values: bool = False):
+        """刷新中转下拉框文字 (由 ScrollableRelayDropdown 处理，绝无 Win32 Menu 阻塞)。"""
+        r = self.core.relay
+        cur_key = node_key(selected) if selected else r.selected_key
+        cur_text = None
+
+        if update_values or not getattr(self, "_relay_display_map", None):
+            new_map = {}
+            for n in r.nodes_sorted():
+                display = self._format_relay_option(n)
+                new_map[display] = node_key(n)
+                if node_key(n) == cur_key:
+                    cur_text = display
+            self._relay_display_map = new_map
+        else:
+            # 快速查找当前选择项文本
+            for display, k in getattr(self, "_relay_display_map", {}).items():
+                if k == cur_key:
+                    cur_text = display
+                    break
+
+        if not cur_text and selected:
+            cur_text = self._format_relay_option(selected)
+        if not cur_text:
+            cur_text = t("toolbar.relay_node_hint")
+
+        try:
+            self.cb_relay_node.set(cur_text)
+        except Exception:
+            pass
+
+    @staticmethod
+    def _format_relay_option(n: Dict[str, Any]) -> str:
+        ping = int(n.get("ping_ms", 9999))
+        name = n.get("name", "") or f"{n.get('address', '')}:{n.get('port', '')}"
+        if ping >= 9999:
+            dot = "⚫"
+            tail = t("relay.opt_timeout")
+        else:
+            dot = "🟢" if ping <= 100 else ("🟡" if ping <= 300 else "🟠")
+            tail = f"{ping}ms"
+        mbps = float(n.get("speed_mbps", 0) or 0)
+        if mbps > 0:
+            tail += f" · {mbps:.1f}Mbps"
+        return f"{dot} {name} · {tail} 〔{n.get('address', '')}:{n.get('port', '')}〕"
+
+    def _on_pick_relay_node_key(self, key: str):
+        if not key:
+            return
+        def _task():
+            try:
+                ok = self.core.relay.select_manual(key)
+                if ok:
+                    self._marshal(lambda: self._refresh_relay_ui(update_combo_values=True))
+            except Exception as e:
+                self._log(t("fetch.log.error", err=e))
+        threading.Thread(target=_task, daemon=True).start()
+
+    def _on_pick_relay_node(self, display: str):
+        key = getattr(self, "_relay_display_map", {}).get(display)
+        if key:
+            self._on_pick_relay_node_key(key)
+
+    def _open_relay_node_dialog(self):
+        """打开中转节点选择对话框 (支持按国家/关键字实时搜索, 滚动列表, 响应极其流畅)"""
+        dlg = ctk.CTkToplevel(self.root)
+        dlg.title("选择中转节点")
+        dlg.geometry("640x540")
+        dlg.minsize(500, 400)
+        dlg.transient(self.root)
+        dlg.grab_set()
+
+        top_bar = ctk.CTkFrame(dlg, fg_color="transparent")
+        top_bar.pack(fill="x", padx=16, pady=(16, 8))
+
+        search_var = tk.StringVar()
+        entry = ctk.CTkEntry(top_bar, textvariable=search_var, placeholder_text="🔍 搜索节点名称、国家、IP...",
+                             height=36, corner_radius=8, font=(_FONT, 12))
+        entry.pack(fill="x", side="left", expand=True, padx=(0, 10))
+
+        scroll = ctk.CTkScrollableFrame(dlg, fg_color=CARD, corner_radius=12,
+                                        border_width=1, border_color=BORDER)
+        scroll.pack(fill="both", expand=True, padx=16, pady=(0, 12))
+
+        # 鼠标滚轮穿透绑定
+        def _on_dlg_wheel(e):
+            try:
+                scroll._parent_canvas.yview_scroll(-int(e.delta / 60), "units")
+            except Exception:
+                pass
+        dlg.bind_all("<MouseWheel>", _on_dlg_wheel, add="+")
+
+        lbl_count = ctk.CTkLabel(dlg, text="", font=(_FONT, 11), text_color=DIM)
+        lbl_count.pack(side="left", padx=16, pady=(0, 12))
+
+        def _close_dlg():
+            try:
+                dlg.unbind_all("<MouseWheel>")
+            except Exception:
+                pass
+            try:
+                dlg.destroy()
+            except Exception:
+                pass
+
+        btn_close = ctk.CTkButton(dlg, text="关闭", width=80, height=30, corner_radius=8,
+                                  fg_color=SURFACE, hover_color="#1c2a45",
+                                  command=_close_dlg)
+        btn_close.pack(side="right", padx=16, pady=(0, 12))
+        dlg.protocol("WM_DELETE_WINDOW", _close_dlg)
+
+        def _render_list():
+            for w in scroll.winfo_children():
+                w.destroy()
+            kw = search_var.get().strip().lower()
+            nodes = self.core.relay.nodes_sorted()
+            rendered = 0
+            cur_key = self.core.relay.selected_key
+
+            for n in nodes:
+                name = n.get("name", "")
+                addr = f"{n.get('address', '')}:{n.get('port', '')}"
+                if kw and kw not in name.lower() and kw not in addr.lower():
+                    continue
+
+                rendered += 1
+                ping = int(n.get("ping_ms", 9999))
+                mbps = float(n.get("speed_mbps", 0) or 0)
+                is_sel = (node_key(n) == cur_key)
+
+                row = ctk.CTkFrame(scroll, fg_color=INPUT_BG if not is_sel else "#064e3b",
+                                   corner_radius=8, height=44)
+                row.pack(fill="x", pady=3, padx=2)
+                row.pack_propagate(False)
+
+                dot = "⚫" if ping >= 9999 else ("🟢" if ping <= 100 else ("🟡" if ping <= 300 else "🟠"))
+                dot_color = DIM if ping >= 9999 else (GREEN if ping <= 100 else ("#f59e0b" if ping <= 300 else AMBER))
+                ctk.CTkLabel(row, text=dot, font=(_FONT, 14)).pack(side="left", padx=(10, 6))
+
+                title_lbl = ctk.CTkLabel(row, text=name[:35], font=(_FONT, 12, "bold" if is_sel else "normal"),
+                                         text_color=TEXT if not is_sel else "#6ee7b7", anchor="w")
+                title_lbl.pack(side="left", fill="x", expand=True, padx=(0, 10))
+
+                ping_text = "超时" if ping >= 9999 else f"{ping}ms"
+                ctk.CTkLabel(row, text=ping_text, width=60, font=(_MONO, 11), text_color=dot_color).pack(side="left", padx=4)
+
+                speed_text = f"{mbps:.1f} Mbps" if mbps > 0 else "--"
+                ctk.CTkLabel(row, text=speed_text, width=80, font=(_MONO, 11), text_color=ACCENT).pack(side="left", padx=4)
+
+                def _pick(k=node_key(n)):
+                    dlg.destroy()
+                    def _task():
+                        try:
+                            ok = self.core.relay.select_manual(k)
+                            if ok:
+                                self._marshal(lambda: self._refresh_relay_ui(update_combo_values=True))
+                        except Exception as e:
+                            self._log(t("fetch.log.error", err=e))
+                    threading.Thread(target=_task, daemon=True).start()
+
+                btn_text = "✓ 已选" if is_sel else "选择"
+                btn_fg = "#059669" if is_sel else SURFACE
+                btn = ctk.CTkButton(row, text=btn_text, width=64, height=26, corner_radius=6,
+                                    font=(_FONT, 11, "bold"), fg_color=btn_fg, hover_color="#047857",
+                                    command=_pick)
+                btn.pack(side="right", padx=(4, 8))
+
+            lbl_count.configure(text=f"共显示 {rendered} / {len(nodes)} 个中转节点")
+
+        search_var.trace_add("write", lambda *_: _render_list())
+        _render_list()
+
+    def _on_toggle_relay_mode(self):
+        r = self.core.relay
+        if r.mode == "auto":
+            # 自动 → 手动: 锁定当前节点
+            key = r.selected_key
+            if not key:
+                return
+            def _task():
+                r.select_manual(key)
+                self._marshal(self._refresh_relay_ui)
+            threading.Thread(target=_task, daemon=True).start()
+        else:
+            # 手动 → 自动: 立即按已知最优选线
+            def _task():
+                r.set_auto_mode()
+                self._marshal(self._refresh_relay_ui)
+            threading.Thread(target=_task, daemon=True).start()
+
+    def _async_update_relay(self):
+        """『更新中转订阅』: 重新拉订阅 → 快速选线 → 后台全量测速。"""
+        relay_url = self.entry_relay_url.get().strip() or DEFAULT_UPSTREAM_SUB_URL
+        self.btn_relay_update.configure(state="disabled")
+        self._set_relay_status(t("relay.fetching"), AMBER)
+        self._log(t("relay.log.updating", url=relay_url))
+
+        def _task():
+            try:
+                ok = self.core.update_relay_subscription(
+                    relay_url,
+                    log_cb=lambda m: self._log(m),
+                    progress_cb=lambda m: self._set_relay_status(m, AMBER),
+                    nodes_cb=lambda: self._marshal(self._on_relay_nodes_changed))
+                self._wire_relay_ui_hooks()
+                self._marshal(lambda: self._refresh_relay_ui(update_combo_values=True))
+                if ok:
+                    # 新中转链路就绪后, 顺带刷新住宅节点 (官方源走新链路合并)
+                    self._marshal(lambda: self._async_refresh_nodes())
+                else:
+                    self._set_relay_status(t("relay.not_ready"), RED)
+            except Exception as e:
+                self._log(t("fetch.log.error", err=e))
+                self._set_relay_status(t("relay.not_ready"), RED)
+            finally:
+                self._marshal(lambda: self.btn_relay_update.configure(state="normal"))
+
+        threading.Thread(target=_task, daemon=True).start()
+
+    def _set_relay_status(self, text: str, color: str):
+        self._marshal(lambda: self._set_relay_status_immediate(text, color))
+
+    # ==================================================================
+    # 订阅 / 体检 / 自动分类
+    # ==================================================================
+    def _async_refresh_nodes(self, url: Optional[str] = None):
+        """重新拉取住宅节点 (订阅源 + 官方 6 端点经中转并发合并)。"""
+        url = url or self.entry_sub_url.get().strip() or DEFAULT_SUBSCRIPTION_URL
+        self.btn_refresh.configure(state="disabled")
+        # 仅当当前完全无数据时才展示占位，避免冲掉已有列表导致界面不可点
+        if not getattr(self.core, "nodes", None):
+            self._show_loading()
+        self._log(t("fetch.log.start", url=url))
+        self.status_badge.configure(text=t("status.fetching"), text_color=ACCENT,
+                                    fg_color="#083344")
+        self._set_progress(0.15, "[1/2] 正在拉取订阅源节点...")
+
+        def _task():
+            try:
+                data = self.core.fetch_nodes(url, wait_official_secs=0)
+                self._marshal(lambda: self._on_nodes_loaded(data, from_cache=False))
+                self._async_merge_official()
+            except Exception as e:
+                self._log(t("fetch.log.error", err=e))
+                self._update_status("disconnected", t("status.not_connected"))
+                self._hide_loading()
+                self._set_progress(None, "")
+            finally:
+                self._marshal(lambda: self.btn_refresh.configure(state="normal"))
+
+        threading.Thread(target=_task, daemon=True).start()
+
+    def _async_load_local_hub(self):
+        """直读本地服务端 Hub (127.0.0.1:18168) 内存池中刚测活通过的住宅节点。
+
+        绕过 GitHub 同步 + jsDelivr CDN 两层缓存延迟, 拿到的永远是服务端
+        最新一轮探活的实时结果。Hub 未启动时自动回退订阅源拉取。
+        """
+        self.btn_load_local.configure(state="disabled")
+        if not getattr(self.core, "nodes", None):
+            self._show_loading()
+        self._log("[本地服务端] 正在直读 127.0.0.1:18168 内存池测活节点...")
+        self.status_badge.configure(text=t("status.fetching"), text_color=ACCENT,
+                                    fg_color="#083344")
+        self._set_progress(0.2, "正在直读本地服务端测活节点...")
+
+        def _task():
+            try:
+                import requests as _rq
+                r = _rq.get("http://127.0.0.1:18168/api/residential/nodes.json",
+                            timeout=10, headers={"User-Agent": "VPNGateClient/1.0"})
+                r.raise_for_status()
+                payload = r.json()
+                # 兼容两种结构: 顶层 {nodes,...} 或 {data:{nodes,...}} 包装
+                data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+                if not data or not data.get("nodes"):
+                    raise RuntimeError("本地服务端返回空节点列表")
+                updated = data.get("updated_at_utc") or ""
+                n_sub = len(data["nodes"])
+                self._log(f"[本地服务端] 拉取成功: {n_sub} 个测活通过节点"
+                          + (f" (服务端测活时间: {updated})" if updated else ""))
+
+                # 走与订阅源完全相同的入列管线 (去重/合并/渲染/缓存)
+                core = self.core
+                seen_ids = set()
+                deduped = []
+                for idx, n in enumerate(data["nodes"]):
+                    nid = n.get("node_id") or f"{n.get('ip')}:{n.get('port')}"
+                    if nid in seen_ids:
+                        nid = f"{nid}_{idx}"
+                        n["node_id"] = nid
+                    seen_ids.add(nid)
+                    deduped.append(n)
+                core.nodes = deduped
+                core.countries = core._merge_countries(data.get("countries", []), core.nodes)
+                core.metadata = {
+                    "version": data.get("version", "1.0"),
+                    "updated_at": data.get("updated_at", 0),
+                    "updated_at_utc": updated,
+                    "total_alive": len(core.nodes),
+                    "countries_count": len(core.countries),
+                    "subscription_count": n_sub,
+                    "official_merged": 0,
+                    "official_source_failed": True,
+                    "local_hub": True,
+                }
+                merged = {"nodes": core.nodes, "countries": core.countries}
+                merged.update(core.metadata)
+                core._save_nodes_cache("local://hub", merged)
+                self._marshal(lambda: self._on_nodes_loaded(merged, from_cache=False))
+                self._set_progress(None, "")
+            except Exception as e:
+                self._log(f"[本地服务端] 直读失败 ({e}), 回退订阅源拉取...")
+                # 回退: 复用订阅源刷新 (其内部会自行处理 UI 状态)
+                self._async_refresh_nodes()
+                return
+            finally:
+                self._marshal(lambda: self.btn_load_local.configure(state="normal"))
+
+        threading.Thread(target=_task, daemon=True).start()
+
+    # ------------------------------------------------------------------
+    # 「暴露为订阅」: 判活节点 -> 本地真隧道桥接 -> v2rayN 可解析订阅
+    # ------------------------------------------------------------------
+    def _alive_nodes(self) -> list:
+        """当前判活节点 (conn_type direct/relayed), 按延迟升序。"""
+        nodes = [n for n in (self.core.nodes or [])
+                 if n.get("conn_type") in ("direct", "relayed")]
+        nodes.sort(key=lambda n: (n.get("real_ping_ms") or 9999))
+        return nodes
+
+    def _on_expose_subscription(self):
+        from .bridge import BridgeManager
+        if not hasattr(self, "_bridge"):
+            self._bridge = BridgeManager(on_log=self._log)
+        alive = self._alive_nodes()
+        if not alive:
+            messagebox.showinfo("暂无判活节点",
+                                "还没有判活节点可暴露。\n请先点「⚡ 测活全部节点」拿到存活列表。")
+            return
+        self._show_expose_dialog(alive)
+
+    def _show_expose_dialog(self, alive_nodes):
+        dlg = ctk.CTkToplevel(self.root)
+        dlg.title("暴露为订阅 (v2rayN 兼容)")
+        dlg.geometry("780x560")
+        dlg.transient(self.root)
+        dlg.grab_set()
+        dlg.configure(fg_color="#0a1322")
+
+        head = ctk.CTkFrame(dlg, fg_color="transparent")
+        head.pack(fill="x", padx=16, pady=(14, 4))
+        ctk.CTkLabel(head, text=f"选择要暴露的节点 ({len(alive_nodes)} 个判活)",
+                     font=(_FONT, 15, "bold"), text_color=TEXT).pack(side="left")
+        self._expose_dlg = dlg
+
+        # 提示行
+        ctk.CTkLabel(dlg, text=("原理: AuraApp 为每个选中节点建立真实 OpenVPN 隧道 + 本地 SOCKS 入口, "
+                                "其他设备 (含本机) 的 v2rayN 订阅 http://<本机局域网IP>:18169/sub 后"
+                                "像普通节点一样使用; 流量真实从对应国家出去。"),
+                     font=(_FONT, 11), text_color=DIM, justify="left").pack(
+            fill="x", padx=16, pady=(0, 6))
+
+        # 节点复选列表
+        list_wrap = ctk.CTkScrollableFrame(dlg, fg_color=CARD, corner_radius=10)
+        list_wrap.pack(fill="both", expand=True, padx=16, pady=(0, 10))
+        vars_ = []
+        for n in alive_nodes:
+            v = ctk.BooleanVar(value=False)
+            vars_.append((v, n))
+            flag = n.get("country_flag", "🌐")
+            cname = n.get("country_name_cn") or n.get("country_name") or ""
+            ct = n.get("conn_type", "")
+            ct_txt = "直连" if ct == "direct" else "中转" if ct == "relayed" else ct
+            ping = n.get("real_ping_ms") or n.get("tcp_ms") or "?"
+            ctk.CTkCheckBox(
+                list_wrap,
+                text=f"{flag} {cname}  {n.get('ip')}:{n.get('port')}  "
+                     f"[{ct_txt}] {ping}ms",
+                variable=v, font=(_FONT, 12),
+                fg_color=ACCENT, hover_color=ACCENT_DIM,
+                border_color=BORDER, border_width=2).pack(
+                fill="x", pady=3, padx=6, anchor="w")
+
+        btns = ctk.CTkFrame(dlg, fg_color="transparent")
+        btns.pack(fill="x", padx=16, pady=(0, 14))
+
+        def _sel_nodes():
+            return [n for v, n in vars_ if v.get()]
+
+        def _toggle_all():
+            new_val = not all(v.get() for v, _ in vars_)
+            for v, _ in vars_:
+                v.set(new_val)
+
+        ctk.CTkButton(btns, text="全选 / 反全选", width=110, height=34,
+                      corner_radius=8, font=(_FONT, 12),
+                      fg_color=SURFACE, hover_color="#1c2a45",
+                      border_width=1, border_color=BORDER,
+                      command=_toggle_all).pack(side="left")
+        ctk.CTkButton(btns, text="停止暴露", width=96, height=34,
+                      corner_radius=8, font=(_FONT, 12),
+                      fg_color="#7f1d1d", hover_color="#991b1b",
+                      command=lambda: self._stop_expose(dlg)).pack(side="left", padx=(8, 0))
+        status_lbl = ctk.CTkLabel(btns, text="", font=(_FONT, 11), text_color=DIM)
+        status_lbl.pack(side="left", padx=(12, 0))
+
+        def _start():
+            sel = _sel_nodes()
+            if not sel:
+                messagebox.showinfo("未选择", "请至少勾选一个节点 (支持单选/多选/全选)")
+                return
+            # 桥接专用中转: 传中转节点列表 -> bridge 用独立 xray 实例静态选线,
+            # 不复用正式链路 (正式链 sweep 每 ~6s 换上游, 会 RST 掉隧道握手)
+            relay_nodes = None
+            relay = getattr(self.core, "relay", None)
+            if self.relay_enabled.get() and relay and getattr(relay, "nodes", None):
+                relay_nodes = [n for n in relay.nodes if int(n.get("ping_ms", 9999)) < 9999]
+            btn_start.configure(state="disabled")
+            status_lbl.configure(text=f"启动中: {len(sel)} 条隧道...", text_color=ACCENT)
+
+            def _task():
+                res = self._bridge.start(sel, relay_nodes=relay_nodes)
+                from .bridge import primary_lan_ip
+                lan = primary_lan_ip()
+                def _done():
+                    status_lbl.configure(
+                        text=f"已下发 {res['started']} 条 (失败 {res['failed']}); "
+                             f"订阅 http://{lan}:18169/sub", text_color="#34d399")
+                    btn_copy.configure(state="normal")
+                self._marshal(_done)
+
+            threading.Thread(target=_task, daemon=True).start()
+
+        btn_start = ctk.CTkButton(btns, text="⚡ 启动订阅并解析节点", width=180, height=34,
+                                  corner_radius=8, font=(_FONT, 12, "bold"),
+                                  fg_color="#047857", hover_color="#059669",
+                                  command=_start)
+        btn_start.pack(side="left", padx=(8, 0))
+
+        def _copy_url():
+            from .bridge import primary_lan_ip
+            url = f"http://{primary_lan_ip()}:18169/sub"
+            self.root.clipboard_clear()
+            self.root.clipboard_append(url)
+            status_lbl.configure(text=f"已复制: {url} (局域网设备可用)", text_color=ACCENT)
+
+        btn_copy = ctk.CTkButton(btns, text="复制订阅地址", width=120, height=34,
+                                 corner_radius=8, font=(_FONT, 12),
+                                 fg_color="#0e7490", hover_color="#0891b2",
+                                 command=_copy_url, state="disabled")
+        btn_copy.pack(side="left", padx=(8, 0))
+
+    def _stop_expose(self, dlg=None):
+        try:
+            self._bridge.stop_all()
+        except Exception:
+            pass
+        if dlg:
+            try:
+                dlg.destroy()
+            except Exception:
+                pass
+        self._log("[订阅] 已停止全部桥接隧道与订阅服务")
+
+    def _run_startup_doctor(self):
+        def _task():
+            try:
+                from .doctor import format_report, run_full_check
+                proxy = self.core.upstream_proxy if self.core.use_upstream_proxy else None
+                results = run_full_check(include_proxy=proxy)
+                bad = [r for r in results if not r["ok"]]
+                text = format_report(results)
+                self.root.after(0, lambda: self._log(t("doctor.log.header", report=text)))
+                if bad and any("OpenVPN" in r["name"] for r in bad):
+                    def _ask():
+                        if messagebox.askyesno(t("dialog.openvpn_title"),
+                                               t("dialog.openvpn_msg")):
+                            import webbrowser
+                            webbrowser.open("https://openvpn.net/community-downloads/")
+                    self.root.after(300, _ask)
+            except Exception:
+                pass  # 体检本身绝不阻塞启动
+        threading.Thread(target=_task, daemon=True).start()
+
+    def _on_nodes_loaded(self, data, from_cache: bool = False):
+        nodes, countries = self.core.nodes, self.core.countries
+        if from_cache:
+            self._log(t("fetch.log.cache"))
+        else:
+            self._log(t("fetch.log.success", n=len(nodes), c=len(countries)))
+        if data.get("official_source_failed"):
+            if self.core.relay.is_ready:
+                self._log(t("fetch.log.official_fail"))
+            else:
+                self._log(t("fetch.log.official_skip"))
+        self._update_status("disconnected", t("status.ready", n=len(nodes)))
+        self._hide_loading()
+
+        options = [t("toolbar.country_all")]
+        for c in countries:
+            flag = c.get("country_flag", "🌐")
+            cn = c.get("country_name_cn", c.get("country_name", ""))
+            code = c.get("country_code", "")
+            cnt = c.get("alive_count", 0)
+            options.append(f"{flag} {cn} ({code}) [{cnt}]")
+        self.cb_country.configure(values=options)
+        self.cb_country.set(t("toolbar.country_all"))
+        self._filter_nodes()
+
+        # 官方源节点始终后台刷新合并 (每次拉取后都重新拉官方实时快照,
+        # 替换旧官方节点避免已下线节点残留); 失败不影响订阅节点使用。
+        self._async_merge_official()  # 单飞标记防重复 (刷新路径已触发, 这里兼告缓存路径)
+
+    # ------------------------------------------------------------------
+    # VPN Gate 官方节点: 后台多轮重试 + 静默合并
+    # ------------------------------------------------------------------
+    def _async_merge_official(self):
+        if self._official_merging:
+            return
+        self._official_merging = True
+        self._log(t("official.bg.start"))
+        self._set_progress(0.4, "[2/2] 正在经中转拉取官方 6 端点 (CSV+HTML)...")
+
+        def _progress(msg):
+            self._set_progress(0.6, f"[2/2] {msg}")
+
+        def _task():
+            try:
+                nodes = self.core.fetch_official_nodes_blocking(
+                    max_rounds=3, wait_relay_secs=30, progress_cb=_progress)
+                added = self.core.merge_official_nodes(nodes) if nodes else 0
+                self._marshal(lambda: self._on_official_merged(added))
+            except Exception as e:
+                self._log(t("fetch.log.error", err=e))
+                self._set_progress(None, "")
+            finally:
+                self._official_merging = False
+
+        threading.Thread(target=_task, daemon=True).start()
+
+    def _on_official_merged(self, added: int):
+        total = len(self.core.nodes)
+        if added > 0:
+            self._log(t("official.bg.merged", n=added, total=total))
+            self._filter_nodes()
+            self._set_progress(1.0, f"✓ 拉取完成: 官方新增/更新 {added} 个, 总量 {total} 个")
+        else:
+            self._log(t("official.bg.failed"))
+            self._set_progress(None, f"官方源已同步 (总量 {total} 个)")
+        self.root.after(4000, lambda: self._set_progress(None, ""))
+
+    def _filter_nodes(self):
+        selected = self.cb_country.get()
+        keyword = self.entry_search.get().strip().lower()
+        filtered = []
+        for n in self.core.nodes:
+            if selected and not selected.startswith("全部国家"):
+                if f"({n.get('country_code', '')})" not in selected:
+                    continue
+            if keyword:
+                hay = " ".join([n.get("ip", ""), str(n.get("port", "")),
+                                n.get("country_name_cn", ""), n.get("country_name", ""),
+                                n.get("operator", "")]).lower()
+                if keyword not in hay:
+                    continue
+            filtered.append(n)
+        self.displayed_nodes = filtered
+        self._refresh_tables()
+        self.lbl_stats.configure(text=t("toolbar.stats", shown=len(filtered),
+                                        total=len(self.core.nodes)))
+        # 自动同步当前选中节点为展示列表首个节点 (确保所筛选即所选)
+        if self.displayed_nodes:
+            first_node = self.displayed_nodes[0]
+            self.current_selected_node = first_node
+            first_key = str(first_node.get("node_id") or f"{first_node.get('ip')}:{first_node.get('port')}")
+            for table in getattr(self, "_tables", ()):
+                table.select_key(first_key)
+
+    # 直连/中转分类: 可直连优先, 其次需中转, 不可达最后
+    _CONN_ORDER = {"direct": 0, "relayed": 1, "unreachable": 2}
+
+    @staticmethod
+    def _conn_label(n: Dict[str, Any]) -> str:
+        ct = n.get("conn_type")
+        if ct == "direct":
+            return t("conn.direct")
+        if ct == "relayed":
+            return t("conn.relay")
+        if ct == "unreachable":
+            return t("conn.unreachable")
+        return t("conn.none")
+
+    def _classify_key(self, n: Dict[str, Any]):
+        ct = n.get("conn_type")
+        if ct == "direct":
+            group = 0
+        elif ct == "relayed":
+            group = 1
+        elif ct is None:
+            group = 2  # 尚未探测
+        else:
+            group = 3  # 不可用
+        ping = n.get("real_ping_ms", n.get("ping_ms", 999))
+        return (group, ping if ping < 9999 else 99999, -float(n.get("speed_mbps", 0) or 0))
+
+    def _refresh_tables(self):
+        """全部 Tab 按可直连优先排序; 四 Tab 分别填充 FancyTable。"""
+        displayed = list(self.displayed_nodes)
+        if any(n.get("conn_type") for n in displayed):
+            displayed.sort(key=self._classify_key)
+
+        direct_nodes = [n for n in displayed if n.get("conn_type") == "direct"]
+        relayed_nodes = [n for n in displayed if n.get("conn_type") == "relayed"]
+        unreach_nodes = [n for n in displayed if n.get("conn_type") == "unreachable"]
+
+        groups = (
+            (self.table_all, displayed, True),
+            (self.table_direct, direct_nodes, False),
+            (self.table_relay, relayed_nodes, False),
+            (self.table_unreach, unreach_nodes, False),
+        )
+        for table, nodes, show_conn in groups:
+            table.set_rows([self._node_row(n, show_conn) for n in nodes])
+
+        nd = len(direct_nodes)
+        nr = len(relayed_nodes)
+        nu = len(unreach_nodes)
+        self._rename_tab(0, t("tab.all_n", n=len(displayed)))
+        self._rename_tab(1, t("tab.direct", n=nd))
+        self._rename_tab(2, t("tab.relay", n=nr))
+        self._rename_tab(3, t("tab.unreachable", n=nu))
+
+    def _rename_tab(self, index: int, text: str):
+        """使用 CTkTabview 官方 rename() API 同步内部状态。
+
+        关键: 必须用 tv._name_list[index] 取 old 名字, 而不是 list(_tab_dict.keys())[index]。
+        因为 rename() 内部执行 _tab_dict[new] = _tab_dict.pop(old), pop 后再赋值
+        会让新 key 加到字典末尾, 破坏 _tab_dict 的 key 顺序; 而 _name_list 是
+        rename() 内部原地维护的 (_name_list[i] = new_name), 顺序始终正确。
+
+        若用 _tab_dict.keys()[index] 取 old, 第二次 _rename_tab 会取到错位的 old,
+        改错 tab, 导致 tab 名字与 frame 对应关系错乱 (例如 "可直连 (10)" 实际
+        指向 table_relay, "需中转 (0)" 实际指向 table_direct), 用户看到三个 tab
+        内容与标题计数完全不符。
+        """
+        try:
+            tv = self.notebook
+            old = tv._name_list[index]
+            if old == text:
+                return
+            tv.rename(old, text)
+        except Exception:
+            pass  # 内部结构变化时静默降级 (仅影响计数显示)
+
+    @staticmethod
+    def _node_ping(n: Dict[str, Any]) -> int:
+        p = n.get("real_ping_ms", n.get("ping_ms", 9999))
+        try:
+            return int(p)
+        except (TypeError, ValueError):
+            return 9999
+
+    def _node_row(self, n: Dict[str, Any], show_conn: bool) -> Dict[str, Any]:
+        flag_c = f"{n.get('country_flag', '🌐')} {n.get('country_name_cn', '')}"
+        ip_port = f"{n.get('ip')}:{n.get('port')}"
+        proto = str(n.get("protocol", "tcp")).upper()
+        conn_str = self._conn_label(n)
+        ping_val = self._node_ping(n)
+        ping_str = f"{ping_val} ms" if ping_val < 9999 else t("col.ping_timeout")
+        speed_mbps = float(n.get("speed_mbps", 0) or 0)
+        speed_str = self._speed_meter(speed_mbps)
+        uptime_str = f"{float(n.get('uptime_hours', 0) or 0):.1f} h"
+        sessions = int(n.get("sessions", 0) or 0)
+        sessions_str = str(sessions)
+        operator_str = n.get("operator", "") or "-"
+
+        state = "dead"
+        if ping_val < 150:
+            state = "fast"
+        elif ping_val < 350:
+            state = "medium"
+        elif ping_val < 9999:
+            state = "slow"
+        if self.core.active_node and self.core.active_node.get("node_id") == n.get("node_id"):
+            state = "connected"
+
+        key = str(n.get("node_id") or f"{n.get('ip')}:{n.get('port')}")
+        head = (flag_c, ip_port, proto)
+        if show_conn:
+            head = head + (conn_str,)
+        values = head + (ping_str, speed_str, uptime_str, sessions_str, operator_str)
+        # 供表头点击排序的数值向量 (与列一一对应)
+        sortv_head = (flag_c, ip_port, proto)
+        if show_conn:
+            sortv_head = sortv_head + (self._CONN_ORDER.get(n.get("conn_type"), 3),)
+        sortv = sortv_head + (ping_val, speed_mbps,
+                              float(n.get("uptime_hours", 0) or 0), sessions, operator_str)
+        return {"key": key, "values": values, "state": state, "sortv": sortv}
+
+    @staticmethod
+    def _speed_meter(mbps: float) -> str:
+        if mbps <= 0:
+            return "▱" * 8 + "  -"
+        fill = max(1, min(8, int(round(mbps / 12.5))))
+        return "▰" * fill + "▱" * (8 - fill) + f" {mbps:.1f}"
+
+    def _on_tree_select_key(self, key: Optional[str]):
+        if not key:
+            return
+        # 优先在全量节点池与当前展示列表中查找匹配节点
+        pool = list(self.core.nodes) + list(self.displayed_nodes)
+        for n in pool:
+            if str(n.get("node_id") or f"{n.get('ip')}:{n.get('port')}") == key:
+                self.current_selected_node = n
+                return
+
+    def _sort_by_ping(self):
+        for table in self._tables:
+            table.sort_by("ping", desc=False)
+
+    def _sort_by_speed(self):
+        for table in self._tables:
+            table.sort_by("speed", desc=True)
+
+    # ==================================================================
+    # 测活全部节点 (用户点击触发, 科学严谨直连优先+中转兜底)
+    # ==================================================================
+    def _on_probe_all_nodes(self):
+        """用户点击「测活全部节点」: 科学严谨两阶段测活 (直连优先 -> 中转兜底)"""
+        if getattr(self, "_probing_in_progress", False):
+            return
+        targets = list(self.core.nodes)
+        if not targets:
+            messagebox.showinfo(t("dialog.title"), "当前节点列表为空，请先点击「刷新节点」拉取节点！")
+            return
+
+        self._probing_in_progress = True
+        self.btn_probe_all.configure(state="disabled", text="⏳ 正在测活...")
+        self._set_progress(0.01, f"[1/2] 正在启动全量节点直连测活 (0/{len(targets)})...")
+
+        last_ui_time = 0.0
+        def _progress(frac: float, msg: str, _node: Optional[Dict[str, Any]]):
+            nonlocal last_ui_time
+            now = time.time()
+            if now - last_ui_time >= 0.08 or frac >= 1.0 or frac <= 0.02:
+                last_ui_time = now
+                self._set_progress(frac, msg)
+
+        def _worker():
+            try:
+                stats = self.core.classify_nodes(
+                    targets,
+                    progress_callback=_progress,
+                    max_workers=16,
+                    log_callback=self._log
+                )
+                def _done():
+                    nd = stats.get("direct", 0)
+                    nr = stats.get("relayed", 0)
+                    nu = stats.get("unreachable", 0)
+                    total = stats.get("total", len(targets))
+                    self._log(f"[测活] 测活完成! 可直连 {nd} + 需中转 {nr} + 不可用 {nu} = 全部 {total}")
+                    self._set_progress(1.0, f"✓ 测活完成! 可直连 {nd} + 需中转 {nr} + 不可用 {nu} = 全部 {total}")
+                    self.btn_probe_all.configure(state="normal", text="⚡ 测活全部节点")
+                    self._probing_in_progress = False
+                    self._filter_nodes()
+                    # 6秒后清除进度条提示文字
+                    self.root.after(6000, lambda: self._set_progress(None, ""))
+                self.root.after(0, _done)
+            except Exception as e:
+                self._log(f"[错误] 测活过程异常: {e}")
+                def _fail():
+                    self.btn_probe_all.configure(state="normal", text="⚡ 测活全部节点")
+                    self._probing_in_progress = False
+                    self._set_progress(None, "")
+                self.root.after(0, _fail)
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_classify(self, auto: bool = False):
+        self._on_probe_all_nodes()
+
+    # ==================================================================
+    # 探活 / 测速
+    # ==================================================================
+    _ping_ui_pending = False
+
+    def _schedule_ping_ui(self, done: int, total: int):
+        """批量测延迟进度: 进度条实时, 表格 200ms 节流重绘。"""
+        def _ui():
+            try:
+                self._set_progress(done / max(total, 1), f"{done}/{total}")
+            except Exception:
+                pass
+        self._marshal(_ui)
+        if self._ping_ui_pending:
+            return
+        self._ping_ui_pending = True
+        def _fire():
+            self._ping_ui_pending = False
+            self._refresh_tables()
+        try:
+            self.root.after(200, _fire)
+        except RuntimeError:
+            self._ping_ui_pending = False
+
+    def _on_batch_ping(self):
+        targets = list(self.displayed_nodes)
+        if not targets:
+            messagebox.showinfo(t("dialog.title"), t("dialog.no_ping_target"))
+            return
+        proxy_desc = (t("classify.proxy.upstream", proxy=self.core.upstream_proxy)
+                      if self.core.use_upstream_proxy else t("ping.log.proxy_direct"))
+        self._log(t("ping.log.start", proxy=proxy_desc, n=len(targets)))
+        self.btn_ping_all.configure(state="disabled")
+        self._set_progress(0.0, "0/0")
+
+        def _progress(done, total, node):
+            self._schedule_ping_ui(done, total)
+
+        def _worker():
+            try:
+                self.core.batch_ping(targets, progress_callback=_progress, max_workers=25)
+            finally:
+                def _done():
+                    try:
+                        self._log(t("ping.log.done"))
+                        self.btn_ping_all.configure(state="normal")
+                        self._set_progress(None, t("ping.progress.done"))
+                        self._refresh_tables()
+                        self._sort_by_ping()
+                    except Exception:
+                        pass
+                try:
+                    self.root.after(0, _done)
+                except RuntimeError:
+                    pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _get_active_selected_node(self) -> Optional[Dict[str, Any]]:
+        """获取当前激活 Tab 的选中节点; 若表格中选了行, 优先采用该行节点"""
+        try:
+            curr_tab = self.notebook.get()
+            active_table = self.table_all
+            if hasattr(self, "table_direct") and curr_tab.startswith(t("tab.direct")[:3]):
+                active_table = self.table_direct
+            elif hasattr(self, "table_relay") and curr_tab.startswith(t("tab.relay")[:3]):
+                active_table = self.table_relay
+            elif hasattr(self, "table_unreach") and curr_tab.startswith(t("tab.unreachable")[:3]):
+                active_table = self.table_unreach
+            sel_key = active_table.get_selected_key()
+            if sel_key:
+                pool = list(self.displayed_nodes) + list(self.core.nodes)
+                for n in pool:
+                    if str(n.get("node_id") or f"{n.get('ip')}:{n.get('port')}") == sel_key:
+                        self.current_selected_node = n
+                        return n
+        except Exception:
+            pass
+        if self.current_selected_node and self.current_selected_node in self.displayed_nodes:
+            return self.current_selected_node
+        if self.displayed_nodes:
+            self.current_selected_node = self.displayed_nodes[0]
+            return self.current_selected_node
+        return self.current_selected_node
+
+    def _on_single_ping(self):
+        node = self._get_active_selected_node()
+        if not node:
+            messagebox.showinfo(t("dialog.title"), t("dialog.no_selected"))
+            return
+        self._log(t("ping.log.one_start", ip=node["ip"], port=node["port"]))
+
+        def _task():
+            eff = self.core.relay.socks() if self.core.relay.is_ready else None
+            p = self.core.ping_node(node["ip"], int(node["port"]), proxy=eff)
+            node["real_ping_ms"] = p
+            def _ui():
+                self._log(t("ping.log.one_result", ip=node["ip"], port=node["port"], ping=p))
+                self._refresh_tables()
+            self._marshal(_ui)
+
+        threading.Thread(target=_task, daemon=True).start()
+
+    def _on_speed_test(self):
+        if self.core.connection_status == "connected" and self.core.active_node:
+            node_desc = f"{self.core.active_node.get('country_flag', '')} {self.core.active_node.get('country_name_cn', '')} ({self.core.active_node.get('ip')})"
+            mode_desc = "TUN 全局隧道" if self.proxy_mode.get() == "tun" else "系统代理隧道 (127.0.0.1:18119)"
+            self._log(f"[测速] 正在启动住宅节点出口带宽吞吐量实测 [{node_desc} 经 {mode_desc}] (5秒下行采样)...")
+        else:
+            proxy_desc = (t("classify.proxy.upstream", proxy=self.core.upstream_proxy)
+                          if self.core.use_upstream_proxy else t("ping.log.proxy_direct"))
+            self._log(t("speed.log.start", proxy=proxy_desc))
+        self.btn_speed_test.configure(state="disabled")
+        self._set_progress(0.0, t("speed.text.running"))
+
+        def _progress(mbps, elapsed):
+            frac = min(elapsed / 5.0, 1.0)
+            try:
+                self.root.after(0, lambda m=mbps, e=elapsed, f=frac:
+                                self._set_progress(f, t("speed.log.progress",
+                                                        mbps=f"{m:.2f}", secs=f"{e:.1f}")))
+            except RuntimeError:
+                pass
+
+        def _worker():
+            try:
+                node = self._get_active_selected_node() or (self.displayed_nodes[0] if self.displayed_nodes else {})
+                if self.core.connection_status == "connected":
+                    test_proxy = "http://127.0.0.1:18119" if self.proxy_mode.get() == "system" else None
+                else:
+                    test_proxy = "_AUTO_"
+                mbps = self.core.test_node_speed(node, duration_secs=5, progress_callback=_progress, proxy=test_proxy)
+                self._log(t("speed.log.done", mbps=f"{mbps:.2f}"))
+                if mbps < 0.01:
+                    self._log(t("speed.log.no_data"))
+            except Exception as e:
+                self._log(t("speed.log.error", err=e))
+            finally:
+                def _done():
+                    try:
+                        self.btn_speed_test.configure(state="normal")
+                        self._set_progress(None, "")
+                    except Exception:
+                        pass
+                try:
+                    self.root.after(0, _done)
+                except RuntimeError:
+                    pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    # ==================================================================
+    # 连接控制
+    # ==================================================================
+    def _on_connect(self):
+        if self._connecting:
+            messagebox.showinfo(t("dialog.title"), t("dialog.connecting"))
+            return
+        mode = self.proxy_mode.get()
+        node = self._get_active_selected_node()
+        if not node:
+            messagebox.showinfo(t("dialog.title"), t("dialog.pick_to_connect"))
+            return
+
+        use_relay = bool(self.relay_enabled.get())
+        self._connecting = True
+        self.btn_connect.configure(state="disabled")
+
+        mode_name = "TUN 全局" if mode == "tun" else "系统代理"
+        self._log(t("connect.log.prepare", mode=mode_name,
+                    flag=node.get("country_flag", "🌐"),
+                    country=node.get("country_name_cn", "未知"),
+                    ip=node["ip"], port=node["port"]))
+        self._log(t("connect.log.relay_on" if use_relay else "connect.log.relay_off"))
+
+        def _task():
+            try:
+                if use_relay and not self.core.relay.is_ready:
+                    url = self.entry_relay_url.get().strip() or DEFAULT_UPSTREAM_SUB_URL
+                    self._log("[中转] 正在后台启动并就绪中转内核...")
+                    if not self.core.relay.ensure_boot(url):
+                        self._log("[错误] 中转节点启动失败或尚未就绪，请检查中转订阅")
+                        def _show_warn():
+                            messagebox.showwarning(
+                                t("dialog.title"),
+                                "中转节点尚未就绪 (请等待中转节点启动完毕或关闭『启用中转』开关直连)。"
+                            )
+                        self._marshal(_show_warn)
+                        return
+
+                self._teardown_tunnel()
+
+                global_mode = (mode == "tun")
+                relay_desc = "经中转" if use_relay else "本机直连"
+                self._log(f"[连接] 正在{relay_desc}拉起 OpenVPN 隧道至目标住宅节点 {node.get('country_flag', '🌐')} {node.get('country_name_cn', '')} ({node['ip']}:{node['port']})...")
+                success = self.tun.start_global(node, log_callback=self._log,
+                                                status_callback=self._update_status,
+                                                use_relay=use_relay,
+                                                global_mode=global_mode)
+                if not success:
+                    self._log("[错误] OpenVPN 引擎启动失败，已恢复网络")
+                    self._teardown_tunnel()
+                    return
+
+                self._log("[连接] 等待 OpenVPN 隧道握手完成 (验证链路可达)...")
+                connected = self.core.wait_connected(timeout=25.0)
+                if not connected:
+                    self._log("[错误] OpenVPN 握手超时或失败，已自动终止并恢复系统网络")
+                    self._teardown_tunnel()
+                    return
+
+                if mode == "tun":
+                    # TUN 全局模式: 临时将系统代理设为停用 (保留原快照供断开恢复)
+                    set_system_proxy_disabled()
+                    self._log(f"[TUN 全局] 隧道已建立，所有系统流量经 {node.get('country_flag', '🌐')} {node.get('country_name_cn', '')} ({node['ip']}) 出口出站")
+                    self._update_status("connected", f"已连接: {node.get('country_flag', '🌐')} {node.get('country_name_cn', '')} ({node['ip']}) [TUN 全局]")
+                else:
+                    # 系统代理模式:
+                    tap_ip = self.core.vpn_local_ip or detect_tap_adapter_ip()
+                    if not tap_ip:
+                        time.sleep(1.0)
+                        tap_ip = self.core.vpn_local_ip or detect_tap_adapter_ip()
+
+                    if not tap_ip:
+                        self._log("[错误] 未检测到 TAP 虚拟网卡 IP，系统代理无法绑定出口。已断开并恢复网络")
+                        self._teardown_tunnel()
+                        return
+
+                    if getattr(self.core, "route_add_failed", False) and getattr(self.core, "tap_default_gateway", None):
+                        gw = self.core.tap_default_gateway
+                        if tap_ip_hint_ok(gw):
+                            self._log(t("sys.uac_route_adding"))
+                            if elevate_route_add(gw):
+                                self._log(t("sys.uac_route_ok", gw=gw))
+                            else:
+                                self._log(t("sys.uac_route_denied"))
+
+                    self._local_proxy = LocalHTTPProxy(listen_port=18119, bind_outbound_ip=tap_ip)
+                    if self._local_proxy.start():
+                        ok, msg = set_system_proxy("127.0.0.1", 18119)
+                        self._log(f"[系统代理] {msg} (绑定出口网卡: {tap_ip} -> 住宅节点: {node.get('country_flag', '🌐')} {node.get('country_name_cn', '')} {node['ip']})")
+                        self._update_status("connected", f"已连接: {node.get('country_flag', '🌐')} {node.get('country_name_cn', '')} ({node['ip']}) [系统代理]")
+                    else:
+                        self._log("[错误] 本地 HTTP 代理 18119 端口启动失败，已断开并恢复网络")
+                        self._teardown_tunnel()
+                        return
+            except Exception as e:
+                logger.exception("连接异常")
+                self._log(f"[错误] 连接异常: {e}")
+                self._teardown_tunnel()
+            finally:
+                def _reset():
+                    try:
+                        if self.core.connection_status != "connected":
+                            self.btn_connect.configure(state="normal")
+                            self.btn_disconnect.configure(state="disabled")
+                        else:
+                            self.btn_connect.configure(state="disabled")
+                            self.btn_disconnect.configure(state="normal")
+                        self._connecting = False
+                    except Exception:
+                        pass
+                try:
+                    self.root.after(0, _reset)
+                except RuntimeError:
+                    pass
+
+        threading.Thread(target=_task, daemon=True).start()
+
+    def _teardown_tunnel(self):
+        """彻底断开 OpenVPN 隧道进程、停止本地代理并恢复系统代理和路由"""
+        try:
+            clear_system_proxy()
+        except Exception:
+            pass
+        if getattr(self, "_local_proxy", None):
+            try:
+                self._local_proxy.stop()
+            except Exception:
+                pass
+            self._local_proxy = None
+        try:
+            self.tun.stop_global(log_callback=self._log,
+                                 status_callback=self._update_status)
+        except Exception:
+            try:
+                self.core.disconnect(log_callback=self._log,
+                                     status_callback=self._update_status)
+            except Exception:
+                pass
+
+    def _on_disconnect(self):
+        self._log(t("connect.log.disconnect"))
+
+        def _task():
+            try:
+                self._teardown_tunnel()
+                self._update_status("disconnected", t("status.not_connected"))
+            except Exception:
+                logger.exception("断开失败")
+            finally:
+                try:
+                    self.root.after(0, self._refresh_tables)
+                except RuntimeError:
+                    pass
+
+        threading.Thread(target=_task, daemon=True).start()
+
+    def _on_elevate(self):
+        if messagebox.askyesno(t("dialog.elevate_title"), t("dialog.elevate_msg")):
+            if not run_as_admin(_frozen_relaunch_params()):
+                messagebox.showwarning(t("dialog.title"), t("dialog.elevate_fail"))
+
+    # ==================================================================
+    # 退出
+    # ==================================================================
+    def _on_close(self):
+        def _do_close():
+            try:
+                clear_system_proxy()
+            except Exception:
+                pass
+            if getattr(self, "_local_proxy", None):
+                try:
+                    self._local_proxy.stop()
+                except Exception:
+                    pass
+                self._local_proxy = None
+            # 桥接隧道 + 订阅服务清理 (暴露为订阅功能)
+            if getattr(self, "_bridge", None):
+                try:
+                    self._bridge.stop_all(silent=True)
+                except Exception:
+                    pass
+            try:
+                self.core.shutdown_upstream()  # 停止内置 xray 中转内核
+            except Exception:
+                logger.exception("xray 清理失败")
+            # 网络恢复保底: 清理可能残留的 VPN 劫持路由 (强杀/异常退出场景)
+            try:
+                self.core._cleanup_stale_routes(log_callback=self._log)
+            except Exception:
+                pass
+            self.root.destroy()
+
+        if self.core.active_process:
+            if messagebox.askyesno(t("dialog.close_title"), t("dialog.close_msg")):
+                try:
+                    self._teardown_tunnel()
+                except Exception:
+                    logger.exception("退出清理失败")
+                _do_close()
+        else:
+            _do_close()
+
+
+def _frozen_relaunch_params() -> str:
+    if IS_FROZEN:
+        return ""
+    import os
+    return f'"{os.path.abspath(sys.argv[0])}"'
+
+
+def run_gui():
+    # 优先尝试以管理员权限重启，以便完整支持 TUN 全局接管；
+    # 若用户取消提权，则以降权普通模式启动（仍可使用系统代理模式）。
+    if sys.platform.startswith("win"):
+        from .core import VpnGateClientCore
+        if not VpnGateClientCore.is_admin():
+            if run_as_admin(_frozen_relaunch_params()):
+                return 0
+    root = ctk.CTk()
+    # 启动闪烁修复: 窗口先彻底隐藏 (withdraw), 同步应用 DWM 深色标题栏后再显示。
+    try:
+        root.withdraw()
+    except Exception:
+        pass
+    app = VpnGateClientGUI(root)
+
+    def _show_with_dark_titlebar():
+        _dark_titlebar(root)
+        try:
+            root.deiconify()
+            root.lift()
+            root.focus_force()
+        except Exception:
+            pass
+    root.after(30, _show_with_dark_titlebar)
+    root.mainloop()
+    return 0
+
+
+def _dark_titlebar(root):
+    """Win10/11 深色标题栏 (DWM), 失败静默跳过"""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        root.update_idletasks()
+        hwnd = ctypes.windll.user32.GetParent(root.winfo_id())
+        value = ctypes.c_int(1)
+        for attr in (20, 19):
+            if ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(value), 4) == 0:
+                break
+    except Exception:
+        pass
+
+
+if __name__ == "__main__":
+    run_gui()

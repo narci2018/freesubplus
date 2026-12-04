@@ -250,20 +250,47 @@ def main():
         "custom_path": custom_path
     }
     
-    cfg["cfbox_sync"] = {
+    import uuid as uuid_mod
+    inst_id = f"inst_{uuid_mod.uuid4().hex[:8]}"
+    new_instance = {
+        "id": inst_id,
+        "name": f"CFBox - {project_name}",
         "enabled": True,
         "url": deployment_url,
         "uuid": user_uuid,
         "custom_path": custom_path,
-        "max_nodes": 600000
+        "max_nodes": 499,
+        "default_per_country": 0,
+        "country_rules": {},
+        "last_sync_time": "",
+        "last_sync_status": "idle",
+        "last_sync_msg": ""
     }
+
+    if "cfbox_sync" not in cfg or not isinstance(cfg["cfbox_sync"], dict):
+        cfg["cfbox_sync"] = {"global_enabled": True, "concurrency": 5, "instances": []}
+    elif "instances" not in cfg["cfbox_sync"]:
+        from sync_cfbox import normalize_cfbox_config
+        cfg["cfbox_sync"] = normalize_cfbox_config(cfg)
+
+    # 避免重复添加相同 url 和 uuid 的实例，若存在则更新
+    existing = False
+    for idx, inst in enumerate(cfg["cfbox_sync"]["instances"]):
+        if inst.get("url") == deployment_url:
+            cfg["cfbox_sync"]["instances"][idx].update(new_instance)
+            inst_id = inst.get("id")
+            existing = True
+            break
+    if not existing:
+        cfg["cfbox_sync"]["instances"].append(new_instance)
+
     save_config(cfg)
-    log("✅ 部署信息已成功写入 prober_config.json，CFBox 实时同步通道已自动就绪！")
+    log(f"✅ 部署信息已成功写入 prober_config.json 实例列表 [{new_instance['name']}]！")
 
     log("正在尝试执行首次节点同步...")
     try:
         from sync_cfbox import sync_to_cfbox
-        sync_ok, sync_msg = sync_to_cfbox()
+        sync_ok, sync_msg = sync_to_cfbox(instance_id=inst_id, force=True)
         log(f"首次同步结果: {sync_msg}")
     except Exception as e:
         log(f"首次同步跳过: {e}")

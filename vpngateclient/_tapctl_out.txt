@@ -1,0 +1,24 @@
+admin OK
+变体1 (hwid) rc=1
+out: 
+err: Unknown option "--windows-driver". Please, use "tapctl help create" to list supported options. Ignored.
+Unknown option "wintun". Please, use "tapctl help create" to list supported options. Ignored.
+tap_create_adapter: DiInstallDevice failed
+Error 0xe0000203
+Creating TUN/TAP adapter failed (error 0xe0000203).
+
+变体2 (无hwid) rc=0
+out: {6AD62AF5-F9C7-4210-9993-684328F1A1BF}
+
+err: Unknown option "--windows-driver". Please, use "tapctl help create" to list supported options. Ignored.
+Unknown option "wintun". Please, use "tapctl help create" to list supported options. Ignored.
+
+--- show-adapters ---
+Available adapters [name, GUID, driver]:
+'xray_tun' {7D7D9015-6C82-D838-2430-F41B93B28148} wintun
+'OpenVPN Wintun' {C211D1BC-053A-4EAB-B39F-59D61B02AECD} wintun
+'OpenVPN TAP-Windows6' {533A6CDA-B51F-4BF5-80D3-80E3C08E45AF} tap-windows6
+'OpenVPN Data Channel Offload' {2499E83E-A3E3-41E7-BE10-26BD7AA98DA9} ovpn-dco
+'tunbrB' {6AD62AF5-F9C7-4210-9993-684328F1A1BF} tap-windows6
+
+DONE

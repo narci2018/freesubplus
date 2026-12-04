@@ -18,6 +18,19 @@ BUILTIN_CLEAN_IPS = [
 ]
 
 
+def is_ip_address(s: str) -> bool:
+    if not s:
+        return False
+    s_clean = s.strip("[]")
+    parts = s_clean.split(".")
+    if len(parts) == 4:
+        try:
+            return all(0 <= int(p) <= 255 for p in parts)
+        except ValueError:
+            return False
+    return ":" in s_clean
+
+
 class CloudflareOptimizer:
     def __init__(self):
         self._tested_clean_ips = []
@@ -72,18 +85,36 @@ class CloudflareOptimizer:
         ips = set()
 
         for url in urls:
+            success = False
             try:
-                r = requests.get(url, timeout=6)
+                r = requests.get(url, timeout=3)
                 if r.status_code == 200:
-                    text = r.text
-                    # 匹配 IPv4 地址
-                    matches = re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", text)
+                    matches = re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", r.text)
                     for ip in matches:
-                        # 简单过滤局域网或广播
                         if not ip.startswith(("127.", "192.168.", "10.", "0.")):
                             ips.add(ip)
-            except Exception as e:
-                print(f"[!] 拉取优选IP源失败 {url}: {e}")
+                    success = True
+            except Exception:
+                pass
+
+            # 若直接拉取失败且为 GitHub 资源，使用国内高速镜像兜底
+            if not success and ("github.com" in url or "raw.githubusercontent.com" in url):
+                for m_prefix in ("https://ghfast.top/", "https://ghproxy.net/"):
+                    try:
+                        m_url = f"{m_prefix}{url}"
+                        r = requests.get(m_url, timeout=4)
+                        if r.status_code == 200:
+                            matches = re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", r.text)
+                            for ip in matches:
+                                if not ip.startswith(("127.", "192.168.", "10.", "0.")):
+                                    ips.add(ip)
+                            success = True
+                            break
+                    except Exception:
+                        pass
+
+            if not success:
+                print(f"[!] 拉取优选IP源失败 {url} (已自动启用内置优质 Clean IP 兜底)")
 
         # 混合用户自定义 IP
         for ip in cfg.get("custom_ips", []):
@@ -137,7 +168,7 @@ class CloudflareOptimizer:
         return results
 
     def optimize_candidates(self, candidates: list) -> list:
-        """对全部候选节点中的 Cloudflare 节点进行优选 IP 注入与复制"""
+        """对全部候选节点中的 Cloudflare 域名节点进行优选 IP 注入 (若已有具体 IP 则严格保留)"""
         cfg = config_mgr.get_config().get("cf_clean_ip", {})
         if not cfg.get("enabled", True):
             return candidates
@@ -155,6 +186,13 @@ class CloudflareOptimizer:
 
         for item in candidates:
             uri, outbound, server, port, proto = item
+
+            # 核心保护：如果节点原本连接地址已经是一个具体的 IP（如用户在 CFBox 中已优选的全球各国家真实 IP），
+            # 绝对不能用通用的 Clean IP 去覆盖它！保留原本的真实 IP 节点，绝不替换！
+            if is_ip_address(server):
+                new_candidates.append(item)
+                continue
+
             if self.is_cloudflare_node(outbound):
                 cf_count += 1
                 # 保留原始的真实伪装头 (确保 Cloudflare 能正确反代回源)
@@ -171,7 +209,7 @@ class CloudflareOptimizer:
                     if not headers.get("Host"):
                         headers["Host"] = server
 
-                # 衍生出最优连接 IP 的节点
+                # 仅对域名类 CF 节点，衍生出最优连接 IP
                 for opt in best_ips:
                     clean_ip = opt["ip"]
                     opt_outbound = dict(outbound)
@@ -181,7 +219,7 @@ class CloudflareOptimizer:
             else:
                 new_candidates.append(item)
 
-        print(f"[*] 优选 IP 注入完成: 识别 CF 节点 {cf_count} 个，注入后总节点数: {len(new_candidates)}")
+        print(f"[*] 优选 IP 注入完成: 识别 CF 域名节点 {cf_count} 个，处理后总候选数: {len(new_candidates)}")
         return new_candidates
 
 

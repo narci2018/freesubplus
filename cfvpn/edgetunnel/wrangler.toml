@@ -1,8 +1,13 @@
-name = "v20251104"
-main = "_worker.js"
+name = "narciapp"
+main = "_worker.dist.js"
 compatibility_date = "2025-11-04"
 keep_vars = true
 
-#[[kv_namespaces]]
-#binding = "KV"			#KV绑定名默认不可修改
-#id = ""				#KV数据库id
+[[kv_namespaces]]
+binding = "KV"
+id = "59b446758c004f5fbf08f51094a0cf63"
+
+[vars]
+UUID = "08ea5abf-fbe9-4c40-983d-099076942b93"
+
+ADMIN = "admin"

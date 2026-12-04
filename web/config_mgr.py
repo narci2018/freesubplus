@@ -44,7 +44,7 @@ DEFAULT_CONFIG = {
     "network": {
         "front_proxy": "",
         "node_test_detour": False,
-        "max_workers": 32,
+        "max_workers": 16,
         "probe_timeout": 12,
         "speed_test_budget": 5.0,
         "min_speed_kbps": 70
@@ -332,6 +332,21 @@ class ConfigManager:
                 changed = True
                 break
 
+        if changed:
+            self.save_config({"sources": sources})
+
+    def record_source_survival_rate(self, stats: dict):
+        """记录订阅源的实测节点存活率 (total, alive, rate)"""
+        sources = self._config.get("sources", [])
+        changed = False
+        for s in sources:
+            curr_url = s.get("url", "").strip().rstrip("/")
+            if curr_url in stats:
+                st = stats[curr_url]
+                s["last_tested_total"] = st.get("total", 0)
+                s["last_tested_alive"] = st.get("alive", 0)
+                s["survival_rate"] = round(st.get("rate", 0.0), 1)
+                changed = True
         if changed:
             self.save_config({"sources": sources})
 

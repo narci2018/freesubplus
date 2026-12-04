@@ -3,6 +3,7 @@ import time
 import os
 import json
 import subprocess
+import re
 import sys
 from typing import List, Optional, Dict
 from fastapi import FastAPI, HTTPException, Request, BackgroundTasks
@@ -33,15 +34,40 @@ class ConfigModel(BaseModel):
     cron_raw: str
     cron_tested: str
     github_token: str = ""
+    probe_sni: Optional[str] = ""
+    strict_mode: Optional[bool] = True
 
-class CFBoxSyncModel(BaseModel):
-    enabled: bool = False
+class CFBoxInstanceModel(BaseModel):
+    id: Optional[str] = None
+    name: str = "默认节点"
+    enabled: bool = True
+    push_mode: Optional[str] = "rules"
+    selected_nodes: Optional[List[str]] = []
     url: str = ""
     uuid: str = ""
-    custom_path: str = ""
-    max_nodes: int = 600000
-    default_per_country: int = 0         # 0 = 不限；>0 = 每国默认上限
-    country_rules: Dict[str, int] = {}   # 特殊国家覆盖，如 {"HK": 10, "US": 5}
+    custom_path: Optional[str] = ""
+    max_nodes: int = 499
+    default_per_country: int = 0
+    country_rules: Dict[str, int] = {}
+    selected_countries: Optional[List[str]] = []
+    last_sync_time: Optional[str] = ""
+    last_sync_status: Optional[str] = "idle"
+    last_sync_msg: Optional[str] = ""
+
+
+class CFBoxSyncModel(BaseModel):
+    global_enabled: Optional[bool] = True
+    concurrency: Optional[int] = 5
+    instances: Optional[List[CFBoxInstanceModel]] = []
+    # 兼容旧字段
+    enabled: Optional[bool] = None
+    url: Optional[str] = None
+    uuid: Optional[str] = None
+    custom_path: Optional[str] = None
+    max_nodes: Optional[int] = None
+    default_per_country: Optional[int] = None
+    country_rules: Optional[Dict[str, int]] = None
+
 
 class DeployCFBoxModel(BaseModel):
     account_id: str
@@ -238,10 +264,11 @@ async def get_ui():
             textarea { width: 100%; height: 150px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: monospace; resize: vertical; box-sizing: border-box;}
             input[type="text"] { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: monospace; box-sizing: border-box;}
             .btn { padding: 10px 20px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+            .btn:disabled { opacity: 0.55; cursor: not-allowed !important; filter: grayscale(30%); box-shadow: none; }
             .btn-primary { background: #3b82f6; color: white; }
-            .btn-primary:hover { background: #2563eb; }
+            .btn-primary:hover:not(:disabled) { background: #2563eb; }
             .btn-success { background: #10b981; color: white; }
-            .btn-success:hover { background: #059669; }
+            .btn-success:hover:not(:disabled) { background: #059669; }
             .header-flex { display: flex; justify-content: space-between; align-items: center; }
             .toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); padding: 14px 28px; background: #0f172a; color: white; border-radius: 8px; display: none; z-index: 99999; box-shadow: 0 10px 25px rgba(0,0,0,0.35); font-weight: 500; font-size: 14px; border: 1px solid #334155; }
             .help-text { font-size: 13px; color: #64748b; margin-top: 5px; }
@@ -253,8 +280,8 @@ async def get_ui():
                 <h1>🚀 Prober API 控制台</h1>
                 <div style="display: flex; gap: 10px;">
                     <button class="btn btn-secondary" onclick="updateMMDB()">🌐 更新GeoLite2库</button>
-                    <button class="btn btn-primary" onclick="triggerUpdateRaw()">📥 立即更新基础池</button>
-                    <button class="btn btn-success" onclick="triggerUpdateTested()">⚡ 立即测速洗池</button>
+                    <button id="btnUpdateRaw" class="btn btn-primary" onclick="triggerUpdateRaw()">📥 立即更新基础池</button>
+                    <button id="btnUpdateTested" class="btn btn-success" onclick="triggerUpdateTested()">⚡ 立即测速洗池</button>
                 </div>
             </div>
             
@@ -285,78 +312,59 @@ async def get_ui():
                 </div>
             </div>
             
-            <button id="saveConfigBtn" class="btn btn-primary" onclick="saveConfig()">💾 保存配置</button>
-
-            <!-- CFBox 实时同步模块 (方案一) -->
-            <div class="form-group" style="margin-top: 25px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px; background: #f8fafc;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <h3 style="margin: 0; color: #0f172a; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                        <span>☁️</span> CFBox 节点管理联动 (方案一：实时推送)
-                    </h3>
-                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0; font-size: 14px; font-weight: 600; color: #1e293b;">
-                        <input type="checkbox" id="cfbox_enabled" style="width: auto; cursor: pointer;">
-                        启用测速后自动实时同步
-                    </label>
-                </div>
-                <div class="help-text" style="margin-bottom: 15px; line-height: 1.5;">
-                    每次测速洗池完成后，自动将优质节点直接推送到部署在 Cloudflare Pages 的 CFBox 节点管理中（通过原生 <code>/{UUID}/api/config</code> 接口更新 KV 并即时生效）。
-                </div>
-                <div style="display: flex; gap: 15px; margin-bottom: 15px;">
-                    <div style="flex: 1.5;">
-                        <label style="font-size: 13px;">CFBox Pages 域名</label>
-                        <input type="text" id="cfbox_url" placeholder="https://your-cfbox.pages.dev">
-                    </div>
-                    <div style="flex: 1.5;">
-                        <label style="font-size: 13px;">管理 UUID</label>
-                        <input type="text" id="cfbox_uuid" placeholder="如 07d2aca9-c060-4039-b265-454fc8510d4c">
-                    </div>
-                </div>
-                <div style="display: flex; gap: 15px; margin-bottom: 15px;">
-                    <div style="flex: 2;">
-                        <label style="font-size: 13px;">自定义访问路径 (可选，未设置留空)</label>
-                        <input type="text" id="cfbox_custom_path" placeholder="若设置了自定义路径 d 则填写，默认留空">
-                    </div>
-                    <div style="flex: 1;">
-                        <label style="font-size: 13px;">最大推送节点数</label>
-                        <input type="number" id="cfbox_max_nodes" value="600000" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-                    </div>
-                </div>
-
-                <!-- ── 国家节点配额规则 ── -->
-                <div style="border: 1px dashed #94a3b8; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #f0f6ff;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                        <label style="font-size: 13px; font-weight: 600; color: #1e40af;">🌍 国家节点配额规则</label>
-                        <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;" onclick="addCountryRule()">＋ 添加特殊国家</button>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                        <label style="font-size: 13px; white-space: nowrap; min-width: 130px;">每国默认上限</label>
-                        <input type="number" id="cfbox_default_per_country" value="0" min="0" style="width: 100px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
-                        <span style="font-size: 12px; color: #64748b;">0 = 不限；填正整数 = 每国最多取该数量个（按延迟由低到高优先）</span>
-                    </div>
-                    <div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">
-                        特殊国家覆盖规则（优先级高于默认上限）：<code>-1</code> = 完全排除该国；<code>0</code> = 该国不限；正整数 = 该国专属上限。
-                    </div>
-                    <table style="width: 100%; border-collapse: collapse; font-size: 13px;" id="countryRulesTable">
-                        <thead>
-                            <tr style="background: #dbeafe;">
-                                <th style="padding: 6px 10px; text-align: left; border-radius: 4px 0 0 4px;">国家代码 (如 HK / US)</th>
-                                <th style="padding: 6px 10px; text-align: left;">最多节点数（-1=排除，0=不限）</th>
-                                <th style="padding: 6px 10px; text-align: center; border-radius: 0 4px 4px 0;">操作</th>
-                            </tr>
-                        </thead>
-                        <tbody id="countryRulesBody">
-                            <!-- 动态行由 JS 填充 -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                    <button id="saveCFBoxBtn" class="btn btn-primary" onclick="saveCFBoxConfig()">💾 保存 CFBox 设置</button>
-                    <button class="btn btn-success" onclick="triggerCFBoxSync()">⚡ 立即推送到 CFBox</button>
-                    <button class="btn btn-secondary" onclick="openDeployModal()">🚀 自动化部署 CFBox 到 Pages</button>
-                    <span id="cfboxStatus" style="font-size: 13px; color: #64748b; margin-left: 5px;"></span>
+            <div class="form-group">
+                <label>🌐 TLS 测活探测域名 (Probe SNI)</label>
+                <input type="text" id="probe_sni" placeholder="例如: forfreesub.tclucky.eu.cc (留空则自动使用通用 CF 白名单)">
+                <div class="help-text">
+                    <strong>作用说明：</strong>用于在测活时向 Cloudflare 节点发起真正的 TLS ClientHello 握手，严密过滤 GFW 的 SNI-RST 假活阻断。<br>
+                    • <strong>已在 CF 绑定域名：</strong>请填写你的自定义域名（如 <code>forfreesub.tclucky.eu.cc</code>），测活将以此域名探测，确保推送到客户端的节点 100% 具备真连接能力；<br>
+                    • <strong>未搭建或需通用测速：</strong>可直接<strong>留空</strong>，系统将自动回退为 Cloudflare 全球通用白名单探针（<code>cloudflare.com</code>）进行基础存活预选。
                 </div>
             </div>
+            
+            <button id="saveConfigBtn" class="btn btn-primary" onclick="saveConfig()">💾 保存配置</button>
+
+            <!-- CF 代理多渠道管理与自动联动模块 -->
+            <div class="form-group" style="margin-top: 25px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px; background: #f8fafc;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                    <h3 style="margin: 0; color: #0f172a; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+                        <span>☁️</span> Cloudflare 代理节点联动 (CFBox / CFNew / CFNext / EdgeTunnel)
+                    </h3>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0; font-size: 13.5px; font-weight: 600; color: #1e293b;">
+                            <input type="checkbox" id="cfbox_global_enabled" onchange="toggleGlobalSync()" style="width: auto; cursor: pointer;">
+                            每次测速后自动同步至已启用节点
+                        </label>
+                    </div>
+                </div>
+                <div class="help-text" style="margin-bottom: 16px; line-height: 1.6;">
+                    支持纳管多个独立的 Cloudflare 节点，完美兼容 <strong>CFBox</strong>、<strong>CFNew</strong>、<strong>CFNext</strong> 与 <strong>EdgeTunnel</strong> 四大主流代理与订阅系统。每个节点可独立配置渠道类型、推流配额、国家规则与自动同步开关。测速洗池完成后，系统将自动并发推送到所有已启用的实例。
+                </div>
+
+                <!-- 顶层操作按钮条 -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="openInstanceModal()" style="font-size: 13px; padding: 8px 16px;">
+                            ＋ 添加代理节点
+                        </button>
+                        <button class="btn btn-success" id="batchSyncBtn" onclick="triggerBatchSync()" style="font-size: 13px; padding: 8px 16px;">
+                            ⚡ 一键同步全部节点
+                        </button>
+                        <button class="btn btn-secondary" onclick="openDeployModal()" style="font-size: 13px; padding: 8px 16px;">
+                            🚀 一键部署新实例到 Pages
+                        </button>
+                    </div>
+                    <div id="cfboxSummaryText" style="font-size: 13px; color: #64748b; font-weight: 500;">
+                        加载中...
+                    </div>
+                </div>
+
+                <!-- 实例列表容器 -->
+                <div id="cfboxInstancesContainer" style="display: flex; flex-direction: column; gap: 12px;">
+                    <!-- 由 JS 动态渲染各实例卡片 -->
+                </div>
+            </div>
+
 
 
             <div class="form-group" style="margin-top: 40px; border-top: 2px solid #e2e8f0; padding-top: 20px;">
@@ -373,6 +381,19 @@ async def get_ui():
                             <span id="totalCountRaw" style="font-size: 0.85rem; color: #3b82f6; font-weight: bold;"></span>
                         </div>
                         <div class="help-text" style="margin-bottom: 10px;">未经测速的所有原始节点 (不推荐直连)</div>
+
+                        <!-- 基础池实时更新进度条 -->
+                        <div id="rawProgressBox" style="display: none; margin-bottom: 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #1d4ed8; margin-bottom: 5px;">
+                                <span id="rawProgressTitle">⏳ 基础池更新中...</span>
+                                <span id="rawProgressPct">0%</span>
+                            </div>
+                            <div style="height: 6px; background: #dbeafe; border-radius: 3px; overflow: hidden; margin-bottom: 4px;">
+                                <div id="rawProgressBar" style="height: 100%; background: #2563eb; width: 0%; transition: width 0.3s;"></div>
+                            </div>
+                            <div id="rawProgressDesc" style="font-size: 11px; color: #64748b;">准备抓取中...</div>
+                        </div>
+
                         <div style="display: flex; gap: 10px; margin-bottom: 15px;">
                             <select id="countrySelectRaw" style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;" onchange="changeCountry('raw')"></select>
                         </div>
@@ -386,9 +407,30 @@ async def get_ui():
                             <h3 style="margin: 0; color: #10b981; font-size: 1rem;">2. 已测优选池 (tested_pool)</h3>
                             <span id="totalCountTested" style="font-size: 0.85rem; color: #10b981; font-weight: bold;"></span>
                         </div>
-                        <div class="help-text" style="margin-bottom: 10px;">延迟 < 1500ms 的极品节点 (CF接口首选)</div>
-                        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <div class="help-text" id="tested_pool_desc" style="margin-bottom: 0;"><span style="color:#059669; font-weight:600;">[严格模式]</span> 强制真实 TLS 握手 & GFW 阻断过滤，延迟 &le; 1200ms</div>
+                            <label style="font-size: 12px; display: flex; align-items: center; gap: 5px; cursor: pointer; color: #334155; font-weight: 500; background: #f8fafc; padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1;" title="勾选后仅限 CF 官方 6 个 HTTPS 端口，并对业务 SNI 发起深层真实 TLS 握手及 HTTP 校验，过滤 GFW 假活阻断，并将延迟阈值收紧至 1200ms">
+                                <input type="checkbox" id="strict_mode" checked onchange="toggleStrictMode()" style="cursor: pointer; width: 15px; height: 15px;"> 🛡️ 启用严格筛选策略
+                            </label>
+                        </div>
+
+                        <!-- 测速洗池实时更新进度条 -->
+                        <div id="testedProgressBox" style="display: none; margin-bottom: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 10px 12px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #047857; margin-bottom: 5px;">
+                                <span id="testedProgressTitle">⚡ 测速洗池进行中...</span>
+                                <span id="testedProgressPct">0%</span>
+                            </div>
+                            <div style="height: 6px; background: #d1fae5; border-radius: 3px; overflow: hidden; margin-bottom: 4px;">
+                                <div id="testedProgressBar" style="height: 100%; background: #059669; width: 0%; transition: width 0.3s;"></div>
+                            </div>
+                            <div id="testedProgressDesc" style="font-size: 11px; color: #64748b;">测活准备中...</div>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px; align-items: center;">
                             <select id="countrySelectTested" style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;" onchange="changeCountry('tested')"></select>
+                            <label style="font-size: 13px; display: flex; align-items: center; gap: 5px; cursor: pointer; color: #0f172a; font-weight: 500; background: #f8fafc; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; white-space: nowrap;" title="仅显示 IP 注册出生地与当前国家一致的原生 IP，过滤其他广播 IP">
+                                <input type="checkbox" id="native_ip_only" onchange="toggleNativeIpFilter()" style="cursor: pointer; width: 15px; height: 15px;"> 原生IP
+                            </label>
                         </div>
                         <textarea id="ipListTested" style="height: 250px; background: #f8fafc; font-size: 13px;" readonly placeholder="Loading..."></textarea>
                         <div id="pageInfoTested" style="font-size: 13px; color: #64748b; margin-top: 10px;"></div>
@@ -411,27 +453,79 @@ async def get_ui():
                 toast.style.display = 'block';
                 setTimeout(() => toast.style.display = 'none', 3000);
             }
+
+            function updateStrictModeUI(enabled) {
+                const desc = document.getElementById('tested_pool_desc');
+                if (desc) {
+                    if (enabled) {
+                        desc.innerHTML = '<span style="color:#059669; font-weight:600;">[严格模式]</span> 强制真实 TLS 握手 & GFW 阻断过滤，延迟 &le; 1200ms';
+                    } else {
+                        desc.innerHTML = '<span style="color:#64748b;">[常规模式]</span> 宽容策略，延迟 &le; 2000ms，免 TLS 握手检测快速放行';
+                    }
+                }
+            }
+
+            async function toggleStrictMode() {
+                const checkbox = document.getElementById('strict_mode');
+                const checked = checkbox ? checkbox.checked : true;
+                updateStrictModeUI(checked);
+                try {
+                    const cfgRes = await fetch(`/api/config?t=${Date.now()}`);
+                    const cfg = await cfgRes.json();
+                    cfg.strict_mode = checked;
+                    const res = await fetch('/api/config', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(cfg)
+                    });
+                    if (res.ok) {
+                        showToast(checked ? '🛡️ 已启用严格筛选策略（强制TLS真实握手与GFW过滤，限速≤1200ms）' : '⚡ 已恢复常规宽容策略（免TLS握手检测快速放行，限速≤2000ms）');
+                    } else {
+                        showToast('❌ 保存策略失败');
+                    }
+                } catch (e) {
+                    console.error("保存严格筛选策略失败:", e);
+                }
+            }
             
             async function loadConfig() {
-                const res = await fetch(`/api/config?t=${new Date().getTime()}`);
-                const data = await res.json();
-                document.getElementById('subscriptions').value = data.subscriptions.join('\\n');
-                document.getElementById('cron_raw').value = data.cron_raw;
-                document.getElementById('cron_tested').value = data.cron_tested;
+                try {
+                    const res = await fetch(`/api/config?t=${new Date().getTime()}`);
+                    const data = await res.json();
+                    const subs = Array.isArray(data.subscriptions) ? data.subscriptions : [];
+                    document.getElementById('subscriptions').value = subs.join(String.fromCharCode(10));
+                    document.getElementById('cron_raw').value = data.cron_raw || '0 0 * * 0';
+                    document.getElementById('cron_tested').value = data.cron_tested || '*/30 * * * *';
+                    document.getElementById('probe_sni').value = data.probe_sni || '';
+                    const isStrict = (data.strict_mode !== undefined && data.strict_mode !== null) ? !!data.strict_mode : true;
+                    const strictEl = document.getElementById('strict_mode');
+                    if (strictEl) strictEl.checked = isStrict;
+                    updateStrictModeUI(isStrict);
+                } catch (e) {
+                    console.error("加载 Prober 配置失败:", e);
+                }
             }
             
             async function saveConfig() {
                 const btn = document.getElementById('saveConfigBtn');
                 if (btn) { btn.disabled = true; btn.innerText = '⏳ 保存中...'; }
                 try {
-                    const subs = document.getElementById('subscriptions').value.split('\\n').map(s => s.trim()).filter(s => s);
+                    const subs = document.getElementById('subscriptions').value.split(String.fromCharCode(10)).map(s => s.trim()).filter(s => s);
                     const cron_raw = document.getElementById('cron_raw').value.trim();
                     const cron_tested = document.getElementById('cron_tested').value.trim();
+                    const probe_sni = document.getElementById('probe_sni').value.trim();
+                    const strict_mode = document.getElementById('strict_mode') ? document.getElementById('strict_mode').checked : true;
                     
                     const res = await fetch('/api/config', {
                         method: 'POST',
                         headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({subscriptions: subs, cron_raw: cron_raw, cron_tested: cron_tested})
+                        body: JSON.stringify({
+                            subscriptions: subs,
+                            cron_raw: cron_raw,
+                            cron_tested: cron_tested,
+                            probe_sni: probe_sni,
+                            strict_mode: strict_mode
+                        })
                     });
                     
                     if (res.ok) {
@@ -447,10 +541,135 @@ async def get_ui():
                 }
             }
             
+            let proberStatusTimer = null;
+            let lastRawRunning = false;
+            let lastTestedRunning = false;
+
+            async function checkProberStatus() {
+                try {
+                    const res = await fetch(`/api/status?t=${Date.now()}`);
+                    const data = await res.json();
+                    
+                    // 1. 基础 GeoIP 池更新进度
+                    const rawProg = data.raw_progress || {};
+                    const isRawRunning = !!data.is_updating_raw || !!rawProg.is_running;
+                    const rawBox = document.getElementById('rawProgressBox');
+                    
+                    if (isRawRunning) {
+                        if (rawBox) rawBox.style.display = 'block';
+                        document.getElementById('rawProgressBar').style.background = '#2563eb';
+                        const pct = rawProg.progress_pct || 10;
+                        document.getElementById('rawProgressBar').style.width = pct + '%';
+                        document.getElementById('rawProgressPct').innerText = pct + '%';
+                        document.getElementById('rawProgressDesc').innerText = rawProg.stage_text || '正在抓取订阅源并解析地理节点...';
+                    } else {
+                        if (rawProg.stage === 'error') {
+                            if (rawBox) rawBox.style.display = 'block';
+                            document.getElementById('rawProgressBar').style.width = '100%';
+                            document.getElementById('rawProgressBar').style.background = '#ef4444';
+                            document.getElementById('rawProgressPct').innerText = '异常';
+                            document.getElementById('rawProgressDesc').innerText = '❌ ' + (rawProg.stage_text || '更新异常中断');
+                        } else if (lastRawRunning) {
+                            document.getElementById('rawProgressBar').style.width = '100%';
+                            document.getElementById('rawProgressBar').style.background = '#2563eb';
+                            document.getElementById('rawProgressPct').innerText = '100%';
+                            document.getElementById('rawProgressDesc').innerText = rawProg.stage_text || '✅ 基础池更新完成！';
+                            showToast('✅ 基础 GeoIP 池更新完成！已自动刷新列表。');
+                            setTimeout(() => { if (rawBox) rawBox.style.display = 'none'; }, 4000);
+                            await fetchPool('raw');
+                        } else {
+                            if (rawBox && rawBox.style.display !== 'none' && rawProg.stage !== 'error') {
+                                rawBox.style.display = 'none';
+                            }
+                        }
+                    }
+                    lastRawRunning = isRawRunning;
+
+                    // 2. 测速洗池进度
+                    const testedProg = data.tested_progress || {};
+                    const isTestedRunning = !!data.is_testing || !!testedProg.is_running;
+                    const testedBox = document.getElementById('testedProgressBox');
+
+                    if (isTestedRunning) {
+                        if (testedBox) testedBox.style.display = 'block';
+                        document.getElementById('testedProgressBar').style.background = '#059669';
+                        const pct = testedProg.progress_pct || 0;
+                        document.getElementById('testedProgressBar').style.width = pct + '%';
+                        document.getElementById('testedProgressPct').innerText = pct + '%';
+                        document.getElementById('testedProgressDesc').innerText = testedProg.stage_text || `已完成: ${testedProg.done || 0}/${testedProg.total || 0}, 存活: ${testedProg.alive || 0}`;
+                    } else {
+                        if (testedProg.status === 'error') {
+                            if (testedBox) testedBox.style.display = 'block';
+                            document.getElementById('testedProgressBar').style.width = '100%';
+                            document.getElementById('testedProgressBar').style.background = '#ef4444';
+                            document.getElementById('testedProgressPct').innerText = '异常';
+                            document.getElementById('testedProgressDesc').innerText = '❌ ' + (testedProg.stage_text || '测活异常中断');
+                        } else if (lastTestedRunning) {
+                            document.getElementById('testedProgressBar').style.width = '100%';
+                            document.getElementById('testedProgressBar').style.background = '#059669';
+                            document.getElementById('testedProgressPct').innerText = '100%';
+                            document.getElementById('testedProgressDesc').innerText = testedProg.stage_text || '✅ 测速洗池完成！';
+                            showToast('✅ 优选池测速洗池完成！已自动刷新列表。');
+                            setTimeout(() => { if (testedBox) testedBox.style.display = 'none'; }, 4000);
+                            await fetchPool('tested');
+                        } else {
+                            if (testedBox && testedBox.style.display !== 'none' && testedProg.status !== 'error') {
+                                testedBox.style.display = 'none';
+                            }
+                        }
+                    }
+                    lastTestedRunning = isTestedRunning;
+
+                    // 3. 按钮联动互斥与状态控制 (任一任务进行中，两按钮均不可点击)
+                    const btnRaw = document.getElementById('btnUpdateRaw');
+                    const btnTested = document.getElementById('btnUpdateTested');
+                    if (isRawRunning) {
+                        if (btnRaw) { btnRaw.disabled = true; btnRaw.innerText = '⏳ 基础池更新中...'; }
+                        if (btnTested) { btnTested.disabled = true; btnTested.innerText = '⚡ 等待基础池完成...'; }
+                    } else if (isTestedRunning) {
+                        if (btnRaw) { btnRaw.disabled = true; btnRaw.innerText = '📥 等待测速完成...'; }
+                        if (btnTested) { btnTested.disabled = true; btnTested.innerText = '⚡ 测速洗池中...'; }
+                    } else {
+                        if (btnRaw) { btnRaw.disabled = false; btnRaw.innerText = '📥 立即更新基础池'; }
+                        if (btnTested) { btnTested.disabled = false; btnTested.innerText = '⚡ 立即测速洗池'; }
+                    }
+
+                } catch (e) {
+                    console.error('检查 Prober 状态异常:', e);
+                }
+            }
+
+            function startProberStatusPolling() {
+                if (proberStatusTimer) clearInterval(proberStatusTimer);
+                checkProberStatus();
+                proberStatusTimer = setInterval(checkProberStatus, 2000);
+            }
+
             async function triggerUpdateRaw() {
-                const res = await fetch('/api/trigger_update_raw', { method: 'POST' });
-                if (res.ok) {
-                    showToast('已触发基础池更新！可刷新预览查看。');
+                const btnRaw = document.getElementById('btnUpdateRaw');
+                const btnTested = document.getElementById('btnUpdateTested');
+                if (btnRaw) { btnRaw.disabled = true; btnRaw.innerText = '⏳ 正在启动基础池更新...'; }
+                if (btnTested) { btnTested.disabled = true; btnTested.innerText = '⚡ 等待任务就绪...'; }
+                try {
+                    const res = await fetch('/api/trigger_update_raw', { method: 'POST' });
+                    const data = await res.json();
+                    if (data.status === 'busy') {
+                        showToast('⚠️ ' + (data.message || '任务正在进行中，请查看下方进度条。'));
+                        checkProberStatus();
+                        return;
+                    } else {
+                        showToast('📥 已启动基础池更新！下方已展示实时进度。');
+                    }
+                    const rawBox = document.getElementById('rawProgressBox');
+                    if (rawBox) rawBox.style.display = 'block';
+                    document.getElementById('rawProgressBar').style.background = '#2563eb';
+                    document.getElementById('rawProgressBar').style.width = '5%';
+                    document.getElementById('rawProgressPct').innerText = '5%';
+                    document.getElementById('rawProgressDesc').innerText = '任务已启动，正在准备连接订阅源...';
+                    setTimeout(checkProberStatus, 500);
+                } catch(e) {
+                    showToast('请求失败: ' + e);
+                    checkProberStatus();
                 }
             }
             
@@ -462,33 +681,51 @@ async def get_ui():
             }
 
             async function triggerUpdateTested() {
-                const res = await fetch('/api/trigger_update_tested', { method: 'POST' });
-                const data = await res.json();
-                if (data.status === 'busy') {
-                    showToast('测速正在进行中，请耐心等待...');
-                    return;
-                }
-                showToast('已触发优选池测速！后台大约需要几分钟，完成后将自动刷新面板。');
-                
-                // Poll status every 5 seconds
-                const interval = setInterval(async () => {
-                    try {
-                        const statusRes = await fetch('/api/status?t=' + new Date().getTime());
-                        const statusData = await statusRes.json();
-                        if (!statusData.is_testing) {
-                            clearInterval(interval);
-                            showToast('测速完成！正在刷新面板数据...');
-                            await fetchPool('tested');
-                        }
-                    } catch (e) {
-                        console.error(e);
+                const btnRaw = document.getElementById('btnUpdateRaw');
+                const btnTested = document.getElementById('btnUpdateTested');
+                if (btnRaw) { btnRaw.disabled = true; btnRaw.innerText = '📥 等待任务就绪...'; }
+                if (btnTested) { btnTested.disabled = true; btnTested.innerText = '⚡ 正在启动测速洗池...'; }
+                try {
+                    const res = await fetch('/api/trigger_update_tested', { method: 'POST' });
+                    const data = await res.json();
+                    if (data.status === 'busy') {
+                        showToast('⚠️ ' + (data.message || '任务正在进行中，请查看下方进度条。'));
+                        checkProberStatus();
+                        return;
+                    } else {
+                        showToast('⚡ 已启动测速洗池！下方已展示实时测活进度。');
                     }
-                }, 5000);
+                    const testedBox = document.getElementById('testedProgressBox');
+                    if (testedBox) testedBox.style.display = 'block';
+                    document.getElementById('testedProgressBar').style.background = '#059669';
+                    document.getElementById('testedProgressBar').style.width = '2%';
+                    document.getElementById('testedProgressPct').innerText = '0%';
+                    document.getElementById('testedProgressDesc').innerText = '任务已启动，正在派发并发测活任务...';
+                    setTimeout(checkProberStatus, 500);
+                } catch(e) {
+                    showToast('请求失败: ' + e);
+                    checkProberStatus();
+                }
             }
             
+            async function toggleNativeIpFilter() {
+                const nativeEl = document.getElementById('native_ip_only');
+                const enabled = nativeEl ? nativeEl.checked : false;
+                await fetchPool('tested');
+                const curCountry = state.tested.currentCountry;
+                const count = (state.tested.poolData[curCountry] || []).length;
+                if (enabled) {
+                    showToast(`🔍 已过滤原生IP：${curCountry || '当前列表'} 共 ${count} 个原生节点`);
+                } else {
+                    showToast(`📋 已恢复全部节点：${curCountry || '当前列表'} 共 ${count} 个节点`);
+                }
+            }
+
             async function fetchPool(type) {
                 try {
-                    const res = await fetch(`/api/pool/${type}?t=${new Date().getTime()}`);
+                    const prevCountry = state[type].currentCountry;
+                    const nativeOnly = (type === 'tested' && document.getElementById('native_ip_only')?.checked);
+                    const res = await fetch(`/api/pool/${type}?t=${new Date().getTime()}${nativeOnly ? '&native_only=true' : ''}`);
                     const data = await res.json();
                     if (data.status === 'ok') {
                         state[type].poolData = data.data;
@@ -509,7 +746,11 @@ async def get_ui():
                         document.getElementById(`totalCount${type === 'raw' ? 'Raw' : 'Tested'}`).innerText = `总计: ${totalCount} IP`;
                         
                         if (sortedCountries.length > 0) {
-                            state[type].currentCountry = sortedCountries[0];
+                            const targetCountry = (prevCountry && state[type].poolData[prevCountry] !== undefined)
+                                ? prevCountry
+                                : sortedCountries[0];
+                            state[type].currentCountry = targetCountry;
+                            select.value = targetCountry;
                             state[type].currentPage = 1;
                             renderPool(type);
                         } else {
@@ -556,74 +797,575 @@ async def get_ui():
                 if (ips.length === 0) {
                     textarea.value = "无数据";
                 } else {
-                    textarea.value = ips.join('\\n');
+                    textarea.value = ips.join(String.fromCharCode(10));
                 }
                 
                 document.getElementById(`pageInfo${type === 'raw' ? 'Raw' : 'Tested'}`).innerText = `共 ${ips.length} 条节点 (可直接复制)`;
             }
 
-            // --- CFBox Functions ---
+            // --- CFBox Multi-Instance & Manual Candidate Selection Controller ---
+            let cfboxCache = { global_enabled: true, concurrency: 5, instances: [] };
+            let allCandidates = [];
+            let selectedCandidateRaws = new Set();
+            let currentPushMode = 'rules';
+
             async function loadCFBoxConfig() {
                 try {
                     const res = await fetch(`/api/cfbox/config?t=${new Date().getTime()}`);
-                    const data = await res.json();
-                    document.getElementById('cfbox_enabled').checked = !!data.enabled;
-                    document.getElementById('cfbox_url').value = data.url || '';
-                    document.getElementById('cfbox_uuid').value = data.uuid || '';
-                    document.getElementById('cfbox_custom_path').value = data.custom_path || '';
-                    document.getElementById('cfbox_max_nodes').value = data.max_nodes || 600000;
-                    document.getElementById('cfbox_default_per_country').value = data.default_per_country || 0;
-                    renderCountryRules(data.country_rules || {});
+                    if (!res.ok) return;
+                    cfboxCache = await res.json();
+                    document.getElementById('cfbox_global_enabled').checked = !!cfboxCache.global_enabled;
+                    renderCFBoxInstances();
                 } catch (e) {
                     console.error("加载 CFBox 配置失败:", e);
                 }
             }
 
-            // 渲染国家规则表格
-            function renderCountryRules(rules) {
-                const tbody = document.getElementById('countryRulesBody');
+            async function toggleGlobalSync() {
+                const enabled = document.getElementById('cfbox_global_enabled').checked;
+                cfboxCache.global_enabled = enabled;
+                try {
+                    await fetch('/api/cfbox/config', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ global_enabled: enabled })
+                    });
+                    showToast(enabled ? '✅ 已开启测速后自动同步' : '⏸️ 已暂停自动同步');
+                } catch (e) {
+                    showToast('保存全局开关失败: ' + e);
+                }
+            }
+
+            function copySubUrl(url) {
+                if (!url || url === '#' || url === 'javascript:;') {
+                    alert('该节点尚未配置有效的域名或订阅路径');
+                    return;
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(() => showToast('✅ 订阅链接已复制到剪贴板！'));
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = url;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast('✅ 订阅链接已复制到剪贴板！');
+                }
+            }
+
+            function onChannelTypeChange() {
+                const ch = document.getElementById('modal_inst_channel_type').value;
+                const passGroup = document.getElementById('modal_admin_pass_group');
+                const hintBox = document.getElementById('modal_channel_hint');
+                const passInput = document.getElementById('modal_inst_admin_password');
+
+                if (ch === 'edgetunnel') {
+                    if (passGroup) passGroup.style.display = 'block';
+                    if (passInput) passInput.placeholder = '必填：后台管理员密码 ADMIN';
+                    if (hintBox) hintBox.innerHTML = '🛡️ <strong>EdgeTunnel</strong>：同步引擎将自动通过管理员密码登录后台，关闭本地随机模式并直接向 <code>ADD.txt</code> 写入最新优选节点。';
+                } else if (ch === 'cfnext') {
+                    if (passGroup) passGroup.style.display = 'block';
+                    if (passInput) passInput.placeholder = '若设置了 ADMIN 密码则填写，否则留空';
+                    if (hintBox) hintBox.innerHTML = '⚡ <strong>CFNext</strong>：同步引擎将通过 <code>/api/config</code> 动态更新 <code>preferredIPs</code> 优选池，并支持密码鉴权与滑动轮询下发。';
+                } else if (ch === 'cfnew') {
+                    if (passGroup) passGroup.style.display = 'none';
+                    if (hintBox) hintBox.innerHTML = '🚀 <strong>CFNew</strong>：同步引擎将优先使用 <code>/api/preferred-ips</code> 批量添加优选节点（若未开启 API 则自动降级写入 yx 配置）。';
+                } else {
+                    if (passGroup) passGroup.style.display = 'none';
+                    if (hintBox) hintBox.innerHTML = '📦 <strong>CFBox</strong>：同步引擎将向 <code>/api/config</code> 推送 <code>yx</code> 优选与 <code>subCustomIPs</code> 节点列表。';
+                }
+            }
+
+            function renderCFBoxInstances() {
+                const container = document.getElementById('cfboxInstancesContainer');
+                const summaryText = document.getElementById('cfboxSummaryText');
+                const instances = cfboxCache.instances || [];
+
+                const enabledCount = instances.filter(i => i.enabled !== false).length;
+                summaryText.innerText = `共配置 ${instances.length} 个节点，${enabledCount} 个已启用`;
+
+                if (instances.length === 0) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 30px; border: 2px dashed #cbd5e1; border-radius: 8px; color: #64748b; background: #fff;">
+                            <div style="font-size: 28px; margin-bottom: 8px;">📦</div>
+                            <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">暂未添加任何代理节点</div>
+                            <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">支持纳管 CFBox、CFNew、CFNext 或 EdgeTunnel 节点，点击上方“＋ 添加代理节点”手动添加。</div>
+                            <button class="btn btn-primary" style="font-size: 12px; padding: 6px 14px;" onclick="openInstanceModal()">立即添加节点</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = instances.map(inst => {
+                    const isEnabled = inst.enabled !== false;
+                    const isManual = inst.push_mode === 'manual';
+                    const statusDot = inst.last_sync_status === 'success' ? '🟢' : (inst.last_sync_status === 'error' ? '🔴' : '⚪');
+                    const statusText = inst.last_sync_msg || (inst.last_sync_time ? '等待同步' : '从未同步');
+                    const timeText = inst.last_sync_time ? ` (${inst.last_sync_time})` : '';
+
+                    // 渠道类型识别与徽章
+                    const ch = (inst.channel_type || 'cfbox').toLowerCase();
+                    let channelBadge = '';
+                    let panelUrl = '#';
+                    let subUrl = '#';
+                    const cleanUrl = (inst.url || '').replace(/\/$/, '');
+                    const pathPrefix = inst.custom_path ? inst.custom_path.replace(/^\//, '') : inst.uuid;
+
+                    if (ch === 'cfnew') {
+                        channelBadge = `<span style="background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px;">🚀 CFNew</span>`;
+                        panelUrl = cleanUrl ? `${cleanUrl}/${pathPrefix}` : '#';
+                        subUrl = panelUrl;
+                    } else if (ch === 'cfnext') {
+                        channelBadge = `<span style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px;">⚡ CFNext</span>`;
+                        panelUrl = cleanUrl ? `${cleanUrl}/${pathPrefix}` : '#';
+                        subUrl = cleanUrl ? `${cleanUrl}/${pathPrefix}/sub` : '#';
+                    } else if (ch === 'edgetunnel') {
+                        channelBadge = `<span style="background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px;">🛡️ EdgeTunnel</span>`;
+                        panelUrl = cleanUrl ? `${cleanUrl}/admin` : '#';
+                        subUrl = cleanUrl ? `${cleanUrl}/${inst.uuid || ''}` : '#';
+                    } else {
+                        channelBadge = `<span style="background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px;">📦 CFBox</span>`;
+                        panelUrl = cleanUrl ? `${cleanUrl}/${pathPrefix}` : '#';
+                        subUrl = cleanUrl ? `${cleanUrl}/${pathPrefix}/sub?name=${encodeURIComponent(inst.name || 'CFBox')}` : '#';
+                    }
+
+                    // 模式徽章
+                    let modeBadge = '';
+                    if (isManual) {
+                        const selCount = (inst.selected_nodes || []).length;
+                        modeBadge = `<span style="background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 11.5px;">📋 手工自选 (${selCount} 个节点)</span>`;
+                    } else {
+                        const cr = inst.country_rules || {};
+                        const crKeys = Object.keys(cr);
+                        let rulesDesc = '';
+                        if (crKeys.length > 0) {
+                            rulesDesc = crKeys.slice(0, 3).map(k => `${k}:${cr[k] === -1 ? '排' : cr[k]}`).join(',') + (crKeys.length > 3 ? '...' : '');
+                        } else {
+                            rulesDesc = inst.default_per_country > 0 ? `每国${inst.default_per_country}` : '不限';
+                        }
+                        modeBadge = `<span style="background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 11.5px;">🎯 规则过滤 (限${inst.max_nodes || 499}，${rulesDesc})</span>`;
+                    }
+
+                    const uuidMask = inst.uuid && inst.uuid.length > 12 ? `${inst.uuid.substring(0, 8)}...${inst.uuid.substring(inst.uuid.length - 4)}` : (inst.uuid || (ch === 'edgetunnel' ? '(密码管理)' : '未设置'));
+
+                    return `
+                        <div style="border: 1px solid ${isEnabled ? '#bfdbfe' : '#e2e8f0'}; border-radius: 8px; padding: 14px 16px; background: ${isEnabled ? '#ffffff' : '#f8fafc'}; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                    <span style="font-size: 14px;">${statusDot}</span>
+                                    ${channelBadge}
+                                    <span style="font-weight: 700; font-size: 14px; color: ${isEnabled ? '#0f172a' : '#64748b'};">${inst.name || '未命名节点'}</span>
+                                    ${modeBadge}
+                                    <a href="${panelUrl}" target="_blank" style="font-size: 12px; color: #2563eb; text-decoration: none; display: flex; align-items: center; gap: 3px;" title="在新标签页打开控制面板">
+                                        🔗 面板 ↗
+                                    </a>
+                                    <a href="javascript:void(0)" onclick="copySubUrl('${subUrl}')" style="font-size: 12px; color: #059669; text-decoration: none; display: flex; align-items: center; gap: 3px;" title="复制客户端专属订阅地址">
+                                        📋 复制订阅
+                                    </a>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <label style="display: flex; align-items: center; gap: 5px; font-size: 12.5px; cursor: pointer; color: ${isEnabled ? '#16a34a' : '#94a3b8'}; font-weight: 600;">
+                                        <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleInstance('${inst.id}')" style="width: auto; cursor: pointer;">
+                                        ${isEnabled ? '已启用' : '已停用'}
+                                    </label>
+                                    <button class="btn btn-success" style="font-size: 12px; padding: 4px 10px;" onclick="triggerSingleSync('${inst.id}')" id="syncBtn_${inst.id}">
+                                        ⚡ 立即推送
+                                    </button>
+                                    <button class="btn btn-secondary" style="font-size: 12px; padding: 4px 10px; background: #e0e7ff; color: #3730a3; border-color: #c7d2fe;" onclick="openInstanceModal('${inst.id}', 'manual')">
+                                        🎯 手动选点
+                                    </button>
+                                    <button class="btn btn-secondary" style="font-size: 12px; padding: 4px 10px;" onclick="openInstanceModal('${inst.id}')">
+                                        ✏️ 编辑
+                                    </button>
+                                    <button class="btn btn-secondary" style="font-size: 12px; padding: 4px 8px; background: #fee2e2; color: #dc2626; border: none;" onclick="deleteInstance('${inst.id}')">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 20px; font-size: 12px; color: #64748b; flex-wrap: wrap;">
+                                <span><strong>服务域名:</strong> <code>${inst.url || '未配置'}</code></span>
+                                <span><strong>UUID:</strong> <code>${uuidMask}</code></span>
+                                ${inst.custom_path ? `<span><strong>自定义路径:</strong> <code>/${inst.custom_path.replace(/^\//,'')}</code></span>` : ''}
+                                ${inst.admin_password ? `<span><strong>管理密码:</strong> <code>******</code></span>` : ''}
+                            </div>
+                            <div style="font-size: 11.5px; color: #475569; background: #f1f5f9; padding: 4px 8px; border-radius: 4px; display: flex; justify-content: space-between;">
+                                <span><strong>最近同步状态:</strong> ${statusText}${timeText}</span>
+                                <span id="statusNote_${inst.id}" style="font-weight: 600;"></span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // --- 候选节点拉取与挑选 ---
+            async function fetchCandidates() {
+                try {
+                    const res = await fetch(`/api/cfbox/candidates?t=${Date.now()}`);
+                    const data = await res.json();
+                    if (data.status === 'ok') {
+                        allCandidates = data.items || [];
+                        const select = document.getElementById('candFilterCountry');
+                        select.innerHTML = '<option value="">🌍 全部国家地区</option>';
+                        (data.countries || []).forEach(c => {
+                            const opt = document.createElement('option');
+                            opt.value = c;
+                            opt.textContent = c;
+                            select.appendChild(opt);
+                        });
+                        filterCandidates();
+
+                        // 更新国家白名单面板（保留已有选中）
+                        // ★ 使用 item.cc (ISO-2 代码) 而非 item.country (完整标签)，确保保存的值与同步逻辑的 parse_country_code 匹配
+                        const countryCount = {};
+                        allCandidates.forEach(item => {
+                            const cc = item.cc || 'XX';
+                            countryCount[cc] = (countryCount[cc] || 0) + 1;
+                        });
+                        // 国家中文名映射（直接使用 API 返回的 cname 字段）
+                        const countryNameMap = {};
+                        allCandidates.forEach(item => {
+                            if (item.cc && item.cname && !countryNameMap[item.cc]) {
+                                countryNameMap[item.cc] = item.cname;
+                            }
+                        });
+                        const availableCountries = Object.keys(countryCount).sort().map(cc => ({
+                            cc,
+                            name: countryNameMap[cc] || '',
+                            count: countryCount[cc]
+                        }));
+                        // 保留已有白名单选中状态（模态框首次打开时 DOM 还没有勾选，回退到已保存的选中列表）
+                        let currentSelected = collectSelectedCountries();
+                        if (currentSelected.length === 0) {
+                            currentSelected = pendingSelectedCountries;
+                        }
+                        renderCountryWhitelist(availableCountries, currentSelected);
+                    } else {
+                        document.getElementById('candidateTableBody').innerHTML = `
+                            <tr><td colspan="5" style="text-align:center; padding: 20px; color:#ef4444;">❌ ${data.message || '加载候选列表失败'}</td></tr>
+                        `;
+                    }
+                } catch (e) {
+                    document.getElementById('candidateTableBody').innerHTML = `
+                        <tr><td colspan="5" style="text-align:center; padding: 20px; color:#ef4444;">❌ 请求异常: ${e}</td></tr>
+                    `;
+                }
+            }
+
+            function filterCandidates() {
+                const country = (document.getElementById('candFilterCountry').value || '').trim();
+                const maxLat = parseFloat(document.getElementById('candFilterLatency').value) || 99999;
+                const kw = (document.getElementById('candFilterSearch').value || '').trim().toLowerCase();
+
+                const filtered = allCandidates.filter(item => {
+                    if (country && item.country !== country) return false;
+                    if (item.latency > maxLat) return false;
+                    if (kw && !item.raw.toLowerCase().includes(kw)) return false;
+                    return true;
+                });
+
+                renderCandidateTable(filtered);
+            }
+
+            function renderCandidateTable(filteredItems) {
+                const tbody = document.getElementById('candidateTableBody');
+                updateCandidateBadges();
+
+                if (!filteredItems || filteredItems.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 20px; color:#94a3b8;">未找到符合筛选条件的候选节点</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filteredItems.map(item => {
+                    const isChecked = selectedCandidateRaws.has(item.raw);
+                    let latColor = '#16a34a';
+                    let latBadge = '🟢 极佳';
+                    if (item.latency > 250) {
+                        latColor = '#dc2626';
+                        latBadge = '🔴 较高';
+                    } else if (item.latency > 120) {
+                        latColor = '#ca8a04';
+                        latBadge = '🟡 良好';
+                    }
+
+                    return `
+                        <tr style="border-bottom: 1px solid #f1f5f9; background: ${isChecked ? '#f0fdf4' : 'transparent'};">
+                            <td style="padding: 6px 8px; text-align: center;">
+                                <input type="checkbox" value="${encodeURIComponent(item.raw)}" ${isChecked ? 'checked' : ''} onchange="toggleCandidate(decodeURIComponent(this.value), this.checked)" class="cand-checkbox" style="cursor:pointer;">
+                            </td>
+                            <td style="padding: 6px 10px; font-family: monospace; font-size: 12px; font-weight: 600; color: #0f172a;">
+                                ${item.ip_port}
+                            </td>
+                            <td style="padding: 6px 10px;">
+                                <span style="font-weight: 500;">${item.country}</span>
+                            </td>
+                            <td style="padding: 6px 10px;">
+                                <span style="font-weight: 700; color: ${latColor};">${item.latency.toFixed(1)} ms</span>
+                                <span style="font-size: 11px; color: #64748b; margin-left: 4px;">${latBadge}</span>
+                            </td>
+                            <td style="padding: 6px 10px; font-size: 11.5px; color: #64748b;">
+                                ${item.remark || ''}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            function toggleCandidate(raw, checked) {
+                if (checked) {
+                    selectedCandidateRaws.add(raw);
+                } else {
+                    selectedCandidateRaws.delete(raw);
+                }
+                updateCandidateBadges();
+            }
+
+            function toggleMasterCandidates(checked) {
+                const checkboxes = document.querySelectorAll('.cand-checkbox');
+                checkboxes.forEach(cb => {
+                    cb.checked = checked;
+                    const raw = decodeURIComponent(cb.value);
+                    if (checked) {
+                        selectedCandidateRaws.add(raw);
+                    } else {
+                        selectedCandidateRaws.delete(raw);
+                    }
+                });
+                updateCandidateBadges();
+            }
+
+            function selectAllFiltered(selectAll) {
+                const checkboxes = document.querySelectorAll('.cand-checkbox');
+                checkboxes.forEach(cb => {
+                    cb.checked = selectAll;
+                    const raw = decodeURIComponent(cb.value);
+                    if (selectAll) {
+                        selectedCandidateRaws.add(raw);
+                    } else {
+                        selectedCandidateRaws.delete(raw);
+                    }
+                });
+                updateCandidateBadges();
+                filterCandidates();
+            }
+
+            function clearAllSelectedCandidates() {
+                selectedCandidateRaws.clear();
+                updateCandidateBadges();
+                filterCandidates();
+            }
+
+            function selectTopPerCountry(n) {
+                const countryCount = {};
+                let added = 0;
+                allCandidates.forEach(item => {
+                    const c = item.country;
+                    countryCount[c] = (countryCount[c] || 0);
+                    if (countryCount[c] < n) {
+                        if (!selectedCandidateRaws.has(item.raw)) {
+                            selectedCandidateRaws.add(item.raw);
+                            added++;
+                        }
+                        countryCount[c]++;
+                    }
+                });
+                showToast(`已按各国家自动勾选前 ${n} 名延迟最优节点 (新增勾选 ${added} 个)`);
+                updateCandidateBadges();
+                filterCandidates();
+            }
+
+            function updateCandidateBadges() {
+                const count = selectedCandidateRaws.size;
+                const badge1 = document.getElementById('modalSelectedCountBadge');
+                const badge2 = document.getElementById('candSelectedCount');
+                if (badge1) badge1.innerText = count;
+                if (badge2) badge2.innerText = count;
+            }
+
+            function switchPushMode(mode) {
+                currentPushMode = mode;
+                const btnRules = document.getElementById('tabModeRules');
+                const btnManual = document.getElementById('tabModeManual');
+                const secRules = document.getElementById('secModeRules');
+                const secManual = document.getElementById('secModeManual');
+                const modeIndicator = document.getElementById('modalModeIndicator');
+
+                if (mode === 'manual') {
+                    btnRules.className = 'btn btn-secondary';
+                    btnManual.className = 'btn btn-primary';
+                    secRules.style.display = 'none';
+                    secManual.style.display = 'block';
+                    if (modeIndicator) modeIndicator.innerText = `💡 当前为【手工自选模式】：将精确推送下方勾选的节点`;
+                } else {
+                    btnRules.className = 'btn btn-primary';
+                    btnManual.className = 'btn btn-secondary';
+                    secRules.style.display = 'block';
+                    secManual.style.display = 'none';
+                    if (modeIndicator) modeIndicator.innerText = `💡 当前为【规则自动模式】：每次按配额规则从低延迟排序截取推送`;
+                }
+            }
+
+            async function openInstanceModal(instId = null, initialTab = null) {
+                const modal = document.getElementById('cfboxInstanceModal');
+                const title = document.getElementById('modalInstanceTitle');
+                const idInput = document.getElementById('modal_inst_id');
+                const nameInput = document.getElementById('modal_inst_name');
+                const enabledInput = document.getElementById('modal_inst_enabled');
+                const channelInput = document.getElementById('modal_inst_channel_type');
+                const urlInput = document.getElementById('modal_inst_url');
+                const uuidInput = document.getElementById('modal_inst_uuid');
+                const pathInput = document.getElementById('modal_inst_custom_path');
+                const passInput = document.getElementById('modal_inst_admin_password');
+                const maxNodesInput = document.getElementById('modal_inst_max_nodes');
+                const defaultPerCountryInput = document.getElementById('modal_inst_default_per_country');
+
+                selectedCandidateRaws = new Set();
+                pendingSelectedCountries = [];
+
+                if (instId) {
+                    const inst = (cfboxCache.instances || []).find(i => i.id === instId);
+                    if (!inst) return;
+                    title.innerText = `✏️ 配置节点 - ${inst.name || ''}`;
+                    idInput.value = inst.id || '';
+                    nameInput.value = inst.name || '';
+                    enabledInput.checked = inst.enabled !== false;
+                    channelInput.value = inst.channel_type || 'cfbox';
+                    urlInput.value = inst.url || '';
+                    uuidInput.value = inst.uuid || '';
+                    pathInput.value = inst.custom_path || '';
+                    passInput.value = inst.admin_password || '';
+                    maxNodesInput.value = inst.max_nodes || 499;
+                    defaultPerCountryInput.value = inst.default_per_country || 0;
+                    renderModalCountryRules(inst.country_rules || {});
+                    pendingSelectedCountries = inst.selected_countries || [];
+
+                    (inst.selected_nodes || []).forEach(r => selectedCandidateRaws.add(r));
+                    currentPushMode = initialTab || inst.push_mode || 'rules';
+                } else {
+                    title.innerText = '＋ 添加 Cloudflare 代理节点';
+                    idInput.value = '';
+                    nameInput.value = `代理节点 #${(cfboxCache.instances || []).length + 1}`;
+                    enabledInput.checked = true;
+                    channelInput.value = 'cfbox';
+                    urlInput.value = '';
+                    uuidInput.value = '';
+                    pathInput.value = '';
+                    passInput.value = '';
+                    maxNodesInput.value = 600000;
+                    defaultPerCountryInput.value = 0;
+                    renderModalCountryRules({});
+                    pendingSelectedCountries = [];
+                    currentPushMode = initialTab || 'rules';
+                }
+
+                modal.style.display = 'block';
+                onChannelTypeChange();
+                switchPushMode(currentPushMode);
+                await fetchCandidates();
+            }
+
+            function closeInstanceModal() {
+                document.getElementById('cfboxInstanceModal').style.display = 'none';
+            }
+
+            function renderModalCountryRules(rules) {
+                const tbody = document.getElementById('modalCountryRulesBody');
                 tbody.innerHTML = '';
                 Object.entries(rules).forEach(([cc, limit]) => {
-                    addCountryRuleRow(cc.toUpperCase(), limit);
+                    addModalCountryRuleRow(cc.toUpperCase(), limit);
                 });
             }
 
-            // 向表格中插入一行国家规则
-            function addCountryRuleRow(cc, limit) {
-                const tbody = document.getElementById('countryRulesBody');
+            // 渲染国家白名单勾选面板
+            // availableCountries: [{cc, name, count}] — 当前节点池中存在的国家列表
+            // selectedCountries: string[] — 已选中的国家代码列表
+            function renderCountryWhitelist(availableCountries, selectedCountries) {
+                const panel = document.getElementById('countryWhitelistPanel');
+                if (!panel) return;
+                const selSet = new Set((selectedCountries || []).map(c => c.toUpperCase()));
+                if (!availableCountries || availableCountries.length === 0) {
+                    panel.innerHTML = '<span style="color:#94a3b8;font-size:12px;font-style:italic;">节点池暂无数据，国家列表不可用</span>';
+                    return;
+                }
+                panel.innerHTML = availableCountries.map(({cc, name, count}) => {
+                    const checked = selSet.has(cc) ? 'checked' : '';
+                    const label = name ? `${cc} ${name}` : cc;
+                    return `<label class="cw-tag" data-cc="${cc}" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:14px;border:1px solid ${checked ? '#86efac' : '#cbd5e1'};background:${checked ? '#dcfce7' : '#f8fafc'};font-size:12px;cursor:pointer;user-select:none;transition:all .15s;">
+                        <input type="checkbox" class="cw-checkbox" value="${cc}" ${checked} style="width:auto;margin:0;cursor:pointer;" onchange="onCountryWhitelistChange(this)">
+                        ${label}<span style="color:#94a3b8;font-size:11px;">(${count})</span>
+                    </label>`;
+                }).join('');
+            }
+
+            function onCountryWhitelistChange(checkbox) {
+                const label = checkbox.closest('label.cw-tag');
+                if (!label) return;
+                if (checkbox.checked) {
+                    label.style.borderColor = '#86efac';
+                    label.style.background = '#dcfce7';
+                } else {
+                    label.style.borderColor = '#cbd5e1';
+                    label.style.background = '#f8fafc';
+                }
+            }
+
+            function toggleAllCountryWhitelist(selectAll) {
+                const checkboxes = document.querySelectorAll('#countryWhitelistPanel .cw-checkbox');
+                checkboxes.forEach(cb => {
+                    if (cb.closest('label') && cb.closest('label').style.display !== 'none') {
+                        cb.checked = selectAll;
+                        onCountryWhitelistChange(cb);
+                    }
+                });
+            }
+
+            function filterCountryWhitelist() {
+                const q = (document.getElementById('countryWhitelistSearch')?.value || '').trim().toUpperCase();
+                const tags = document.querySelectorAll('#countryWhitelistPanel .cw-tag');
+                tags.forEach(tag => {
+                    const cc = tag.getAttribute('data-cc') || '';
+                    tag.style.display = (!q || cc.includes(q) || tag.innerText.toUpperCase().includes(q)) ? '' : 'none';
+                });
+            }
+
+            function collectSelectedCountries() {
+                const checkboxes = document.querySelectorAll('#countryWhitelistPanel .cw-checkbox:checked');
+                return Array.from(checkboxes).map(cb => cb.value.toUpperCase());
+            }
+
+            function addModalCountryRuleRow(cc = '', limit = 5) {
+                const tbody = document.getElementById('modalCountryRulesBody');
                 const tr = document.createElement('tr');
                 tr.style.borderBottom = '1px solid #e2e8f0';
                 tr.innerHTML = `
-                    <td style="padding: 5px 8px;">
+                    <td style="padding: 4px 6px;">
                         <input type="text" maxlength="3" placeholder="HK"
-                            style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; text-transform:uppercase;"
-                            value="${cc || ''}" class="cr-code">
+                            style="width:65px; padding:3px 5px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; text-transform:uppercase;"
+                            value="${cc}" class="m-cr-code">
                     </td>
-                    <td style="padding: 5px 8px;">
+                    <td style="padding: 4px 6px;">
                         <input type="number" min="-1" placeholder="5"
-                            style="width:90px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px;"
-                            value="${limit !== undefined ? limit : 5}" class="cr-limit">
+                            style="width:80px; padding:3px 5px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px;"
+                            value="${limit !== undefined ? limit : 5}" class="m-cr-limit">
                     </td>
-                    <td style="padding: 5px 8px; text-align:center;">
-                        <button class="btn btn-secondary"
-                            style="padding:2px 8px; font-size:12px; background:#fee2e2; color:#dc2626; border:none;"
-                            onclick="this.closest('tr').remove()">✕ 删除</button>
+                    <td style="padding: 4px 6px; text-align:center;">
+                        <button type="button" class="btn btn-secondary"
+                            style="padding:2px 6px; font-size:11px; background:#fee2e2; color:#dc2626; border:none;"
+                            onclick="this.closest('tr').remove()">✕</button>
                     </td>`;
                 tbody.appendChild(tr);
             }
 
-            // 点击"添加特殊国家"按钮
-            function addCountryRule() {
-                addCountryRuleRow('', 5);
+            function addModalCountryRule() {
+                addModalCountryRuleRow('', 5);
             }
 
-            // 从表格中收集 country_rules 对象
-            function collectCountryRules() {
-                const rows = document.querySelectorAll('#countryRulesBody tr');
+            function collectModalCountryRules() {
+                const rows = document.querySelectorAll('#modalCountryRulesBody tr');
                 const rules = {};
                 rows.forEach(tr => {
-                    const cc = tr.querySelector('.cr-code')?.value?.trim().toUpperCase();
-                    const limit = parseInt(tr.querySelector('.cr-limit')?.value);
+                    const cc = tr.querySelector('.m-cr-code')?.value?.trim().toUpperCase();
+                    const limit = parseInt(tr.querySelector('.m-cr-limit')?.value);
                     if (cc && !isNaN(limit)) {
                         rules[cc] = limit;
                     }
@@ -631,56 +1373,166 @@ async def get_ui():
                 return rules;
             }
 
-            async function saveCFBoxConfig() {
-                const btn = document.getElementById('saveCFBoxBtn');
-                if (btn) { btn.disabled = true; btn.innerText = '⏳ 保存中...'; }
+            async function saveModalInstance(andPush = false) {
+                const id = document.getElementById('modal_inst_id').value.trim();
+                const name = document.getElementById('modal_inst_name').value.trim();
+                const enabled = document.getElementById('modal_inst_enabled').checked;
+                const channel_type = document.getElementById('modal_inst_channel_type').value;
+                const url = document.getElementById('modal_inst_url').value.trim();
+                const uuid = document.getElementById('modal_inst_uuid').value.trim();
+                const custom_path = document.getElementById('modal_inst_custom_path').value.trim();
+                const admin_password = document.getElementById('modal_inst_admin_password').value.trim();
+                const max_nodes = parseInt(document.getElementById('modal_inst_max_nodes').value) || 499;
+                const default_per_country = parseInt(document.getElementById('modal_inst_default_per_country').value) || 0;
+                const country_rules = collectModalCountryRules();
+
+                if (!url) { alert('请填写服务域名'); return; }
+                if (channel_type !== 'edgetunnel' && !uuid) { alert('请填写管理 UUID'); return; }
+                if (channel_type === 'edgetunnel' && !admin_password) { alert('EdgeTunnel 必须填写后台管理密码'); return; }
+
+                if (currentPushMode === 'manual' && selectedCandidateRaws.size === 0) {
+                    if (!confirm('提示：当前处于【手工自选模式】，但您尚未勾选任何候选节点。确定要保存空列表吗？')) {
+                        return;
+                    }
+                }
+
+                const payload = {
+                    id: id || undefined,
+                    name: name || '未命名节点',
+                    enabled: enabled,
+                    channel_type: channel_type,
+                    push_mode: currentPushMode,
+                    selected_nodes: Array.from(selectedCandidateRaws),
+                    selected_countries: collectSelectedCountries(),
+                    url: url,
+                    uuid: uuid,
+                    custom_path: custom_path,
+                    admin_password: admin_password,
+                    max_nodes: max_nodes,
+                    default_per_country: default_per_country,
+                    country_rules: country_rules
+                };
+
+                const saveBtn = document.getElementById(andPush ? 'saveAndPushModalInstBtn' : 'saveModalInstBtn');
+                saveBtn.disabled = true;
+                saveBtn.innerText = andPush ? '正在推送...' : '保存中...';
+
                 try {
-                    const payload = {
-                        enabled: document.getElementById('cfbox_enabled').checked,
-                        url: document.getElementById('cfbox_url').value.trim(),
-                        uuid: document.getElementById('cfbox_uuid').value.trim(),
-                        custom_path: document.getElementById('cfbox_custom_path').value.trim(),
-                        max_nodes: parseInt(document.getElementById('cfbox_max_nodes').value) || 600000,
-                        default_per_country: parseInt(document.getElementById('cfbox_default_per_country').value) || 0,
-                        country_rules: collectCountryRules()
-                    };
-                    const res = await fetch('/api/cfbox/config', {
+                    const res = await fetch('/api/cfbox/instance/save', {
                         method: 'POST',
                         headers: {'Content-Type': 'application/json'},
                         body: JSON.stringify(payload)
                     });
-                    if (res.ok) {
-                        showToast('✅ CFBox 联动配置已保存至文件！');
+                    const data = await res.json();
+                    if (data.status === 'ok') {
+                        const targetId = data.instance?.id || id;
+                        if (andPush && targetId) {
+                            showToast('✅ 节点配置已保存，正在推送节点...');
+                            const syncRes = await fetch(`/api/cfbox/sync?instance_id=${encodeURIComponent(targetId)}`, { method: 'POST' });
+                            const syncData = await syncRes.json();
+                            if (syncData.status === 'ok') {
+                                showToast('🎉 ' + syncData.message);
+                            } else {
+                                showToast('❌ 推送失败: ' + syncData.message);
+                            }
+                        } else {
+                            showToast('✅ 节点配置已成功保存！');
+                        }
+                        closeInstanceModal();
+                        await loadCFBoxConfig();
                     } else {
-                        const err = await res.text();
-                        alert('保存 CFBox 配置失败: ' + err);
+                        alert('保存失败: ' + (data.message || JSON.stringify(data)));
                     }
                 } catch (e) {
-                    alert('保存 CFBox 配置异常: ' + e);
+                    alert('网络异常: ' + e);
                 } finally {
-                    if (btn) { btn.disabled = false; btn.innerText = '💾 保存 CFBox 设置'; }
+                    saveBtn.disabled = false;
+                    saveBtn.innerText = andPush ? '⚡ 保存并立即推送' : '💾 保存节点配置';
                 }
             }
 
 
-            async function triggerCFBoxSync() {
-                const statusSpan = document.getElementById('cfboxStatus');
-                statusSpan.innerText = '正在向 CFBox 推送节点...';
+            async function deleteInstance(instId) {
+                const inst = (cfboxCache.instances || []).find(i => i.id === instId);
+                const name = inst ? inst.name : instId;
+                if (!confirm(`确定要移除节点 [${name}] 吗？`)) return;
+
+                try {
+                    const res = await fetch('/api/cfbox/instance/delete', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ id: instId })
+                    });
+                    const data = await res.json();
+                    if (data.status === 'ok') {
+                        showToast('✅ 已成功移除节点');
+                        await loadCFBoxConfig();
+                    } else {
+                        alert('删除失败: ' + data.message);
+                    }
+                } catch (e) {
+                    alert('网络异常: ' + e);
+                }
+            }
+
+            async function toggleInstance(instId) {
+                try {
+                    const res = await fetch('/api/cfbox/instance/toggle', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ id: instId })
+                    });
+                    const data = await res.json();
+                    if (data.status === 'ok') {
+                        await loadCFBoxConfig();
+                    }
+                } catch (e) {
+                    showToast('切换节点状态异常: ' + e);
+                }
+            }
+
+            async function triggerSingleSync(instId) {
+                const btn = document.getElementById(`syncBtn_${instId}`);
+                const note = document.getElementById(`statusNote_${instId}`);
+                if (btn) { btn.disabled = true; btn.innerText = '推送中...'; }
+                if (note) { note.innerText = '⏳ 正在推送...'; note.style.color = '#2563eb'; }
+
+                try {
+                    const res = await fetch(`/api/cfbox/sync?instance_id=${encodeURIComponent(instId)}`, { method: 'POST' });
+                    const data = await res.json();
+                    if (data.status === 'ok') {
+                        showToast('✅ ' + data.message);
+                    } else {
+                        showToast('❌ 同步失败: ' + data.message);
+                    }
+                    await loadCFBoxConfig();
+                } catch (e) {
+                    showToast('请求异常: ' + e);
+                } finally {
+                    if (btn) { btn.disabled = false; btn.innerText = '⚡ 立即推送'; }
+                }
+            }
+
+            async function triggerBatchSync() {
+                const btn = document.getElementById('batchSyncBtn');
+                if (btn) { btn.disabled = true; btn.innerText = '⏳ 批量同步中...'; }
+
                 try {
                     const res = await fetch('/api/cfbox/sync', { method: 'POST' });
                     const data = await res.json();
                     if (data.status === 'ok') {
-                        statusSpan.innerText = '✅ 同步成功！';
-                        showToast(data.message);
+                        showToast('✅ ' + data.message);
                     } else {
-                        statusSpan.innerText = '❌ 同步失败';
-                        showToast('同步失败: ' + data.message);
+                        showToast('❌ ' + data.message);
                     }
+                    await loadCFBoxConfig();
                 } catch (e) {
-                    statusSpan.innerText = '❌ 请求异常';
                     showToast('请求异常: ' + e);
+                } finally {
+                    if (btn) { btn.disabled = false; btn.innerText = '⚡ 一键同步全部节点'; }
                 }
             }
+
 
             function openDeployModal() {
                 document.getElementById('deployModal').style.display = 'block';
@@ -736,11 +1588,195 @@ async def get_ui():
                 await loadConfig();
                 await loadCFBoxConfig();
                 await loadPool();
+                startProberStatusPolling();
             });
         </script>
 
+        <!-- CFBox Instance Add/Edit Modal (支持规则自动与手工自选双模式) -->
+        <div id="cfboxInstanceModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5);">
+            <div style="background-color: #fff; margin: 3% auto; padding: 25px; border-radius: 10px; width: 92%; max-width: 820px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
+                    <h2 id="modalInstanceTitle" style="margin: 0; font-size: 1.2rem; color: #0f172a;">配置 CFBox 节点</h2>
+                    <span style="font-size: 24px; cursor: pointer; color: #94a3b8;" onclick="closeInstanceModal()">&times;</span>
+                </div>
+                <input type="hidden" id="modal_inst_id">
+
+                <!-- 渠道类型与基础信息 -->
+                <div style="display: flex; gap: 15px; margin-bottom: 12px; flex-wrap: wrap;">
+                    <div style="flex: 1.2; min-width: 180px;">
+                        <label style="font-size: 13px; font-weight: 600; color: #1e40af;">渠道系统类型</label>
+                        <select id="modal_inst_channel_type" onchange="onChannelTypeChange()" style="width: 100%; padding: 10px; border: 1px solid #93c5fd; border-radius: 6px; box-sizing: border-box; font-size: 13px; font-weight: 600; background: #eff6ff;">
+                            <option value="cfbox">📦 CFBox (经典优选订阅)</option>
+                            <option value="cfnew">🚀 CFNew (v3.0 终端多协议)</option>
+                            <option value="cfnext">⚡ CFNext (v1.0.3 代理面板)</option>
+                            <option value="edgetunnel">🛡️ EdgeTunnel (v2.1 边缘隧道)</option>
+                        </select>
+                    </div>
+                    <div style="flex: 2; min-width: 220px;">
+                        <label style="font-size: 13px; font-weight: 600;">节点备注名称</label>
+                        <input type="text" id="modal_inst_name" placeholder="如：主力-亚太低延迟 / 欧美大流量备用">
+                    </div>
+                    <div style="flex: 1; min-width: 140px; display: flex; align-items: flex-end; padding-bottom: 8px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                            <input type="checkbox" id="modal_inst_enabled" checked style="width: auto; cursor: pointer;">
+                            启用此节点自动同步
+                        </label>
+                    </div>
+                </div>
+
+                <div id="modal_channel_hint" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 8px 12px; font-size: 12px; color: #166534; margin-bottom: 12px;">
+                    💡 渠道联动提示
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-bottom: 12px; flex-wrap: wrap;">
+                    <div style="flex: 1.5; min-width: 220px;">
+                        <label style="font-size: 13px; font-weight: 600;">服务域名 (必需)</label>
+                        <input type="text" id="modal_inst_url" placeholder="https://your-app.workers.dev 或 pages.dev">
+                    </div>
+                    <div style="flex: 1.5; min-width: 220px;" id="modal_uuid_group">
+                        <label style="font-size: 13px; font-weight: 600;">节点 UUID</label>
+                        <input type="text" id="modal_inst_uuid" placeholder="如 07d2aca9-c060-4039-b265-454fc8510d4c">
+                    </div>
+                    <div style="flex: 1; min-width: 140px;" id="modal_custom_path_group">
+                        <label style="font-size: 13px;">自定义路径 (可选)</label>
+                        <input type="text" id="modal_inst_custom_path" placeholder="默认留空">
+                    </div>
+                    <div style="flex: 1.2; min-width: 150px; display: none;" id="modal_admin_pass_group">
+                        <label style="font-size: 13px; font-weight: 600; color: #c2410c;">管理员密码</label>
+                        <input type="text" id="modal_inst_admin_password" placeholder="后台管理密码">
+                    </div>
+                </div>
+
+                <!-- 模式切换选项卡 -->
+                <div style="display: flex; gap: 10px; margin: 18px 0 14px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">
+                    <button type="button" id="tabModeRules" class="btn btn-primary" onclick="switchPushMode('rules')" style="font-size: 13px; padding: 7px 16px;">
+                        🎯 模式一：规则自动筛选 (按配额与延迟优先)
+                    </button>
+                    <button type="button" id="tabModeManual" class="btn btn-secondary" onclick="switchPushMode('manual')" style="font-size: 13px; padding: 7px 16px;">
+                        📋 模式二：手工挑选候选节点 (<span id="modalSelectedCountBadge" style="font-weight: bold; color: #2563eb;">0</span> 已选)
+                    </button>
+                </div>
+
+                <!-- 模式一：规则自动筛选界面 -->
+                <div id="secModeRules">
+                    <div style="display: flex; gap: 15px; margin-bottom: 14px;">
+                        <div style="flex: 1;">
+                            <label style="font-size: 13px;">最大推送节点总数</label>
+                            <input type="number" id="modal_inst_max_nodes" value="499" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="font-size: 13px;">每国默认上限 (0 = 不限)</label>
+                            <input type="number" id="modal_inst_default_per_country" value="0" min="0" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+                        </div>
+                    </div>
+
+                    <!-- 国家白名单选择面板 -->
+                    <div style="border: 1px solid #86efac; border-radius: 8px; padding: 12px 15px; margin-bottom: 14px; background: #f0fdf4;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                            <label style="font-size: 13px; font-weight: 700; color: #15803d;">
+                                ✅ 国家白名单 <span style="font-weight: 400; color: #64748b; font-size: 12px;">（勾选后只推送这些国家；留空 = 推送全部国家）</span>
+                            </label>
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                                <button type="button" class="btn btn-secondary" style="padding: 3px 8px; font-size: 12px; background:#dcfce7; color:#15803d; border-color:#86efac;" onclick="toggleAllCountryWhitelist(true)">✅ 全选</button>
+                                <button type="button" class="btn btn-secondary" style="padding: 3px 8px; font-size: 12px; background:#fee2e2; color:#dc2626; border-color:#fca5a5;" onclick="toggleAllCountryWhitelist(false)">⬜ 清空</button>
+                                <input type="text" id="countryWhitelistSearch" placeholder="🔍 搜索国家..." oninput="filterCountryWhitelist()" style="padding: 3px 8px; border-radius: 5px; border: 1px solid #86efac; font-size: 12px; width: 130px;">
+                            </div>
+                        </div>
+                        <div id="countryWhitelistPanel" style="display: flex; flex-wrap: wrap; gap: 5px; max-height: 180px; overflow-y: auto; padding: 4px 0;">
+                            <span style="color: #94a3b8; font-size: 12px; font-style: italic;">正在加载候选节点国家列表...</span>
+                        </div>
+                    </div>
+
+                    <div style="border: 1px dashed #94a3b8; border-radius: 8px; padding: 12px 15px; margin-bottom: 18px; background: #f0f6ff;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label style="font-size: 13px; font-weight: 600; color: #1e40af;">🌍 特殊国家覆盖规则 (-1=排除，0=不限，正整数=专属上限)</label>
+                            <button type="button" class="btn btn-secondary" style="padding: 3px 8px; font-size: 12px;" onclick="addModalCountryRule()">＋ 添加特殊国家</button>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;" id="modalCountryRulesTable">
+                            <thead>
+                                <tr style="background: #dbeafe;">
+                                    <th style="padding: 5px 8px; text-align: left;">国家代码 (如 HK / US)</th>
+                                    <th style="padding: 5px 8px; text-align: left;">上限数量 (-1=排除，0=不限)</th>
+                                    <th style="padding: 5px 8px; text-align: center;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalCountryRulesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 模式二：手工挑选候选节点界面 -->
+                <div id="secModeManual" style="display: none;">
+                    <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <!-- 筛选过滤器 -->
+                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                <select id="candFilterCountry" onchange="filterCandidates()" style="padding: 5px 8px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 12px;">
+                                    <option value="">🌍 全部国家地区</option>
+                                </select>
+                                <select id="candFilterLatency" onchange="filterCandidates()" style="padding: 5px 8px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 12px;">
+                                    <option value="99999">⚡ 全部延迟</option>
+                                    <option value="100">🟢 ≤ 100ms (极佳)</option>
+                                    <option value="200">🟡 ≤ 200ms (良好)</option>
+                                    <option value="300">🟠 ≤ 300ms (一般)</option>
+                                </select>
+                                <input type="text" id="candFilterSearch" oninput="filterCandidates()" placeholder="🔍 搜索 IP、端口或备注..." style="padding: 5px 8px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 12px; width: 180px;">
+                            </div>
+                            <!-- 统计状态 -->
+                            <div style="font-size: 13px; font-weight: 600; color: #1e293b;">
+                                已勾选: <span id="candSelectedCount" style="color: #2563eb; font-size: 15px;">0</span> 个节点
+                            </div>
+                        </div>
+
+                        <!-- 快捷全选/反选与按国家预选 -->
+                        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-secondary" style="font-size: 11.5px; padding: 3px 8px;" onclick="selectAllFiltered(true)">全选当前</button>
+                            <button type="button" class="btn btn-secondary" style="font-size: 11.5px; padding: 3px 8px;" onclick="selectAllFiltered(false)">取消当前</button>
+                            <button type="button" class="btn btn-secondary" style="font-size: 11.5px; padding: 3px 8px;" onclick="clearAllSelectedCandidates()">清空全部</button>
+                            <button type="button" class="btn btn-secondary" style="font-size: 11.5px; padding: 3px 8px; background: #e0f2fe; color: #0369a1; border-color: #bae6fd;" onclick="selectTopPerCountry(3)">各国家取前 3 名</button>
+                            <button type="button" class="btn btn-secondary" style="font-size: 11.5px; padding: 3px 8px; background: #e0f2fe; color: #0369a1; border-color: #bae6fd;" onclick="selectTopPerCountry(5)">各国家取前 5 名</button>
+                            <button type="button" class="btn btn-secondary" style="font-size: 11.5px; padding: 3px 8px; background: #e0f2fe; color: #0369a1; border-color: #bae6fd;" onclick="selectTopPerCountry(10)">各国家取前 10 名</button>
+                        </div>
+                    </div>
+
+                    <!-- 候选列表数据表格 -->
+                    <div style="max-height: 280px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
+                            <thead style="position: sticky; top: 0; background: #f1f5f9; z-index: 1;">
+                                <tr style="border-bottom: 2px solid #cbd5e1;">
+                                    <th style="padding: 6px 8px; text-align: center; width: 40px;">
+                                        <input type="checkbox" id="candMasterCheckbox" onchange="toggleMasterCandidates(this.checked)" style="cursor: pointer;">
+                                    </th>
+                                    <th style="padding: 6px 10px; text-align: left;">IP 地址 : 端口</th>
+                                    <th style="padding: 6px 10px; text-align: left;">国家 / 地区</th>
+                                    <th style="padding: 6px 10px; text-align: left;">实测延迟</th>
+                                    <th style="padding: 6px 10px; text-align: left;">节点备注</th>
+                                </tr>
+                            </thead>
+                            <tbody id="candidateTableBody">
+                                <tr><td colspan="5" style="text-align: center; padding: 20px; color: #94a3b8;">正在加载测速优选池...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 12px; border-top: 1px solid #e2e8f0; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <span id="modalModeIndicator" style="font-size: 12.5px; color: #64748b; font-weight: 500;"></span>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeInstanceModal()">取消</button>
+                        <button type="button" class="btn btn-primary" id="saveModalInstBtn" onclick="saveModalInstance(false)">💾 保存节点配置</button>
+                        <button type="button" class="btn btn-success" id="saveAndPushModalInstBtn" onclick="saveModalInstance(true)">⚡ 保存并立即推送到 CFBox</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
         <!-- Deploy Modal -->
         <div id="deployModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5);">
+
             <div style="background-color: #fff; margin: 8% auto; padding: 25px; border-radius: 10px; width: 90%; max-width: 550px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
                     <h2 style="margin: 0; font-size: 1.25rem; color: #0f172a;">🚀 一键部署 CFBox 到 Cloudflare Pages</h2>
@@ -806,30 +1842,166 @@ async def api_set_github_config(req: GithubTokenModel):
 # --- CFBox Sync & Deploy APIs ---
 @app.get("/api/cfbox/config")
 async def api_get_cfbox_config():
-    cfg = load_config()
-    return cfg.get("cfbox_sync", {
-        "enabled": False,
-        "url": "",
-        "uuid": "",
-        "custom_path": "",
-        "max_nodes": 600000,
-        "default_per_country": 0,
-        "country_rules": {}
-    })
+    try:
+        from sync_cfbox import normalize_cfbox_config
+        cfg = load_config()
+        return normalize_cfbox_config(cfg)
+    except Exception as e:
+        cfg = load_config()
+        return cfg.get("cfbox_sync", {"global_enabled": True, "concurrency": 5, "instances": []})
 
 @app.post("/api/cfbox/config")
-async def api_set_cfbox_config(req: CFBoxSyncModel):
-    save_config({"cfbox_sync": req.dict()})
-    return {"status": "ok", "config": req.dict()}
+async def api_set_cfbox_config(req: Dict[str, Any]):
+    cfg = load_config()
+    current_sync = cfg.get("cfbox_sync", {})
+    current_sync.update(req)
+    save_config({"cfbox_sync": current_sync})
+    return {"status": "ok", "config": current_sync}
 
 @app.post("/api/cfbox/sync")
-async def api_trigger_cfbox_sync():
+async def api_trigger_cfbox_sync(instance_id: Optional[str] = None, req_body: Optional[Dict[str, Any]] = None):
+    target_id = instance_id
+    if not target_id and req_body:
+        target_id = req_body.get("instance_id")
     try:
-        from sync_cfbox import sync_to_cfbox
-        success, msg = sync_to_cfbox()
+        import importlib
+        import sync_cfbox
+        importlib.reload(sync_cfbox)
+        success, msg = sync_cfbox.sync_to_cfbox(instance_id=target_id, force=True)
         return {"status": "ok" if success else "error", "message": msg}
     except Exception as e:
         return {"status": "error", "message": str(e)}
+
+@app.post("/api/cfbox/instance/save")
+async def api_save_cfbox_instance(req: Dict[str, Any]):
+    try:
+        import uuid as uuid_mod
+        from sync_cfbox import normalize_cfbox_config
+        cfg = load_config()
+        cfbox_cfg = normalize_cfbox_config(cfg)
+        instances: List[Dict[str, Any]] = cfbox_cfg.get("instances", [])
+
+        inst_id = req.get("id")
+        if not inst_id:
+            inst_id = f"inst_{uuid_mod.uuid4().hex[:8]}"
+            req["id"] = inst_id
+            instances.append(req)
+        else:
+            updated = False
+            for idx, item in enumerate(instances):
+                if item.get("id") == inst_id:
+                    if "last_sync_time" not in req:
+                        req["last_sync_time"] = item.get("last_sync_time", "")
+                    if "last_sync_status" not in req:
+                        req["last_sync_status"] = item.get("last_sync_status", "idle")
+                    if "last_sync_msg" not in req:
+                        req["last_sync_msg"] = item.get("last_sync_msg", "")
+                    instances[idx] = req
+                    updated = True
+                    break
+            if not updated:
+                instances.append(req)
+
+        cfbox_cfg["instances"] = instances
+        save_config({"cfbox_sync": cfbox_cfg})
+        return {"status": "ok", "instance": req}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.post("/api/cfbox/instance/delete")
+async def api_delete_cfbox_instance(req: Dict[str, Any]):
+    try:
+        from sync_cfbox import normalize_cfbox_config
+        inst_id = req.get("id")
+        if not inst_id:
+            return {"status": "error", "message": "缺少实例 ID"}
+        cfg = load_config()
+        cfbox_cfg = normalize_cfbox_config(cfg)
+        instances = [item for item in cfbox_cfg.get("instances", []) if item.get("id") != inst_id]
+        cfbox_cfg["instances"] = instances
+        save_config({"cfbox_sync": cfbox_cfg})
+        return {"status": "ok", "deleted_id": inst_id}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.post("/api/cfbox/instance/toggle")
+async def api_toggle_cfbox_instance(req: Dict[str, Any]):
+    try:
+        from sync_cfbox import normalize_cfbox_config
+        inst_id = req.get("id")
+        if not inst_id:
+            return {"status": "error", "message": "缺少实例 ID"}
+        cfg = load_config()
+        cfbox_cfg = normalize_cfbox_config(cfg)
+        for item in cfbox_cfg.get("instances", []):
+            if item.get("id") == inst_id:
+                item["enabled"] = not item.get("enabled", True)
+                break
+        save_config({"cfbox_sync": cfbox_cfg})
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.get("/api/cfbox/candidates")
+async def api_get_cfbox_candidates():
+    pool_path = Path(__file__).resolve().parent / "tested_pool.txt"
+    if not pool_path.is_file():
+        return {"status": "error", "message": "优选节点池尚未生成，请先执行测速洗池", "items": [], "countries": []}
+    try:
+        items = []
+        countries_set = set()
+        with open(pool_path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or "#" not in line:
+                    continue
+                ip_port, remark = line.split("#", 1)
+                port = 443
+                if ":" in ip_port:
+                    p_str = ip_port.rsplit(":", 1)[1]
+                    if p_str.isdigit():
+                        port = int(p_str)
+                if port not in (443, 8443, 2053, 2083, 2087, 2096):
+                    continue
+
+                clean_remark = remark.strip("[]")
+
+                lat_m = re.search(r'(\d+(?:\.\d+)?)\s*ms', clean_remark)
+                try:
+                    latency = float(lat_m.group(1)) if lat_m else 9999.0
+                except Exception:
+                    latency = 9999.0
+
+                cc_m = re.search(r'\b([A-Z]{2})\b(?:\s+([\u4e00-\u9fa5A-Za-z]+))?', clean_remark)
+                if cc_m:
+                    cc = cc_m.group(1).upper()
+                    cname = cc_m.group(2) or ""
+                else:
+                    cc = "XX"
+                    cname = "未知"
+
+                country_label = f"{cc} {cname}".strip()
+                countries_set.add(country_label)
+
+                items.append({
+                    "raw": line,
+                    "ip_port": ip_port,
+                    "cc": cc,
+                    "cname": cname,
+                    "country": country_label,
+                    "latency": latency,
+                    "remark": clean_remark
+                })
+
+        items.sort(key=lambda x: x["latency"])
+        return {
+            "status": "ok",
+            "total": len(items),
+            "countries": sorted(list(countries_set)),
+            "items": items
+        }
+    except Exception as e:
+        return {"status": "error", "message": str(e), "items": [], "countries": []}
+
 
 @app.post("/api/cfbox/deploy")
 async def api_trigger_cfbox_deploy(req: DeployCFBoxModel, background_tasks: BackgroundTasks):
@@ -886,17 +2058,29 @@ async def api_status():
     return {"is_testing": is_testing}
 
 @app.get("/api/pool/{pool_type}")
-async def api_get_pool(pool_type: str):
+async def api_get_pool(pool_type: str, native_only: bool = False):
     path = "tested_pool.txt" if pool_type == "tested" else CACHE_PATH
     if not os.path.isfile(path):
         return {"status": "error", "message": "节点池暂未生成，请触发更新或等待后台测试完毕"}
+    reader = None
     try:
+        if native_only and pool_type == "tested":
+            try:
+                import geoip2.database
+                base_dir = Path(__file__).resolve().parent
+                for mmdb_name in ("GeoLite2-Country.mmdb", "GeoLite2-Country-local.mmdb"):
+                    mmdb_p = base_dir / mmdb_name
+                    if mmdb_p.is_file():
+                        reader = geoip2.database.Reader(str(mmdb_p))
+                        break
+            except Exception:
+                reader = None
         data = {}
         with open(path, "r", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if not line or "#" not in line: continue
-                _, remark = line.split("#", 1)
+                ip_part, remark = line.split("#", 1)
                 
                 # Extract Country (e.g. "US 美国")
                 country_key = remark.strip("[]")
@@ -907,13 +2091,65 @@ async def api_get_pool(pool_type: str):
                 
                 if country_key not in data:
                     data[country_key] = []
+
+                ip_clean = ip_part.strip()
+                if ip_clean.startswith("[") and "]:" in ip_clean:
+                    ip_clean = ip_clean[1:ip_clean.index("]:")]
+                elif ip_clean.count(":") == 1:
+                    ip_clean = ip_clean.split(":", 1)[0]
+                else:
+                    ip_clean = ip_clean.strip("[]")
+
+                if pool_type == "tested" and ip_clean.count(".") == 3 and ip_clean.endswith(".0"):
+                    continue
+
+                if native_only and pool_type == "tested":
+                    if reader is None:
+                        continue
+                    target_cc = country_key.split(" ", 1)[0].strip().upper()
+                    try:
+                        resp = reader.country(ip_clean)
+                        reg_cc = (resp.registered_country.iso_code or "").upper()
+                        if not target_cc or reg_cc != target_cc:
+                            continue
+                    except Exception:
+                        continue
+
                 data[country_key].append(line) # append the full line exactly as the user wants
-        return {"status": "ok", "data": data}
+        return {"status": "ok", "data": data, "native_only": bool(native_only and pool_type == "tested")}
     except Exception as e:
         return {"status": "error", "message": str(e)}
+    finally:
+        if reader is not None:
+            try:
+                reader.close()
+            except Exception:
+                pass
 
 # --- Speedtest Core ---
 import socket
+import ipaddress
+import ssl
+
+CF_NETWORKS = [ipaddress.ip_network(n) for n in (
+    "173.245.48.0/20","103.21.244.0/22","103.22.200.0/22","103.31.4.0/22",
+    "141.101.64.0/18","108.162.192.0/18","190.93.240.0/20","188.114.96.0/20",
+    "197.234.240.0/22","198.41.128.0/17","162.158.0.0/15","104.16.0.0/13",
+    "104.24.0.0/14","172.64.0.0/13","131.0.72.0/22",
+    "2400:cb00::/32","2606:4700::/32","2803:f800::/32","2405:b500::/32",
+    "2405:8100::/32","2a06:98c0::/29","2c0f:f248::/32"
+)]
+
+def is_native_cf_ip(ip_str: str) -> bool:
+    try:
+        ip_obj = ipaddress.ip_address(ip_str)
+        return any(ip_obj in net for net in CF_NETWORKS)
+    except Exception:
+        return False
+
+ssl_ctx = ssl.create_default_context()
+ssl_ctx.check_hostname = False
+ssl_ctx.verify_mode = ssl.CERT_NONE
 
 async def check_tcp_latency(ip_str: str, default_port: int, timeout_sec: float) -> dict:
     ip = ip_str.strip()
@@ -934,12 +2170,50 @@ async def check_tcp_latency(ip_str: str, default_port: int, timeout_sec: float) 
             asyncio.open_connection(ip, port),
             timeout=timeout_sec
         )
-        writer.close()
-        await writer.wait_closed()
         latency = (time.time() - start_time) * 1000
-        return {"ip": ip_str, "latency": latency, "status": "ok"}
+        try:
+            writer.close()
+            await asyncio.wait_for(writer.wait_closed(), timeout=0.3)
+        except Exception:
+            pass
     except Exception as e:
         return {"ip": ip_str, "latency": -1, "error": str(e), "status": "error"}
+
+    # 校验是否为真正 CF 边缘节点
+    if is_native_cf_ip(ip):
+        return {"ip": ip_str, "latency": latency, "status": "ok"}
+
+    try:
+        use_ssl = port in (443, 8443, 2053, 2083, 2087, 2096)
+        r, w = await asyncio.wait_for(
+            asyncio.open_connection(
+                ip, port,
+                ssl=ssl_ctx if use_ssl else None,
+                server_hostname="cp.cloudflare.com" if use_ssl else None
+            ),
+            timeout=timeout_sec
+        )
+        req = b"GET /generate_204 HTTP/1.1\r\nHost: cp.cloudflare.com\r\nUser-Agent: Mozilla/5.0\r\nConnection: close\r\n\r\n"
+        w.write(req)
+        await w.drain()
+        data = await asyncio.wait_for(r.read(1500), timeout=timeout_sec)
+        try:
+            w.close()
+            await asyncio.wait_for(w.wait_closed(), timeout=0.3)
+        except Exception:
+            pass
+
+        data_lower = data.lower()
+        if (b"server: cloudflare" in data_lower or 
+            b"cf-ray:" in data_lower or 
+            b"__cf_bm=" in data_lower or 
+            b".cloudflare.com" in data_lower):
+            return {"ip": ip_str, "latency": latency, "status": "ok"}
+        else:
+            return {"ip": ip_str, "latency": -1, "error": "not_cf_edge", "status": "error"}
+    except Exception as e:
+        return {"ip": ip_str, "latency": -1, "error": "cf_probe_failed", "status": "error"}
+
 
 import random
 

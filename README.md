@@ -136,3 +136,71 @@ export default {
 1. **自动更新机制**：GitHub Actions 每 6 小时全自动运行并刷新上述全部订阅与数据。
 2. **测活标准**：节点必须通过 ① 端口预检 ② sing-box 实际隧道 3 个 generate_204 探测 ③ 真实出口 IP 穿透获取 ④ Cloudflare 5MB 限时下载 (吞吐 ≥ 70KB/s) ⑤ TLS 证书校验非 MITM, 方可入库。
 3. **多客户端兼容**：Clash / v2rayN / sing-box 全格式订阅。
+
+---
+
+## 🌐 CFProxy 代理节点同步
+
+> **模式一：规则自动筛选** — 按配额与延迟优先，仅推送选中国家的节点到 CF 代理面板
+
+CFProxy 功能支持将测活优选节点自动推送到多个 Cloudflare Pages 代理面板（CFBox / CFNew / CFNext / EdgeTunnel），并支持按国家维度精细控制推送内容。
+
+### 功能特性
+
+- **多实例管理**：可同时配置多个 CF 代理面板实例，独立管理
+- **通道类型支持**：cfbox / cfnew / cfnext / edgetunnel
+- **规则筛选模式**：选择特定国家，仅推送这些国家的节点
+- **配额控制**：每个国家可设置独立配额，未规则覆盖的国家使用默认值
+- **手动推送**：一键推送所有实例或单个实例
+
+### 使用方法
+
+1. 进入 **"CF 代理节点"** 标签页
+2. 点击 **"添加实例"**，填写面板地址、UUID、通道类型等信息
+3. 在 **"选中国家"** 中勾选需要推送的国家
+4. 可选：添加国家配额规则（如 US=20, HK=10）
+5. 点击 **"保存配置"**，然后点 **"推送所有"** 开始同步
+
+配置会自动保存到 `data/prober_config.json` 的 `cfproxy_sync` 字段中。
+
+### API 接口
+
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| `/api/cfproxy/config` | GET | 获取 CFProxy 配置 |
+| `/api/cfproxy/config` | POST | 保存 CFProxy 配置 |
+| `/api/cfproxy/sync` | POST | 触发同步（可选 instance_id） |
+| `/api/cfproxy/instance/save` | POST | 保存/创建实例 |
+| `/api/cfproxy/instance/delete` | POST | 删除实例 |
+| `/api/cfproxy/instance/toggle` | POST | 启用/禁用实例 |
+| `/api/cfproxy/countries` | GET | 获取可用国家列表 |
+
+### 配置结构示例
+
+```json
+{
+  "cfproxy_sync": {
+    "global_enabled": true,
+    "concurrency": 5,
+    "instances": [
+      {
+        "id": "inst_xxxxx",
+        "name": "CFBox-HK",
+        "channel_type": "cfbox",
+        "enabled": true,
+        "push_mode": "rules",
+        "url": "https://your-project.pages.dev",
+        "uuid": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+        "custom_path": "",
+        "max_nodes": 499,
+        "default_per_country": 5,
+        "selected_countries": ["US", "HK", "JP"],
+        "country_rules": {"US": 20, "HK": 15},
+        "last_sync_time": "2026-09-21T10:00:00Z",
+        "last_sync_status": "success",
+        "last_sync_msg": "成功推送 35 个节点"
+      }
+    ]
+  }
+}
+```

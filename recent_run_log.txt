@@ -1,0 +1,205 @@
+[10:58:26] [*] 定时任务已配置: 每 6 小时自动执行一次
+[10:58:26] [*] 定时任务调度器已启动
+[11:01:26] 🚀 === 开始执行 FreeSub 本地测活流水线 ===
+[11:01:26] [*] 上游订阅源抓取代理就绪: socks5://192.168.11.38:10808 (连通成功 (192.168.11.38:10808))
+[11:01:26] [*] 【本地网络 100% 直连测活模式】节点测延迟测速严格直连，测出本地网络真实可用性与速度
+[11:01:26] [*] 检查内核及 GeoLite2 离线库...
+[11:01:26] ==== 检查 FreeSub 依赖组件 (目录: /app/runtime) ====
+[11:01:26] [✓] sing-box 内核已是最新版 (v1.14.0)，无需重新下载。
+[11:01:26] [✓] GeoLite2 离线数据库均处于有效期内，无需重新下载。
+[11:01:26] ==== 组件就绪检查完毕 ====
+[11:01:26] [*] 开始抓取 1 个活动订阅源 (前置抓取代理: socks5://192.168.11.38:10808)...
+[11:01:26] [*] 抓取全部订阅源 ...
+[11:01:31] [!] 拉取优选IP源失败 https://addressesapi.090227.xyz/CloudFlareYes: HTTPSConnectionPool(host='addressesapi.090227.xyz', port=443): Max retries exceeded with url: /CloudFlareYes (Caused by NewConnectionError("HTTPSConnection(host='addressesapi.090227.xyz', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+[11:01:35] [!] 拉取优选IP源失败 https://raw.githubusercontent.com/vfarid/cf-clean-ips/main/list.json: HTTPSConnectionPool(host='raw.githubusercontent.com', port=443): Max retries exceeded with url: /vfarid/cf-clean-ips/main/list.json (Caused by NewConnectionError("HTTPSConnection(host='raw.githubusercontent.com', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+[11:01:36] [+] [前置代理] https://love.tk168.cc.cd/07d2aca9-c060-4039-b265-454fc8510d4c/sub?name=CFBox → 303 节点
+[11:01:36] [✓] [前置代理] https://love.tk168.cc.cd/07d2aca9-c060-4039-b265-454fc8510d4c/sub?name=CFBox → 解析到 303 个代理节点
+[11:01:36] [*] 初始抓取总量: 303
+[11:01:36] [+] 初始抓取去重前总数: 303
+[11:01:36] [+] 协议解析成功: 303 个候选节点 (失败 0)
+[11:01:36] [*] 正在执行 Cloudflare Clean IP 优选与注入...
+[11:01:36] [+] 优选 IP 测速完成: 存活 4/6，最优 IP: {'ip': '172.64.32.1', 'latency': 184}
+[11:01:53] [!] 拉取优选IP源失败 https://raw.githubusercontent.com/vfarid/cf-clean-ips/main/list.json: HTTPSConnectionPool(host='raw.githubusercontent.com', port=443): Max retries exceeded with url: /vfarid/cf-clean-ips/main/list.json (Caused by NewConnectionError("HTTPSConnection(host='raw.githubusercontent.com', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+[11:01:54] [+] 优选 IP 测速完成: 存活 5/16，最优 IP: {'ip': '198.41.208.65', 'latency': 11}
+[11:01:54] [*] 优选 IP 注入完成: 识别 CF 节点 0 个，注入后总节点数: 303
+[11:01:54] [*] 测前指纹去重: 303 → 303
+[11:01:54] [*] 正在进行端口预检...
+[11:01:54] [*] 端口预检 (TCP 2.5s): 303 候选 ...
+[11:02:04] [+] 预检通过: 107 | 预检未过(保留低优先级待全测): 196
+[11:02:04] [*] 启动 sing-box 多进程真实测活 (总量: 303)...
+[11:02:12] [*] 测活进度: 20/303 (6%), 存活: 2
+[11:02:17] [*] 测活进度: 40/303 (13%), 存活: 2
+[11:02:20] [*] 测活进度: 60/303 (19%), 存活: 2
+[11:02:24] [*] 测活进度: 80/303 (26%), 存活: 4
+[11:02:30] [*] 测活进度: 100/303 (33%), 存活: 5
+[11:02:33] [*] 测活进度: 120/303 (39%), 存活: 6
+[11:02:38] [*] 测活进度: 140/303 (46%), 存活: 8
+[11:02:43] [*] 测活进度: 160/303 (52%), 存活: 10
+[11:02:47] [*] 测活进度: 180/303 (59%), 存活: 13
+[11:02:54] [*] 测活进度: 200/303 (66%), 存活: 16
+[11:02:58] [*] 测活进度: 220/303 (72%), 存活: 18
+[11:03:02] [*] 测活进度: 240/303 (79%), 存活: 22
+[11:03:06] [*] 测活进度: 260/303 (85%), 存活: 24
+[11:03:11] [*] 测活进度: 280/303 (92%), 存活: 27
+[11:03:20] [*] 测活进度: 300/303 (99%), 存活: 30
+[11:03:24] [*] 测活进度: 303/303 (100%), 存活: 30
+[11:03:24] [📊] 测活硬淘汰统计 (共淘汰 273 个节点):
+[11:03:24] 【1. 无法建立连接淘汰: 177 个】
+[11:03:24] - conn_reset (连接被重置/阻断): 147 个
+[11:03:24] - handshake_timeout (握手超时无响应): 24 个
+[11:03:24] - tls_cert_mismatch (证书不匹配: 返回 *.webhostbox.net): 4 个
+[11:03:24] - tls_cert_mismatch (证书不匹配: 返回 kkvlibrary.com): 1 个
+[11:03:24] - tls_cert_mismatch (证书不匹配: 返回 omsai.100coins.co.in): 1 个
+[11:03:24] 【2. 延迟超标淘汰 (>2000ms): 64 个】
+[11:03:24] - latency_exceeded (延迟 2569ms > 2000ms): 2 个
+[11:03:24] - latency_exceeded (延迟 2117ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3247ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3471ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3885ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2362ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 5352ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 6282ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2537ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 7514ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3549ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 7808ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 4670ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3760ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 6403ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 6955ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3762ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2348ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2672ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 4678ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2305ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3833ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 4286ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 6636ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 10017ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3784ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 4665ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 4105ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2670ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2476ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2633ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 10178ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2110ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3494ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3827ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2243ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2351ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2857ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2487ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 7400ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3301ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 7127ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 8214ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3633ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 5053ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 7780ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2261ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 7512ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 9948ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2668ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3432ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 5396ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3396ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 6397ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 5490ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3310ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 11690ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 3628ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2889ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 4445ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 4399ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 2368ms > 2000ms): 1 个
+[11:03:24] - latency_exceeded (延迟 6279ms > 2000ms): 1 个
+[11:03:24] 【3. 网速过慢淘汰 (<1MB/s): 32 个】
+[11:03:24] - speed_low (下载速度 0KB/s < 1MB/s): 27 个
+[11:03:24] - speed_low (下载速度 521KB/s < 1MB/s): 1 个
+[11:03:24] - speed_low (下载速度 218KB/s < 1MB/s): 1 个
+[11:03:24] - speed_low (下载速度 592KB/s < 1MB/s): 1 个
+[11:03:24] - speed_low (下载速度 24KB/s < 1MB/s): 1 个
+[11:03:24] - speed_low (下载速度 938KB/s < 1MB/s): 1 个
+[11:03:24] [*] 淘汰节点明细清单 (共 273 个):
+[11:03:24] [✗ 淘汰] VLESS 188.213.5.74:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 91.195.254.34:443 → 原因: latency_exceeded (延迟 2117ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 38.148.253.82:8443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 103.21.58.10:2087 → 原因: tls_cert_mismatch (证书不匹配: 返回 *.webhostbox.net)
+[11:03:24] [✗ 淘汰] VLESS 85.121.51.201:443 → 原因: latency_exceeded (延迟 3247ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 31.57.196.240:443 → 原因: latency_exceeded (延迟 3471ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 85.121.183.24:2087 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 5.253.29.241:2053 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 82.115.24.34:443 → 原因: latency_exceeded (延迟 3885ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 83.228.193.188:8443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 196.196.5.28:443 → 原因: latency_exceeded (延迟 2362ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 176.124.206.42:2087 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 94.131.83.94:8443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 45.131.71.168:443 → 原因: latency_exceeded (延迟 5352ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 194.87.44.19:2053 → 原因: latency_exceeded (延迟 6282ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 194.146.223.81:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 138.16.141.105:2053 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 146.70.71.157:443 → 原因: latency_exceeded (延迟 2537ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 193.124.56.100:2087 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 103.102.229.45:443 → 原因: latency_exceeded (延迟 7514ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 151.158.1.213:443 → 原因: latency_exceeded (延迟 3549ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 77.91.68.117:443 → 原因: latency_exceeded (延迟 7808ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 23.175.201.2:8443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 194.113.235.229:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 84.234.16.169:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 77.110.97.230:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 138.2.64.229:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 31.59.41.182:8443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 24.141.96.92:8443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 79.137.194.151:2053 → 原因: latency_exceeded (延迟 4670ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 182.255.91.36:443 → 原因: latency_exceeded (延迟 3760ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 139.162.72.62:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 46.36.217.167:443 → 原因: latency_exceeded (延迟 6403ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 38.180.253.71:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 43.155.134.179:443 → 原因: latency_exceeded (延迟 6955ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 91.107.242.85:443 → 原因: latency_exceeded (延迟 3762ms > 2000ms)
+[11:03:24] [✗ 淘汰] VLESS 68.183.186.105:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 144.124.224.75:8443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 45.150.195.167:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 213.165.46.55:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 168.107.40.4:8443 → 原因: handshake_timeout (握手超时无响应)
+[11:03:24] [✗ 淘汰] VLESS 195.133.18.146:443 → 原因: handshake_timeout (握手超时无响应)
+[11:03:24] [✗ 淘汰] VLESS 188.255.163.90:8443 → 原因: handshake_timeout (握手超时无响应)
+[11:03:24] [✗ 淘汰] VLESS 45.150.195.67:443 → 原因: handshake_timeout (握手超时无响应)
+[11:03:24] [✗ 淘汰] VLESS 57.128.183.138:443 → 原因: handshake_timeout (握手超时无响应)
+[11:03:24] [✗ 淘汰] VLESS 206.168.133.137:443 → 原因: handshake_timeout (握手超时无响应)
+[11:03:24] [✗ 淘汰] VLESS 172.93.188.25:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 160.25.75.40:443 → 原因: speed_low (下载速度 0KB/s < 1MB/s)
+[11:03:24] [✗ 淘汰] VLESS 194.76.168.105:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] [✗ 淘汰] VLESS 2.28.55.241:443 → 原因: conn_reset (连接被重置/阻断)
+[11:03:24] ... (其余 223 个淘汰节点原因同上，已归入上述三类统计)
+[11:03:24] [+] 测活完成! 共筛选出 30 个连通/低延迟/高速优质存活节点
+[11:03:24] [*] 分析出口 IP 情报并导出多格式订阅...
+[11:03:24] [*] 出口 IP 情报与分类 ...
+[11:03:24] [*] 待查询出口 IP: 22 个 (ip-api.com 批量 30 节点)
+[11:03:24] [*] ip-api 批量: 1 批 × ~4.2s ≈ 4s (免费限 15 req/min, 请耐心) ...
+[11:03:28] [+] ip-api.com 批量情报: 22/22
+[11:03:35] [*] 去重: 30 → 30 (剔除真正重复 0)
+[11:03:35] [*] 优选高速存活节点: 30
+[11:03:35] ================ 测活核心统计报告 ================
+[11:03:35] 测活节点共：303个
+[11:03:35] 延迟超2000ms淘汰：64个
+[11:03:35] 节点无法建立连接淘汰：177个
+[11:03:35] 下载速度小于1m淘汰：32个
+[11:03:35] 重复节点检测淘汰：0个
+[11:03:35] 推荐使用高质量节点：30个
+[11:03:35] ==================================================
+[11:03:35] [*] 导出完毕: 全量 30 | 家宽 0
+[11:03:35] [+] README.md 更新完毕: 总节点 30, 家宽 0
+[11:03:35] [*] 检测到 GitHub 云端同步已开启，正在向 GitHub 推送订阅并刷新 CDN 缓存...
+[11:03:35] [*] 开始向 GitHub 同步产物: narci2018/freesubplus (分支: main)...
+[11:03:37] [✓] 已推送 output/clash.yaml 至 GitHub
+[11:03:41] [⚡] 已刷新 jsDelivr CDN 边缘节点缓存: clash.yaml
+[11:03:43] [✓] 已推送 output/v2ray.txt 至 GitHub
+[11:03:43] [⚡] 已刷新 jsDelivr CDN 边缘节点缓存: v2ray.txt
+[11:03:46] [✓] 已推送 output/singbox.json 至 GitHub
+[11:03:47] [⚡] 已刷新 jsDelivr CDN 边缘节点缓存: singbox.json
+[11:03:48] [✓] 已推送 output/residential.txt 至 GitHub
+[11:03:49] [⚡] 已刷新 jsDelivr CDN 边缘节点缓存: residential.txt
+[11:03:49] [+] GitHub 同步完成: 成功推送 4 个文件
+[11:03:49] 🎉 === 测活完成! 耗时: 128s, 存活总数: 30, 住宅IP: 0 ===

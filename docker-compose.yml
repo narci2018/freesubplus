@@ -16,11 +16,17 @@ services:
       - ./data:/app/data
       - ./web:/app/web
       - ./scripts:/app/scripts
+      - ./prober_api:/app/prober_api
+      - ./residential:/app/residential
     environment:
       - TZ=Asia/Shanghai
       - PORT=18168
       - DATA_DIR=/app/data
       - PYTHONUNBUFFERED=1
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
     logging:
       driver: "json-file"
       options:

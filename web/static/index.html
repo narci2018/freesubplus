@@ -36,50 +36,61 @@
   <!-- Vue.js 3 -->
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
   <link rel="stylesheet" href="/static/style.css">
+  <style>
+    [v-cloak] { display: none !important; }
+  </style>
 </head>
 <body class="bg-[#07090e] text-slate-100 antialiased min-h-screen">
   <div id="app" v-cloak class="flex flex-col min-h-screen">
 
     <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-40 w-full border-b border-white/5 bg-[#07090e]/80 backdrop-blur-xl">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header class="sticky top-0 z-40 w-full border-b border-white/5 bg-[#07090e]/90 backdrop-blur-xl">
+      <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <!-- Logo -->
-        <div class="flex items-center space-x-3 cursor-pointer" @click="currentTab = 'dashboard'">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center glow-primary">
+        <div class="flex items-center space-x-3 cursor-pointer flex-shrink-0" @click="currentTab = 'dashboard'">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center glow-primary flex-shrink-0">
             <i data-lucide="zap" class="w-5 h-5 text-white"></i>
           </div>
-          <div>
+          <div class="whitespace-nowrap">
             <div class="flex items-center space-x-2">
               <span class="font-bold text-lg tracking-tight gradient-text">FreeSub Hub</span>
               <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">v2.0 PRO</span>
             </div>
-            <p class="text-xs text-slate-400">智能节点测活 · 家宽甄选 · 优选 IP 注入</p>
+            <p class="text-xs text-slate-400">智能节点测活 · 低延迟高速甄选 · 优选 IP 注入</p>
           </div>
         </div>
 
         <!-- Center Nav Tabs -->
-        <nav class="hidden md:flex items-center space-x-1 p-1 bg-slate-900/60 rounded-xl border border-white/5">
+        <nav class="hidden md:flex items-center space-x-1.5 p-1 bg-slate-900/60 rounded-xl border border-white/5 flex-shrink-0">
           <button v-for="tab in tabs" :key="tab.id" 
                   @click="currentTab = tab.id"
-                  :class="currentTab === tab.id ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'"
-                  class="flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
-            <i :data-lucide="tab.icon" class="w-4 h-4"></i>
+                  :class="currentTab === tab.id ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'"
+                  class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all">
+            <i :data-lucide="tab.icon" class="w-4 h-4 flex-shrink-0"></i>
             <span>{{ tab.name }}</span>
           </button>
         </nav>
 
         <!-- Right Quick Actions -->
-        <div class="flex items-center space-x-3">
+        <div class="flex items-center space-x-2 sm:space-x-2.5 flex-shrink-0">
+          <!-- Prober Standalone Link -->
+          <a href="/prober" target="_blank"
+             class="hidden lg:flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex-shrink-0 bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/10 hover:border-amber-500/30 transition-all"
+             title="打开 Prober API 独立控制台">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-amber-400 flex-shrink-0"></i>
+            <span>Prober 控制台</span>
+          </a>
+
           <!-- GitHub Sync Button -->
           <button @click="openGitHubModal" 
-                  class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/10 hover:border-cyan-500/30 transition-all">
-            <i data-lucide="github" class="w-3.5 h-3.5 text-slate-300"></i>
+                  class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex-shrink-0 bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-white/10 hover:border-cyan-500/30 transition-all">
+            <i data-lucide="github" class="w-3.5 h-3.5 text-slate-300 flex-shrink-0"></i>
             <span>GitHub 同步</span>
             <span v-if="config.github_sync?.enabled" class="w-2 h-2 rounded-full bg-emerald-400"></span>
           </button>
 
           <!-- Live Status Indicator -->
-          <div class="flex items-center space-x-2 px-2.5 py-1 rounded-full bg-slate-900/80 border border-white/5 text-xs">
+          <div class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-white/5 text-xs whitespace-nowrap flex-shrink-0">
             <span v-if="status.is_running" class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
             <span v-else class="w-2 h-2 rounded-full bg-emerald-400 pulse-live"></span>
             <span class="text-slate-300 font-mono">{{ status.is_running ? '测活中 (' + status.current_stage + ')' : '系统就绪' }}</span>
@@ -87,8 +98,8 @@
 
           <!-- Trigger Run Button -->
           <button @click="triggerRun" :disabled="status.is_running"
-                  class="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white shadow-lg shadow-cyan-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-            <i data-lucide="play" class="w-3.5 h-3.5" :class="{'animate-spin': status.is_running}"></i>
+                  class="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex-shrink-0 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white shadow-lg shadow-cyan-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+            <i data-lucide="play" class="w-3.5 h-3.5 flex-shrink-0" :class="{'animate-spin': status.is_running}"></i>
             <span>{{ status.is_running ? '正在运行...' : '立即测活' }}</span>
           </button>
         </div>
@@ -96,7 +107,7 @@
     </header>
 
     <!-- Main Content Body -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main class="flex-1 w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
       <!-- ============================================================= -->
       <!-- TAB 1: 仪表盘 (DASHBOARD) -->
@@ -116,13 +127,13 @@
           </div>
         </div>
 
-        <!-- 4 Metric Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 3 Metric Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <!-- 真存活节点数 -->
           <div @click="openNodesModal('all')" class="glass-panel glass-panel-hover p-5 rounded-2xl cursor-pointer group hover:border-cyan-500/40 transition-all">
             <div class="flex items-center justify-between text-slate-400 mb-2">
               <span class="text-xs font-semibold uppercase tracking-wider group-hover:text-cyan-400 transition-colors flex items-center space-x-1">
-                <span>真存活节点数</span>
+                <span>真存活高速节点数</span>
                 <i data-lucide="external-link" class="w-3 h-3 opacity-60"></i>
               </span>
               <div class="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 group-hover:bg-cyan-500/20">
@@ -137,24 +148,6 @@
               <i data-lucide="clock" class="w-3 h-3 text-slate-500"></i>
               <span>上次更新: {{ status.last_run || '暂无数据' }}</span>
             </p>
-          </div>
-
-          <!-- 住宅家宽 / 移动 -->
-          <div @click="openNodesModal('residential')" class="glass-panel glass-panel-hover p-5 rounded-2xl cursor-pointer group hover:border-indigo-500/40 transition-all">
-            <div class="flex items-center justify-between text-slate-400 mb-2">
-              <span class="text-xs font-semibold uppercase tracking-wider group-hover:text-indigo-400 transition-colors flex items-center space-x-1">
-                <span>住宅家宽 / 移动</span>
-                <i data-lucide="external-link" class="w-3 h-3 opacity-60"></i>
-              </span>
-              <div class="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 group-hover:bg-indigo-500/20">
-                <i data-lucide="home" class="w-4 h-4"></i>
-              </div>
-            </div>
-            <div class="text-3xl font-bold font-mono text-indigo-400 flex items-baseline justify-between">
-              <span>{{ stats.residential_nodes || status.last_residential_count || 0 }}</span>
-              <span class="text-[11px] font-sans font-normal text-indigo-400/90 group-hover:underline">点击查看明细 →</span>
-            </div>
-            <p class="text-xs text-slate-400 mt-1">六重风控筛选 · 真实民用住宅出口</p>
           </div>
 
           <div class="glass-panel glass-panel-hover p-5 rounded-2xl">
@@ -348,6 +341,7 @@
                     <span>成功 / 失败</span>
                     <span class="text-[10px] text-slate-500 block font-normal">(成功↓ 失败↑)</span>
                   </th>
+                  <th class="px-4 py-3.5 whitespace-nowrap">节点存活率 (品质)</th>
                   <th class="px-4 py-3.5 whitespace-nowrap">上次抓取结果</th>
                   <th class="px-4 py-3.5">订阅源链接</th>
                 </tr>
@@ -384,6 +378,19 @@
                     <span class="inline-flex items-center px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 font-mono text-xs border border-rose-500/20 ml-1.5" title="拉取失败次数">
                       失败 {{ src.fail_count || 0 }}
                     </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span v-if="src.survival_rate !== undefined && src.survival_rate !== null" class="inline-flex items-center space-x-1 font-mono text-xs">
+                      <span :class="src.survival_rate >= 50 ? 'text-emerald-400 font-bold' : (src.survival_rate >= 10 ? 'text-amber-400' : 'text-rose-400 font-bold')">
+                        {{ src.survival_rate }}% ({{ src.last_tested_alive || 0 }}/{{ src.last_tested_total || 0 }})
+                      </span>
+                      <span v-if="src.survival_rate < 10 && src.last_tested_total > 10" 
+                            class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-sans font-bold animate-pulse" 
+                            title="存活率低于10%，大量死节点会严重消耗系统连接数与测试时间">
+                        劣质，建议删除
+                      </span>
+                    </span>
+                    <span v-else class="text-slate-500 text-xs">待首次测活</span>
                   </td>
                   <td class="px-4 py-3.5 whitespace-nowrap">
                     <span :class="src.last_status && src.last_status.startsWith('成功') ? 'text-emerald-400' : (src.last_status && src.last_status.startsWith('失败') ? 'text-rose-400' : 'text-slate-400')" class="text-xs font-mono">
@@ -492,6 +499,347 @@
               保存优选配置
             </button>
           </div>
+
+          <!-- Prober Anycast IP Pool Management -->
+          <div class="p-5 rounded-xl bg-slate-900/90 border border-white/5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-3">
+              <div class="flex items-center space-x-2">
+                <i data-lucide="database" class="w-4 h-4 text-cyan-400"></i>
+                <span class="text-sm font-bold text-white">Cloudflare Anycast 优选 IP 池管理 (Prober 核心)</span>
+                <span v-if="proberStatus.is_testing" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse">正在测速洗池中...</span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <button @click="triggerProberRaw" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 transition-all flex items-center space-x-1">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>抓取基础池</span>
+                </button>
+                <button @click="triggerProberTested" :disabled="proberStatus.is_testing" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 transition-all flex items-center space-x-1 disabled:opacity-50">
+                  <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                  <span>测速洗池</span>
+                </button>
+                <button @click="triggerUpdateMMDB" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all flex items-center space-x-1">
+                  <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                  <span>更新GeoLite2库</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pool Overview Badges -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3 rounded-xl bg-black/40 border border-white/5">
+                <span class="text-[11px] text-slate-400">原始基础池 (Raw)</span>
+                <div class="text-base font-bold font-mono text-cyan-400 mt-1">{{ proberStatus.raw_count }} IP</div>
+              </div>
+              <div class="p-3 rounded-xl bg-black/40 border border-white/5">
+                <span class="text-[11px] text-slate-400">已测优选池 (Tested)</span>
+                <div class="text-base font-bold font-mono text-emerald-400 mt-1">{{ proberStatus.tested_count }} IP</div>
+              </div>
+              <div class="p-3 rounded-xl bg-black/40 border border-white/5">
+                <span class="text-[11px] text-slate-400">覆盖国家 / 地区</span>
+                <div class="text-base font-bold font-mono text-purple-400 mt-1">{{ proberStatus.countries_count }} 个</div>
+              </div>
+              <div class="p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] text-slate-400">节点池模式</span>
+                  <div class="text-xs font-bold text-slate-200 mt-1">{{ proberPoolType === 'tested' ? '⚡ 优选低延迟池' : '📦 原始抓取池' }}</div>
+                </div>
+                <button @click="fetchProberPool(proberPoolType === 'tested' ? 'raw' : 'tested')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">切换</button>
+              </div>
+            </div>
+
+            <!-- Country Selector & IP Preview -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <label class="text-xs font-semibold text-slate-300">按国家/地区查看节点：</label>
+                  <select v-model="proberSelectedCountry" @change="updateProberIpList" class="bg-black/40 border border-white/10 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none">
+                    <option v-for="(ips, ccode) in proberPoolData" :key="ccode" :value="ccode">
+                      {{ ccode }} ({{ ips.length }} 个)
+                    </option>
+                  </select>
+                </div>
+                <button @click="copyText(proberIpListText)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center space-x-1">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                  <span>复制当前国家 IP</span>
+                </button>
+              </div>
+              <textarea :value="proberIpListText" readonly rows="5" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-xs font-mono text-slate-300 focus:outline-none select-all" placeholder="节点池为空或正在加载..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================= -->
+      <!-- TAB 4.5: CF 代理节点管理 (CFPROXY) -->
+      <!-- ============================================================= -->
+      <div v-show="currentTab === 'cfproxy'" class="space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-white">CFProxy 代理节点管理</h3>
+            <p class="text-xs text-slate-400 mt-1">模式一：规则自动筛选 — 按配额与延迟优先，仅推送选中国家的节点</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button @click="fetchCfproxyConfig" class="btn-secondary px-3 py-1.5 text-xs">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i> 刷新
+            </button>
+            <button @click="saveCfproxyConfig" class="btn-primary px-3 py-1.5 text-xs">
+              <i data-lucide="save" class="w-3 h-3"></i> 保存配置
+            </button>
+            <button @click="triggerCfproxySyncAll" :disabled="syncingCfproxy"
+              class="px-3 py-1.5 text-xs font-semibold rounded-xl transition-all duration-200 flex items-center gap-2"
+              :class="syncingCfproxy ? 'bg-amber-500 text-black cursor-wait' : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-500/25'">
+              <i data-lucide="sync" :class="{ 'animate-spin': syncingCfproxy }" class="w-3 h-3"></i>
+              {{ syncingCfproxy ? '推送中...' : '推送所有' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Sync status -->
+        <div v-if="cfproxySyncMsg" :class="['px-4 py-3 rounded-xl text-sm', cfproxySyncMsg.startsWith('❌') ? 'bg-red-500/10 border border-red-500/30 text-red-300' : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300']">
+          {{ cfproxySyncMsg }}
+        </div>
+
+        <!-- Global config -->
+        <div class="card-glass">
+          <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+            <i data-lucide="settings" class="w-4 h-4 text-cyan-400"></i> 全局设置
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="flex items-center gap-3">
+              <input type="checkbox" v-model="cfproxyConfig.global_enabled" class="w-4 h-4 rounded accent-cyan-500">
+              <span class="text-sm text-slate-300">启用 CFProxy 同步</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="text-sm text-slate-300">并发数:</span>
+              <input type="number" v-model.number="cfproxyConfig.concurrency" min="1" max="20"
+                class="w-20 bg-black/30 border border-white/10 rounded-lg px-2 py-1 text-sm text-white focus:outline-none focus:border-cyan-500">
+            </label>
+          </div>
+        </div>
+
+        <!-- Instance list -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="server" class="w-4 h-4 text-violet-400"></i> 代理实例列表
+              <span class="text-xs text-slate-500 font-normal">({{ cfproxyConfig.instances?.length || 0 }} 个)</span>
+            </h4>
+            <button @click="openAddCfproxyInstance" class="btn-primary px-3 py-1.5 text-xs">
+              <i data-lucide="plus" class="w-3 h-3"></i> 添加实例
+            </button>
+          </div>
+
+          <div v-if="!cfproxyConfig.instances || cfproxyConfig.instances.length === 0" class="card-glass text-center py-8">
+            <i data-lucide="server-off" class="w-8 h-8 text-slate-500 mx-auto mb-2"></i>
+            <p class="text-sm text-slate-400">暂无 CFProxy 实例</p>
+            <p class="text-xs text-slate-500 mt-1">点击上方"添加实例"开始配置</p>
+          </div>
+
+          <div v-for="inst in cfproxyConfig.instances" :key="inst.id"
+            class="card-glass border-l-4"
+            :class="inst.enabled ? 'border-l-emerald-500' : 'border-l-slate-600'">
+            <div class="flex items-start justify-between">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <h5 class="text-sm font-bold text-white">{{ inst.name || inst.url }}</h5>
+                  <span class="text-xs px-2 py-0.5 rounded-full"
+                    :class="inst.enabled ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-500/20 text-slate-400'">
+                    {{ inst.enabled ? '启用' : '禁用' }}
+                  </span>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300">
+                    {{ inst.channel_type }}
+                  </span>
+                  <span v-if="inst.push_mode === 'rules'" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">
+                    规则筛选
+                  </span>
+                  <span v-else class="text-xs px-2 py-0.5 rounded-full bg-slate-500/20 text-slate-400">
+                    全量推送
+                  </span>
+                </div>
+                <a :href="inst.url" target="_blank" class="text-xs text-cyan-400 hover:text-cyan-300 break-all">{{ inst.url }}</a>
+                <div v-if="inst.uuid" class="text-xs text-slate-500 mt-1">UUID: {{ inst.uuid }}</div>
+                <div v-if="inst.custom_path" class="text-xs text-slate-500">路径: {{ inst.custom_path }}</div>
+
+                <!-- Selected countries display -->
+                <div v-if="inst.selected_countries && inst.selected_countries.length > 0" class="mt-2 flex flex-wrap gap-1">
+                  <span v-for="cc in inst.selected_countries" :key="cc"
+                    class="text-xs px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    {{ cc }}
+                  </span>
+                </div>
+
+                <!-- Country rules display -->
+                <div v-if="inst.country_rules && Object.keys(inst.country_rules).length > 0" class="mt-2 flex flex-wrap gap-1">
+                  <span v-for="(rule, cc) in inst.country_rules" :key="cc"
+                    class="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    {{ cc }}:{{ rule }}
+                  </span>
+                </div>
+
+                <div class="text-xs text-slate-500 mt-1">
+                  最大节点: {{ inst.max_nodes || 499 }} |
+                  默认每国: {{ inst.default_per_country || 0 }} |
+                  最后同步: {{ inst.last_sync_time || '未同步' }}
+                  <span :class="inst.last_sync_status === 'success' ? 'text-emerald-400' : inst.last_sync_status === 'failed' ? 'text-red-400' : 'text-slate-500'">
+                    {{ inst.last_sync_msg ? ' — ' + inst.last_sync_msg : '' }}
+                  </span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 ml-4">
+                <button @click="toggleCfproxyInstance(inst.id)" class="btn-secondary p-1.5 text-xs" title="启用/禁用">
+                  <i :data-lucide="inst.enabled ? 'pause' : 'play'" class="w-3 h-3"></i>
+                </button>
+                <button @click="editCfproxyInstance(inst)" class="btn-secondary p-1.5 text-xs" title="编辑">
+                  <i data-lucide="pencil" class="w-3 h-3"></i>
+                </button>
+                <button @click="triggerCfproxySync(inst.id)" :disabled="syncingCfproxy"
+                  class="btn-secondary p-1.5 text-xs" title="推送此实例">
+                  <i data-lucide="upload" class="w-3 h-3"></i>
+                </button>
+                <button @click="deleteCfproxyInstance(inst.id)" class="btn-danger p-1.5 text-xs" title="删除">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add/Edit instance modal -->
+        <div v-if="showCfproxyAddModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="showCfproxyAddModal = false"></div>
+          <div class="relative bg-slate-900 border border-white/10 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-slate-900/95 backdrop-blur-sm border-b border-white/10 px-6 py-4 flex items-center justify-between z-10">
+              <h3 class="text-base font-bold text-white">
+                {{ editingCfproxyInst ? '编辑 CFProxy 实例' : '添加 CFProxy 实例' }}
+              </h3>
+              <button @click="showCfproxyAddModal = false" class="text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <div class="p-6 space-y-4">
+              <!-- Basic info -->
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">实例名称</label>
+                  <input v-model="cfproxyForm.name" placeholder="如: CFBox-HK"
+                    class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">通道类型</label>
+                  <select v-model="cfproxyForm.channel_type"
+                    class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    <option value="cfbox">CFBox</option>
+                    <option value="cfnew">CFNew</option>
+                    <option value="cfnext">CFNext</option>
+                    <option value="edgetunnel">EdgeTunnel</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">服务地址 *</label>
+                <input v-model="cfproxyForm.url" placeholder="https://your-project.pages.dev"
+                  class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">UUID</label>
+                  <input v-model="cfproxyForm.uuid" placeholder="管理 UUID"
+                    class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">自定义路径</label>
+                  <input v-model="cfproxyForm.custom_path" placeholder="留空使用UUID"
+                    class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">管理员密码</label>
+                <input v-model="cfproxyForm.admin_password" type="password" placeholder="管理面板密码（可选）"
+                  class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+              </div>
+
+              <!-- Push mode -->
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">推送模式</label>
+                <select v-model="cfproxyForm.push_mode"
+                  class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                  <option value="rules">规则筛选（仅推送选中国家）</option>
+                  <option value="manual">全量推送</option>
+                </select>
+              </div>
+
+              <!-- Max nodes -->
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">最大节点数</label>
+                  <input v-model.number="cfproxyForm.max_nodes" type="number" min="50" max="999"
+                    class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">默认每国节点数</label>
+                  <input v-model.number="cfproxyForm.default_per_country" type="number" min="0" max="200"
+                    class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                  <p class="text-xs text-slate-500 mt-1">规则未覆盖的国家按此值推送</p>
+                </div>
+              </div>
+
+              <!-- Push mode = rules: selected countries -->
+              <div v-if="cfproxyForm.push_mode === 'rules'">
+                <div class="flex items-center justify-between mb-2">
+                  <label class="block text-xs font-medium text-slate-400">选中国家（仅推送这些国家）</label>
+                  <button @click="loadingCfproxyCountries || fetchCfproxyCountries()"
+                    class="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+                    <i :data-lucide="loadingCfproxyCountries ? 'loader' : 'refresh-cw'" class="w-3 h-3"></i>
+                    刷新国家列表
+                  </button>
+                </div>
+                <div class="grid grid-cols-4 md:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto p-2 bg-black/20 rounded-xl">
+                  <label v-for="c in ALL_COUNTRIES" :key="c.code"
+                    class="flex items-center gap-1.5 px-2 py-1 rounded-lg cursor-pointer hover:bg-white/5 transition-colors"
+                    :class="cfproxyForm.selected_countries.includes(c.code) ? 'bg-emerald-500/20 border border-emerald-500/40' : 'border border-transparent'">
+                    <input type="checkbox" :value="c.code" :checked="cfproxyForm.selected_countries.includes(c.code)"
+                      @change="toggleCfproxyCountrySelection(c.code)"
+                      class="w-3 h-3 rounded accent-emerald-500">
+                    <span class="text-xs text-slate-300">{{ c.code }}</span>
+                  </label>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">已选: {{ cfproxyForm.selected_countries.join(', ') || '无（将推送全部）' }}</p>
+              </div>
+
+              <!-- Country rules -->
+              <div v-if="cfproxyForm.push_mode === 'rules'">
+                <div class="flex items-center justify-between mb-2">
+                  <label class="block text-xs font-medium text-slate-400">国家配额规则（可选，覆盖默认值）</label>
+                  <button @click="addCfproxyRule()" class="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+                    <i data-lucide="plus" class="w-3 h-3"></i> 添加规则
+                  </button>
+                </div>
+                <div class="space-y-2">
+                  <div v-for="(r, i) in cfproxyRuleList" :key="i"
+                    class="flex items-center gap-2">
+                    <select v-model="r.cc"
+                      class="bg-black/30 border border-white/10 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-cyan-500">
+                      <option v-for="c in ALL_COUNTRIES" :value="c.code">{{ c.code }}</option>
+                    </select>
+                    <input v-model.number="r.n" type="number" min="0" max="200"
+                      class="w-16 bg-black/30 border border-white/10 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-cyan-500"
+                      placeholder="数量">
+                    <button @click="removeCfproxyRule(r.cc)"
+                      class="text-slate-500 hover:text-red-400 transition-colors">
+                      <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">规则优先级高于默认每国数量，0 表示不推送该国</p>
+              </div>
+            </div>
+            <div class="sticky bottom-0 bg-slate-900/95 backdrop-blur-sm border-t border-white/10 px-6 py-4 flex items-center justify-end gap-2">
+              <button @click="showCfproxyAddModal = false" class="btn-secondary px-4 py-2 text-sm">取消</button>
+              <button @click="saveCfproxyInstance" class="btn-primary px-4 py-2 text-sm">
+                {{ editingCfproxyInst ? '保存修改' : '添加实例' }}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -529,27 +877,149 @@
       <!-- TAB 6: 系统设置 (SETTINGS) -->
       <!-- ============================================================= -->
       <div v-show="currentTab === 'settings'" class="space-y-6">
+        
+        <!-- 1. 定时任务统筹调度中心 -->
+        <div class="glass-panel p-6 rounded-2xl space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="clock" class="w-6 h-6 text-cyan-400"></i>
+                <h3 class="text-xl font-bold text-white tracking-tight">全系统定时任务调度中心</h3>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono">
+                  已启用: {{ scheduledTasks.filter(t => t.enabled).length }} / {{ scheduledTasks.length }}
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                统一管理 FreeSub 核心引擎、Prober 优选中心与全球住宅 IP 的全部自动化后台定时任务。支持一键启停、微调周期或 Cron 表达式，并可随时手动即刻触发。
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button @click="fetchScheduledTasks" :disabled="loadingTasks"
+                      class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-white/10 transition-all disabled:opacity-50">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5" :class="{'animate-spin': loadingTasks}"></i>
+                <span>刷新状态</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 任务列表网格 -->
+          <div v-if="scheduledTasks.length === 0" class="text-center py-10 text-slate-500 text-sm">
+            <span v-if="loadingTasks">正在加载系统定时任务列表...</span>
+            <span v-else>暂无加载到定时任务，请点击右上角刷新</span>
+          </div>
+
+          <div v-else class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div v-for="task in scheduledTasks" :key="task.id"
+                 class="p-4 rounded-xl border transition-all flex flex-col justify-between gap-4"
+                 :class="task.enabled ? 'bg-slate-900/70 border-cyan-500/30 shadow-lg shadow-cyan-500/5' : 'bg-slate-950/40 border-white/5 opacity-75'">
+              
+              <!-- 任务顶部：徽章、状态与开关 -->
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border font-mono"
+                          :class="task.module === 'core' ? 'bg-purple-500/10 text-purple-300 border-purple-500/30' : (task.module === 'residential' ? 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30' : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30')">
+                      {{ task.module_badge || task.module_name }}
+                    </span>
+                    <span class="flex items-center gap-1.5 text-xs font-medium" :class="task.enabled ? 'text-emerald-400' : 'text-slate-500'">
+                      <span class="w-2 h-2 rounded-full" :class="task.enabled ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'"></span>
+                      <span>{{ task.enabled ? '运行中' : '已暂停' }}</span>
+                    </span>
+                  </div>
+
+                  <!-- 启用/停用 Switch 开关 -->
+                  <button type="button" @click="toggleTask(task)"
+                          class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none"
+                          :class="task.enabled ? 'bg-cyan-500' : 'bg-slate-800'">
+                    <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
+                          :class="task.enabled ? 'translate-x-5' : 'translate-x-0'"></span>
+                  </button>
+                </div>
+
+                <!-- 任务名称与描述 -->
+                <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
+                  {{ task.name }}
+                </h4>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                  {{ task.description }}
+                </p>
+              </div>
+
+              <!-- 任务中部：调度规则设定与下次执行时间 -->
+              <div class="bg-black/30 rounded-lg p-3 border border-white/5 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="text-xs text-slate-300 font-medium flex items-center gap-1.5">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                    <span>调度规则配置:</span>
+                  </div>
+
+                  <!-- 针对小时数、分钟数、天数的数字调整 -->
+                  <div v-if="task.type === 'interval_hours' || task.type === 'interval_minutes' || task.type === 'interval_days'" class="flex items-center gap-2">
+                    <input type="number" v-model.number="task.rule_value" min="1" max="1440"
+                           class="w-20 bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1 text-xs font-mono text-right text-cyan-300 focus:border-cyan-500 focus:outline-none">
+                    <span class="text-xs text-slate-400">{{ task.unit }}</span>
+                    <button @click="saveTaskRule(task)" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 transition-all">
+                      保存
+                    </button>
+                  </div>
+
+                  <!-- 针对 Cron 表达式的调整 -->
+                  <div v-else-if="task.type === 'cron'" class="flex items-center gap-2 flex-1 sm:justify-end">
+                    <input type="text" v-model="task.rule_value" placeholder="* * * * *"
+                           class="w-36 bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1 text-xs font-mono text-cyan-300 focus:border-cyan-500 focus:outline-none">
+                    <button @click="saveTaskRule(task)" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 transition-all">
+                      保存
+                    </button>
+                  </div>
+
+                  <!-- 针对固定间隔 (如守护看门狗) -->
+                  <div v-else class="text-xs font-mono text-slate-400">
+                    {{ task.rule }}
+                  </div>
+                </div>
+
+                <!-- 下次执行计划提示 -->
+                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-white/5">
+                  <span class="flex items-center gap-1">
+                    <i data-lucide="play-circle" class="w-3 h-3 text-slate-500"></i>
+                    <span>计划排期:</span>
+                    <span class="font-mono" :class="task.enabled ? 'text-slate-300' : 'text-slate-600'">
+                      {{ task.next_run_time || (task.enabled ? '后台工作循环队列' : '已停用未计划') }}
+                    </span>
+                  </span>
+                  <span class="text-[10px] text-slate-500">状态: {{ task.last_status }}</span>
+                </div>
+              </div>
+
+              <!-- 任务底部：单次立即触发按钮 -->
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] text-slate-500 font-mono">ID: {{ task.id }}</span>
+                <button @click="triggerTaskNow(task)" :disabled="taskRunning[task.id]"
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 hover:from-cyan-500/30 hover:to-indigo-500/30 text-cyan-300 border border-cyan-500/30 transition-all disabled:opacity-50 shadow-sm">
+                  <i data-lucide="zap" class="w-3.5 h-3.5" :class="{'animate-spin': taskRunning[task.id]}"></i>
+                  <span>{{ taskRunning[task.id] ? '正在触发中...' : '立即执行一次' }}</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 全局环境与网络配置 -->
         <div class="glass-panel p-6 rounded-2xl space-y-6 max-w-3xl">
           <div>
-            <h3 class="text-lg font-bold text-white">全局环境与网络配置</h3>
-            <p class="text-xs text-slate-400">微调测活并发线程数、前置出海代理与定时任务周期</p>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="settings" class="w-5 h-5 text-cyan-400"></i>
+              全局网络基础设施配置
+            </h3>
+            <p class="text-xs text-slate-400">微调测活并发线程数、前置出海代理与网络探测参数</p>
           </div>
 
           <div class="space-y-4 divide-y divide-white/5">
-            <!-- Scheduler Interval -->
-            <div class="pt-4 flex items-center justify-between">
-              <div>
-                <label class="text-sm font-semibold text-slate-200">自动更新间隔 (小时)</label>
-                <p class="text-xs text-slate-400">APScheduler 定时调度执行全量节点测活与订阅刷新</p>
-              </div>
-              <input type="number" v-model.number="config.scheduler.interval_hours" min="1" max="72"
-                     class="w-24 bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 text-sm font-mono text-right text-cyan-300">
-            </div>
-
             <!-- Front Proxy -->
             <div class="pt-4 space-y-1.5">
               <label class="text-sm font-semibold text-slate-200">上游拉取前置代理 (可选)</label>
-              <p class="text-xs text-slate-400">仅用于拉取 GitHub、Workers 等海外被墙订阅源（支持 socks5:// 或 http://，如 socks5://127.0.0.1:10808）。<span class="text-cyan-400 font-medium">注意：节点测延迟与测速永远采用本地 100% 直连，确保本地直连可用性真实可信。</span></p>
+              <p class="text-xs text-slate-400">用于拉取 GitHub、Workers、海外订阅源以及<span class="text-cyan-400 font-semibold">住宅 IP 节点探活测活</span>（支持 socks5:// 或 http://，如 socks5://127.0.0.1:10808）。住宅 IP 探活使用此前置代理可彻底规避防火墙对海外家宽端口的丢包干扰，完整保留全球多国节点。</p>
               <input type="text" v-model="config.network.front_proxy" placeholder="例: socks5://127.0.0.1:10808"
                      class="w-full bg-black/40 border border-white/10 rounded-lg px-3.5 py-2 text-xs font-mono text-cyan-300 focus:outline-none">
             </div>
@@ -558,7 +1028,7 @@
             <div class="pt-4 flex items-center justify-between">
               <div>
                 <label class="text-sm font-semibold text-slate-200">最大测活并发数 (Workers)</label>
-                <p class="text-xs text-slate-400">同时拉起的 sing-box 探针进程数量，默认为 32</p>
+                <p class="text-xs text-slate-400">同时拉起的 sing-box 探针进程数量，默认为 16</p>
               </div>
               <input type="number" v-model.number="config.network.max_workers" min="4" max="128"
                      class="w-24 bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 text-sm font-mono text-right text-cyan-300">
@@ -566,8 +1036,927 @@
           </div>
 
           <div class="pt-2">
-            <button @click="saveGlobalSettings" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-all">
-              保存并应用设置
+            <button @click="saveGlobalSettings" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-all shadow-md shadow-cyan-500/20">
+              保存并应用网络设置
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+
+      <!-- ============================================================= -->
+      <!-- TAB 7: 住宅IP管理 (RESIDENTIAL IP POOL MIDDLEWARE) -->
+      <!-- ============================================================= -->
+      <div v-show="currentTab === 'residential'" class="space-y-6">
+        
+        <!-- Header Banner & Action Bar -->
+        <div class="glass-panel p-6 rounded-2xl border-white/5 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-indigo-950/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center space-x-2.5">
+              <span class="text-xl font-black tracking-tight text-white flex items-center gap-2">
+                <i data-lucide="home" class="w-6 h-6 text-cyan-400"></i>
+                全球住宅 IP 聚合与持久化中间件
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 uppercase font-mono">Relay Pool</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1 max-w-2xl">
+              基于时间切片持续轮询、去重清洗归一化、高并发异步 TCP 握手探活与国别分桶索引，对外提供稳定低延迟全球住宅网络节点与 OpenVPN 快速下发。
+            </p>
+          </div>
+
+          <!-- Top Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button @click="triggerResidentialCollect" :disabled="resStats.is_collecting"
+                    class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition-all disabled:opacity-50">
+              <i data-lucide="refresh-cw" class="w-4 h-4" :class="{'animate-spin': resStats.is_collecting}"></i>
+              <span>{{ resStats.is_collecting ? '正在拉取...' : '拉取源数据' }}</span>
+            </button>
+
+            <button @click="triggerResidentialProbe" :disabled="resStats.is_probing"
+                    class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white shadow-lg shadow-cyan-500/20 transition-all disabled:opacity-50">
+              <i data-lucide="zap" class="w-4 h-4" :class="{'animate-spin': resStats.is_probing}"></i>
+              <span>{{ resStats.is_probing ? '正在批量探活...' : '全量异步探活' }}</span>
+            </button>
+
+            <button @click="triggerResidentialProbeArchived" :disabled="resStats.is_probing_archived"
+                    class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 transition-all disabled:opacity-50"
+                    title="对冷库中已归档休眠的节点执行低并发探活，连通者将立即自动复活激活">
+              <i data-lucide="sparkles" class="w-4 h-4" :class="{'animate-spin': resStats.is_probing_archived}"></i>
+              <span>{{ resStats.is_probing_archived ? '唤醒探活中...' : '唤醒归档池' }}</span>
+            </button>
+
+            <button @click="triggerResidentialPurge"
+                    class="flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition-all"
+                    title="将连续多次未响应的节点移入冷库归档（不从磁盘删除，每周定期自动复活探活）">
+              <i data-lucide="archive" class="w-4 h-4"></i>
+              <span>归档淘汰节点</span>
+            </button>
+
+            <button @click="openResConfigModal"
+                    class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 shadow-lg shadow-emerald-500/10 transition-all"
+                    title="配置推送到 GitHub 的节点过滤阈值与国家白名单">
+              <i data-lucide="filter" class="w-4 h-4"></i>
+              <span>GitHub 导出规则</span>
+            </button>
+
+            <button @click="openFetchHistoryModal"
+                    class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition-all"
+                    title="查看节点池历史抓取批次与入库统计">
+              <i data-lucide="history" class="w-4 h-4"></i>
+              <span>拉取历史记录</span>
+            </button>
+
+            <button @click="openResConfigModal"
+                    class="flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-white/10 transition-all"
+                    title="配置并发探活数与后台定时轮询切片周期">
+              <i data-lucide="sliders" class="w-4 h-4"></i>
+              <span>轮询调度</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Metric Stat Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <!-- Card 1: 存活节点 -->
+          <div class="glass-panel p-4 rounded-xl border-white/5 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">活跃存活节点</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl font-black text-emerald-400 font-mono">{{ resStats.alive_nodes }}</span>
+              <span class="text-xs text-slate-400 font-mono">/ {{ resStats.total_nodes }} 活跃</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">
+              存活率: <span class="text-slate-200 font-semibold font-mono">{{ resStats.total_nodes > 0 ? Math.round(resStats.alive_nodes / resStats.total_nodes * 100) : 0 }}%</span>
+            </div>
+          </div>
+
+          <!-- Card 2: 归档休眠冷库 -->
+          <div class="glass-panel p-4 rounded-xl border-white/5 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">冷库归档休眠</span>
+              <i data-lucide="archive" class="w-4 h-4 text-purple-400"></i>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl font-black text-purple-300 font-mono">{{ resStats.archived_nodes || 0 }}</span>
+              <span class="text-xs text-slate-400">个淘汰节点</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1 flex flex-col gap-0.5">
+              <div class="flex items-center gap-1">
+                <span>状态:</span>
+                <span class="text-purple-300 font-mono">每周定期探活复活</span>
+              </div>
+              <div v-if="resStats.last_archived_probed_time" class="flex items-center gap-1 text-[10px] text-slate-400">
+                <span>上次唤醒:</span>
+                <span class="text-purple-200 font-mono">{{ formatResTime(resStats.last_archived_probed_time) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: 国家覆盖 -->
+          <div class="glass-panel p-4 rounded-xl border-white/5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">覆盖国家 / 地区</span>
+              <i data-lucide="globe" class="w-4 h-4 text-cyan-400"></i>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl font-black text-cyan-300 font-mono">{{ resStats.countries_count }}</span>
+              <span class="text-xs text-slate-400">个国家分桶</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">
+              活跃索引: <span class="text-cyan-400 font-mono font-semibold">{{ resCountries.length }} 个</span>
+            </div>
+          </div>
+
+          <!-- Card 4: 平均探测延迟 -->
+          <div class="glass-panel p-4 rounded-xl border-white/5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">平均握手延迟</span>
+              <i data-lucide="activity" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl font-black text-amber-300 font-mono">{{ resStats.avg_ping_ms }}</span>
+              <span class="text-xs text-slate-400">ms</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">
+              测量方式: <span class="text-slate-300 font-mono">底层 TCP SYN 握手</span>
+            </div>
+          </div>
+
+          <!-- Card 5: 更新时间 -->
+          <div class="glass-panel p-4 rounded-xl border-white/5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">最近更新 / 探活</span>
+              <i data-lucide="clock" class="w-4 h-4 text-indigo-400"></i>
+            </div>
+            <div class="mt-2 flex flex-col gap-0.5">
+              <div class="text-xs font-mono text-slate-200">
+                采集: <span class="text-cyan-400">{{ formatResTime(resStats.last_collected_time) }}</span>
+              </div>
+              <div class="text-xs font-mono text-slate-200">
+                探活: <span class="text-emerald-400">{{ formatResTime(resStats.last_probed_time) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Client Distribution Access Links Card (拷贝 URL) -->
+        <div class="glass-panel p-5 rounded-2xl border-cyan-500/20 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-cyan-950/20 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/5 pb-2.5">
+            <div class="flex items-center space-x-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              <span class="text-xs font-bold text-white uppercase tracking-wider">客户端获取地址（全量活跃住宅节点 JSON）</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 font-mono">自包含 OVPN 配置 · 一键直连</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button @click="openResConfigModal"
+                      class="text-[11px] text-emerald-400 hover:text-emerald-300 px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 transition-all flex items-center gap-1 font-semibold"
+                      title="配置推送到 GitHub 的最大延迟、最小带宽与国家过滤规则">
+                <i data-lucide="filter" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>⚙️ 推送过滤规则</span>
+              </button>
+              <a :href="getJsdelivrUrl('residential_nodes.json')" target="_blank"
+                 class="text-[11px] text-cyan-400 hover:text-cyan-300 flex items-center gap-1 transition-colors">
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+                <span>浏览器预览</span>
+              </a>
+              <button @click="openGitHubModal"
+                      class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 transition-all flex items-center gap-1">
+                <i data-lucide="github" class="w-3 h-3"></i>
+                <span>配置仓库</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5 pt-0.5 text-xs">
+            <!-- 1. jsDelivr CDN -->
+            <div class="p-3 rounded-xl bg-black/40 border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 hover:border-cyan-500/30 transition-all">
+              <div class="flex items-center space-x-2 min-w-[210px] flex-shrink-0">
+                <span class="text-amber-400 font-mono text-sm">⚡</span>
+                <div>
+                  <span class="font-bold text-slate-200 block text-xs">jsDelivr 免费全球加速 CDN</span>
+                  <span class="text-[10px] text-amber-300/80">免翻墙 · 极速响应 · 自动多节点缓存清洗</span>
+                </div>
+              </div>
+              <div class="flex-1 overflow-hidden">
+                <span class="font-mono text-cyan-300 text-[11px] select-all block truncate bg-black/50 px-2.5 py-1.5 rounded-lg border border-white/5">
+                  {{ getJsdelivrUrl('residential_nodes.json') }}
+                </span>
+              </div>
+              <button @click="copyText(getJsdelivrUrl('residential_nodes.json'))"
+                      class="px-3.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-all flex-shrink-0">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>拷贝 CDN 链接</span>
+              </button>
+            </div>
+
+            <!-- 2. GitHub Raw -->
+            <div class="p-3 rounded-xl bg-black/40 border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 hover:border-slate-600 transition-all">
+              <div class="flex items-center space-x-2 min-w-[210px] flex-shrink-0">
+                <i data-lucide="github" class="w-4 h-4 text-slate-300"></i>
+                <div>
+                  <span class="font-bold text-slate-200 block text-xs">GitHub Raw 原始地址</span>
+                  <span class="text-[10px] text-slate-400">官方源站直链 · 实时无 CDN 缓存延迟</span>
+                </div>
+              </div>
+              <div class="flex-1 overflow-hidden">
+                <span class="font-mono text-indigo-300 text-[11px] select-all block truncate bg-black/50 px-2.5 py-1.5 rounded-lg border border-white/5">
+                  {{ getGithubRawUrl('residential_nodes.json') }}
+                </span>
+              </div>
+              <button @click="copyText(getGithubRawUrl('residential_nodes.json'))"
+                      class="px-3.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-all flex-shrink-0">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>拷贝 Raw 链接</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Countries Compliance Banner / Status Cards -->
+        <div v-if="resStats.target_status && Object.keys(resStats.target_status).length > 0" class="glass-panel p-4 rounded-2xl border-white/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="target" class="w-4 h-4 text-cyan-400"></i>
+              <span class="text-xs font-bold text-slate-200 uppercase tracking-wider">目标保底国家达成看板 (每次拉取量化指标)</span>
+              <span v-if="isAllTargetSatisfied" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>目标国家已全部达标</span>
+              </span>
+              <span v-else class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1 animate-pulse">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span>尚缺目标国家 (持续追捕中)</span>
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-400 flex items-center gap-2">
+              <span>要求每国至少 1 节点</span>
+              <button @click="openResConfigModal" class="px-2 py-0.5 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 text-[10px] font-semibold transition-all">
+                配置目标国家
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 pt-1">
+            <div v-for="(item, code) in resStats.target_status" :key="code"
+                 class="p-2.5 rounded-xl border flex items-center justify-between transition-all"
+                 :class="item.satisfied ? 'bg-emerald-950/20 border-emerald-500/30 hover:border-emerald-500/50' : 'bg-rose-950/20 border-rose-500/30 hover:border-rose-500/50'">
+              <div class="flex items-center space-x-2">
+                <span class="text-xl leading-none">{{ item.country_flag }}</span>
+                <div>
+                  <div class="text-xs font-bold text-white leading-tight flex items-center gap-1">
+                    <span>{{ item.country_name_cn }}</span>
+                    <span class="text-[10px] font-mono text-slate-400">({{ item.country_code }})</span>
+                  </div>
+                  <div class="text-[10px] font-mono mt-0.5" :class="item.satisfied ? 'text-emerald-400 font-semibold' : 'text-rose-400'">
+                    {{ item.satisfied ? '可用: ' + item.alive_count + ' 个' : '暂无存活 (待追捕)' }}
+                  </div>
+                </div>
+              </div>
+              <span class="w-2 h-2 rounded-full flex-shrink-0"
+                    :class="item.satisfied ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'bg-rose-400 animate-pulse'"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Probing Progress Bar (Visible when probing) -->
+        <div v-if="resStats.is_probing" class="glass-panel p-4 rounded-xl border-cyan-500/30 bg-cyan-950/20 space-y-2 animate-pulse">
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+              <span class="text-cyan-300 font-semibold">正在执行高并发异步探活...</span>
+              <span class="text-slate-400 font-mono text-[11px]">当前测试: {{ resStats.probe_progress.current_node }}</span>
+            </div>
+            <div class="text-cyan-400 font-mono font-bold">
+              {{ resStats.probe_progress.current }} / {{ resStats.probe_progress.total }} ({{ resStats.probe_progress.percentage }}%)
+            </div>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-all duration-300 rounded-full"
+                 :style="{ width: resStats.probe_progress.percentage + '%' }"></div>
+          </div>
+        </div>
+
+        <!-- Country Buckets Navigation Carousel / Badges -->
+        <div class="glass-panel p-4 rounded-2xl border-white/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i>
+              <span class="text-xs font-bold text-slate-200 uppercase tracking-wider">国家分桶索引 (点击快速过滤)</span>
+            </div>
+            <div class="text-[11px] text-slate-400">
+              分发网关接口: <code class="px-1.5 py-0.5 rounded bg-black/40 text-cyan-300 font-mono text-[10px]">/api/countries</code> · <code class="px-1.5 py-0.5 rounded bg-black/40 text-cyan-300 font-mono text-[10px]">/api/nodes?country=XX</code>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1 max-h-36 overflow-y-auto pr-1">
+            <!-- ALL Button -->
+            <button @click="selectResidentialCountry('ALL')"
+                    :class="resSelectedCountry === 'ALL' ? 'bg-cyan-500 text-slate-950 font-bold border-cyan-400 shadow-md shadow-cyan-500/20' : 'bg-slate-900/80 hover:bg-slate-800 text-slate-300 border-white/10'"
+                    class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs border transition-all">
+              <span>🌐</span>
+              <span>全部国家</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold"
+                    :class="resSelectedCountry === 'ALL' ? 'bg-slate-950/30 text-slate-950' : 'bg-white/10 text-cyan-300'">
+                {{ resStats.total_nodes }}
+              </span>
+            </button>
+
+            <!-- Specific Country Buttons -->
+            <button v-for="c in resCountries" :key="c.country_code"
+                    @click="selectResidentialCountry(c.country_code)"
+                    :class="resSelectedCountry === c.country_code ? 'bg-cyan-500 text-slate-950 font-bold border-cyan-400 shadow-md shadow-cyan-500/20' : 'bg-slate-900/80 hover:bg-slate-800 text-slate-300 border-white/10'"
+                    class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs border transition-all">
+              <span class="text-sm">{{ c.country_flag }}</span>
+              <span>{{ c.country_name_cn || c.country_name }}</span>
+              <span class="font-mono text-[10px] opacity-75">({{ c.country_code }})</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold"
+                    :class="resSelectedCountry === c.country_code ? 'bg-slate-950/30 text-slate-950' : (c.alive_count > 0 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400')">
+                {{ c.alive_count }}/{{ c.total_count }}
+              </span>
+              <span v-if="c.alive_count > 0 && c.min_ping_ms < 900" class="text-[9px] font-mono text-amber-300 ml-0.5">
+                {{ c.min_ping_ms }}ms
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Control Toolbar -->
+        <div class="glass-panel p-4 rounded-xl border-white/5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[300px]">
+            <!-- Search Input -->
+            <div class="relative flex-1 max-w-sm">
+              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input type="text" v-model="resSearch" @input="resPage = 1; fetchResidentialNodes()"
+                     placeholder="搜索 IP、国家、端口或运营商..."
+                     class="w-full bg-black/40 border border-white/10 rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50">
+            </div>
+
+            <!-- Alive Only Toggle -->
+            <label class="flex items-center space-x-2 cursor-pointer select-none text-xs text-slate-300">
+              <input type="checkbox" v-model="resFilterAlive" @change="resPage = 1; fetchResidentialNodes()"
+                     class="w-4 h-4 rounded bg-slate-900 border-white/20 text-cyan-500 focus:ring-0 focus:ring-offset-0">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                仅显示可用存活节点
+              </span>
+            </label>
+
+            <!-- Sort By -->
+            <div class="flex items-center space-x-2 text-xs text-slate-300">
+              <span class="text-slate-400">排序:</span>
+              <select v-model="resSortBy" @change="fetchResidentialNodes()"
+                      class="bg-black/40 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-cyan-300 focus:outline-none">
+                <option value="ping">最低延迟 (Ping)</option>
+                <option value="speed">最高带宽 (Speed)</option>
+                <option value="uptime">最长在线 (Uptime)</option>
+                <option value="score">官方评分 (Score)</option>
+                <option value="recent">最近在线 (Recent)</option>
+              </select>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="flex items-center space-x-2 text-xs text-slate-300">
+              <span class="text-slate-400">状态:</span>
+              <select v-model="resStatusFilter" @change="resPage = 1; fetchResidentialNodes()"
+                      class="bg-black/40 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-cyan-300 focus:outline-none">
+                <option value="active">活跃节点池 (默认)</option>
+                <option value="archived">冷库归档池</option>
+                <option value="all">全部状态</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Total Count & Page Size & Reload -->
+          <div class="flex items-center space-x-3 text-xs text-slate-400 font-mono">
+            <div class="flex items-center space-x-1.5 text-xs text-slate-300">
+              <span class="text-slate-400 font-sans">每页:</span>
+              <select :value="resLimit" @change="setResLimit($event.target.value)"
+                      class="bg-black/40 border border-white/10 rounded-lg px-2 py-1 text-xs text-cyan-300 focus:outline-none font-mono">
+                <option :value="30">30 条</option>
+                <option :value="50">50 条</option>
+                <option :value="100">100 条</option>
+              </select>
+            </div>
+            <span>共 <b class="text-white">{{ resNodesData.total }}</b> 个节点</span>
+            <button @click="fetchResidentialNodes" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 transition-all" title="刷新列表">
+              <i data-lucide="rotate-cw" class="w-3.5 h-3.5" :class="{'animate-spin': resLoadingNodes}"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Initial Loading State -->
+        <div v-if="resLoadingNodes && (!resNodesData.nodes || resNodesData.nodes.length === 0)" class="py-16 text-center text-slate-400 text-xs">
+          <div class="w-8 h-8 mx-auto mb-2 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
+          正在加载住宅节点列表 (仅加载当前页)...
+        </div>
+
+        <div v-else-if="!resLoadingNodes && (!resNodesData.nodes || resNodesData.nodes.length === 0)" class="glass-panel p-12 rounded-2xl border-white/5 text-center space-y-3">
+          <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-500"></i>
+          <p class="text-sm text-slate-300">未找到符合条件的住宅节点</p>
+          <p class="text-xs text-slate-500">可以点击顶部的【拉取源数据】或取消【仅显示可用节点】筛选试试</p>
+        </div>
+
+        <div v-else class="relative">
+          <!-- 翻页平滑遮罩 (保留当前列表，不白屏闪烁) -->
+          <div v-if="resLoadingNodes" class="absolute inset-0 bg-black/40 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-xl transition-all">
+            <div class="flex items-center gap-2 bg-slate-900/90 border border-cyan-500/30 px-4 py-2 rounded-xl text-xs text-cyan-300 shadow-xl">
+              <div class="w-4 h-4 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
+              <span>正在加载第 {{ resPage }} 页...</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div v-for="node in resNodesData.nodes" :key="node.node_id"
+                 class="glass-panel p-4 rounded-xl border-white/5 hover:border-cyan-500/30 transition-all space-y-3 relative group">
+            
+            <!-- Card Header: Flag, Country & Status -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center space-x-2.5">
+                <span class="text-2xl select-none">{{ node.country_flag }}</span>
+                <div>
+                  <div class="flex items-center space-x-1.5">
+                    <span class="text-xs font-bold text-white">{{ node.country_name_cn || node.country_name }}</span>
+                    <span class="text-[10px] font-mono px-1 py-0.2 rounded bg-white/5 text-slate-400">{{ node.country_code }}</span>
+                    <span class="text-[10px] font-mono uppercase px-1.5 py-0.2 rounded font-semibold"
+                          :class="node.protocol === 'tcp' ? 'bg-cyan-500/15 text-cyan-300' : 'bg-purple-500/15 text-purple-300'">
+                      {{ node.protocol }}
+                    </span>
+                    <span v-if="node.status === 'archived'" class="text-[10px] font-mono px-1.5 py-0.2 rounded font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                      冷库归档
+                    </span>
+                  </div>
+                  <div class="flex items-center space-x-1.5 mt-0.5">
+                    <span class="font-mono text-xs font-semibold text-cyan-300 tracking-wide select-all">{{ node.node_id }}</span>
+                    <button @click="copyText(node.node_id)" class="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-white" title="复制 IP:Port">
+                      <i data-lucide="copy" class="w-3 h-3"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Latency Pill Badge -->
+              <div class="text-right">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono font-bold"
+                      :class="!node.is_alive ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : (node.ping_ms < 120 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : (node.ping_ms < 300 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-purple-500/15 text-purple-300 border border-purple-500/30'))">
+                  <span class="w-1.5 h-1.5 rounded-full mr-1" :class="node.is_alive ? 'bg-current animate-pulse' : 'bg-rose-400'"></span>
+                  {{ node.is_alive ? node.ping_ms + ' ms' : '离线/超时' }}
+                </span>
+                <div v-if="node.fail_count > 0" class="text-[10px] font-mono text-rose-400 mt-0.5">
+                  连续失败: {{ node.fail_count }} 次
+                </div>
+              </div>
+            </div>
+
+            <!-- Specs Grid: Speed, Uptime, Sessions -->
+            <div class="grid grid-cols-3 gap-2 py-2 px-2.5 rounded-lg bg-black/30 border border-white/5 text-[11px] font-mono">
+              <div>
+                <span class="text-slate-500 block text-[10px]">测速带宽</span>
+                <span class="text-slate-200 font-semibold">{{ node.speed_mbps }} <span class="text-[9px] text-slate-400">Mbps</span></span>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px]">在线时长</span>
+                <span class="text-slate-200 font-semibold">{{ node.uptime_hours }} <span class="text-[9px] text-slate-400">小时</span></span>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px]">在线会话</span>
+                <span class="text-slate-200 font-semibold">{{ node.sessions }} <span class="text-[9px] text-slate-400">用户</span></span>
+              </div>
+            </div>
+
+            <!-- Operator / ISP info & DDNS Host -->
+            <div class="flex items-center justify-between text-[11px] text-slate-400 gap-2">
+              <div v-if="node.operator" class="truncate flex-1" :title="node.operator">
+                <span class="text-slate-500">运营商:</span> {{ node.operator }}
+              </div>
+              <div v-if="node.ddns_domain" class="font-mono text-[10px] text-cyan-400/80 shrink-0 bg-cyan-950/40 px-1.5 py-0.5 rounded border border-cyan-500/20" :title="'DDNS域名: ' + node.ddns_domain">
+                🌐 {{ node.hostname }}
+              </div>
+            </div>
+
+            <!-- Card Actions -->
+            <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-2">
+              <button @click="triggerSingleProbe(node)" :disabled="resProbingSingle[node.node_id]"
+                      class="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-white/5 transition-all disabled:opacity-50"
+                      title="立即对该节点单独握手测速">
+                <i data-lucide="activity" class="w-3.5 h-3.5" :class="{'animate-spin': resProbingSingle[node.node_id]}"></i>
+                <span>测活</span>
+              </button>
+
+              <div class="flex items-center space-x-1.5">
+                <button @click="openOvpnModal(node)"
+                        class="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/20 transition-all">
+                  <i data-lucide="code" class="w-3.5 h-3.5"></i>
+                  <span>查看配置</span>
+                </button>
+
+                <button @click="downloadOvpnFile(node)"
+                        class="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition-all"
+                        title="下载此节点的 .ovpn 配置文件">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>下载</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        </div>
+
+        <!-- Residential Nodes Pagination Footer -->
+        <div v-if="resNodesData.total > 0" class="glass-panel p-4 rounded-2xl border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div class="flex items-center space-x-2 text-slate-400 font-mono">
+            <span>共 <b class="text-white">{{ resNodesData.total }}</b> 个节点</span>
+            <span class="text-slate-600">|</span>
+            <span>第 <b class="text-cyan-300">{{ resPage }}</b> / <b class="text-white">{{ totalResPages }}</b> 页</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Page Size Dropdown -->
+            <div class="flex items-center space-x-1.5 text-slate-400">
+              <span class="text-slate-400 font-sans">每页显示:</span>
+              <select :value="resLimit" @change="setResLimit($event.target.value)"
+                      class="bg-black/40 border border-white/10 rounded-lg px-2.5 py-1 text-xs text-cyan-300 focus:outline-none font-mono">
+                <option :value="30">30 个/页 (默认)</option>
+                <option :value="50">50 个/页</option>
+                <option :value="100">100 个/页</option>
+              </select>
+            </div>
+
+            <!-- Page Buttons -->
+            <div class="flex items-center space-x-1 font-mono">
+              <button @click="goToResPage(1)" :disabled="resPage <= 1"
+                      class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 disabled:hover:bg-slate-800 transition-all text-xs"
+                      title="首页">
+                «
+              </button>
+              <button @click="prevResPage" :disabled="resPage <= 1"
+                      class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 disabled:hover:bg-slate-800 transition-all text-xs">
+                上一页
+              </button>
+              
+              <span class="px-3 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">
+                {{ resPage }} / {{ totalResPages }}
+              </span>
+
+              <button @click="nextResPage" :disabled="resPage >= totalResPages"
+                      class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 disabled:hover:bg-slate-800 transition-all text-xs">
+                下一页
+              </button>
+              <button @click="goToResPage(totalResPages)" :disabled="resPage >= totalResPages"
+                      class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 disabled:hover:bg-slate-800 transition-all text-xs"
+                      title="末页">
+                »
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============================================================= -->
+      <!-- MODAL: 查看 OpenVPN 配置文件 -->
+      <!-- ============================================================= -->
+      <div v-if="showOvpnModal" @click.self="showOvpnModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-2xl p-6 rounded-2xl space-y-4 border-cyan-500/30 flex flex-col max-h-[85vh] relative shadow-2xl">
+          <div class="flex items-center justify-between border-b border-white/5 pb-3">
+            <div>
+              <h4 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="file-text" class="w-5 h-5 text-cyan-400"></i>
+                OpenVPN 配置详情
+              </h4>
+              <p class="text-xs text-slate-400 font-mono mt-0.5">节点: {{ ovpnModalData.node_id }}</p>
+            </div>
+            <button @click="showOvpnModal = false" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors flex items-center justify-center" title="关闭 (ESC)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+
+          <!-- DDNS 动态域名自愈重连选项栏 -->
+          <div class="flex items-center justify-between bg-slate-900/60 border border-white/5 px-3 py-2 rounded-xl text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-cyan-400 font-mono text-[11px]" v-if="ovpnModalData.ddns_domain">🌐 {{ ovpnModalData.ddns_domain }}</span>
+              <span class="text-slate-500 text-[11px]" v-else>未分配官方 DDNS</span>
+              <span v-if="ovpnModalData.use_ddns && ovpnModalData.ddns_domain" class="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">域名自愈重连模式</span>
+            </div>
+            <label v-if="ovpnModalData.ddns_domain" class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white select-none">
+              <input type="checkbox" v-model="ovpnModalData.use_ddns" @change="reloadOvpnModalConfig" class="rounded bg-slate-800 border-white/20 text-cyan-500 focus:ring-0">
+              <span class="text-[11px]">使用 DDNS 域名 (家庭宽带换 IP 自动重连)</span>
+            </label>
+          </div>
+
+          <div class="flex-1 overflow-hidden relative">
+            <div v-if="ovpnModalData.loading" class="py-12 text-center text-xs text-slate-400">
+              <div class="w-6 h-6 mx-auto mb-2 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
+              正在解码配置文本...
+            </div>
+            <textarea v-else readonly v-model="ovpnModalData.config"
+                      class="w-full h-80 bg-black/60 border border-white/10 rounded-xl p-3.5 font-mono text-xs text-cyan-200 focus:outline-none select-all overflow-y-auto leading-relaxed"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-white/5 gap-2">
+            <span class="text-[11px] text-slate-500 hidden sm:inline">适用于 OpenVPN 官方客户端、SoftEther 及 Clash/Surge</span>
+            <div class="flex items-center space-x-2 ml-auto">
+              <button @click="copyText(ovpnModalData.config)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-all flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>复制全部配置</span>
+              </button>
+              <button @click="downloadOvpnFile({ node_id: ovpnModalData.node_id }, ovpnModalData.use_ddns)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-white/10 transition-all flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>下载 .ovpn 文件 {{ ovpnModalData.use_ddns && ovpnModalData.ddns_domain ? '(DDNS版)' : '' }}</span>
+              </button>
+              <button @click="showOvpnModal = false" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-white/10 transition-all flex items-center gap-1">
+                <span>关闭</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================= -->
+      <!-- MODAL: 住宅池轮询与调度设置 -->
+      <!-- ============================================================= -->
+      <div v-if="showResConfigModal" @click.self="showResConfigModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-xl p-6 rounded-2xl border-cyan-500/30 flex flex-col max-h-[88vh] shadow-2xl space-y-4 relative">
+          <div class="flex items-center justify-between border-b border-white/5 pb-3">
+            <div>
+              <h4 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="sliders" class="w-5 h-5 text-cyan-400"></i>
+                住宅节点池聚合与轮询调度参数
+              </h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">配置数据源、目标保底国家量化要求及 GitHub 导出策略</p>
+            </div>
+            <button @click="showResConfigModal = false" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors flex items-center justify-center" title="关闭对话框 (ESC)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+
+          <div class="space-y-4 text-xs flex-1 overflow-y-auto pr-1">
+            <!-- Data Sources -->
+            <div>
+              <label class="font-semibold text-slate-300 block mb-1">公开数据源与镜像站链接 (每行一个)</label>
+              <textarea v-model="resConfigForm.sources_text" rows="3"
+                        class="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 font-mono text-cyan-300 focus:outline-none focus:border-cyan-500/50"
+                        placeholder="http://www.vpngate.net/api/iphone/"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Concurrency -->
+              <div>
+                <label class="font-semibold text-slate-300 block mb-1">探活并发协程数</label>
+                <input type="number" v-model.number="resConfigForm.probe_concurrency" min="10" max="500"
+                       class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-cyan-300">
+                <span class="text-[10px] text-slate-500">建议 50 ~ 200</span>
+              </div>
+
+              <!-- Timeout -->
+              <div>
+                <label class="font-semibold text-slate-300 block mb-1">TCP 探活超时 (秒)</label>
+                <input type="number" v-model.number="resConfigForm.probe_timeout_seconds" step="0.5" min="1" max="10"
+                       class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-cyan-300">
+                <span class="text-[10px] text-slate-500">建议 2.5 ~ 5.0 秒</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Max Fails -->
+              <div>
+                <label class="font-semibold text-slate-300 block mb-1">防抖连续失败阈值</label>
+                <input type="number" v-model.number="resConfigForm.max_fail_count" min="1" max="10"
+                       class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-cyan-300">
+                <span class="text-[10px] text-slate-500">连续失败达到此值才下线淘汰</span>
+              </div>
+
+              <!-- Auto Poll Interval -->
+              <div>
+                <label class="font-semibold text-slate-300 block mb-1">自动轮询切片周期 (分钟)</label>
+                <input type="number" v-model.number="resConfigForm.auto_poll_interval_minutes" min="5" max="360"
+                       class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-cyan-300">
+                <span class="text-[10px] text-slate-500">建议 15 ~ 30 分钟</span>
+              </div>
+            </div>
+
+            <!-- Auto Poll Enabled Switch -->
+            <div class="pt-2 flex items-center justify-between border-t border-white/5">
+              <div>
+                <span class="font-semibold text-slate-200">启用后台时间切片轮询</span>
+                <p class="text-[11px] text-slate-400">自动按周期增量拉取新节点、高并发探活并剔除死节点</p>
+              </div>
+              <input type="checkbox" v-model="resConfigForm.auto_poll_enabled"
+                     class="w-4 h-4 rounded bg-slate-900 border-white/20 text-cyan-500">
+            </div>
+
+            <!-- Proxy Probing Switch -->
+            <div class="pt-2 flex items-center justify-between border-t border-white/5">
+              <div>
+                <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+                  <span>探活通过前置代理连接 (全球真实存活模式)</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono">强烈推荐</span>
+                </span>
+                <p class="text-[11px] text-slate-400">使用前置代理执行 TCP 握手，避免国内防火墙阻断导致海外真实节点大面积误判为超时下线（可保活全球 12+ 国家全部 200+ 节点）</p>
+              </div>
+              <input type="checkbox" v-model="resConfigForm.probe_via_proxy"
+                     class="w-4 h-4 rounded bg-slate-900 border-white/20 text-emerald-500">
+            </div>
+
+            <!-- 冷库归档池自动复活策略 (小国节点挽救) -->
+            <div class="pt-3 border-t border-white/10 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+                  <h5 class="font-bold text-slate-200 text-xs">冷库归档池自动复活策略 (冷门小国节点利用)</h5>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-400">启用定期探活复活</span>
+                  <input type="checkbox" v-model="resConfigForm.archived_probe_enabled"
+                         class="w-4 h-4 rounded bg-slate-900 border-white/20 text-purple-500">
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400">
+                淘汰节点转入冷库归档而不从磁盘删除，不参与正常高频探活以节省算力。在此启用低优先级定期后台复活探活，一旦节点重新上线将自动激活复原，极大提升冷门小国节点利用率。
+              </p>
+              <div>
+                <label class="font-semibold text-slate-300 block mb-1">定期唤醒复活周期 (天)</label>
+                <input type="number" v-model.number="resConfigForm.archived_probe_interval_days" min="1" max="30"
+                       class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-purple-300 text-xs">
+                <span class="text-[10px] text-slate-500">默认 7 天（每周定期探活一次归档节点）</span>
+              </div>
+            </div>
+
+            <!-- 目标国家量化保底策略 (美英法墨德等) -->
+            <div class="pt-3 border-t border-white/10 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="target" class="w-4 h-4 text-cyan-400"></i>
+                  <h5 class="font-bold text-slate-200 text-xs">目标国家量化保底策略 (美英法墨德等)</h5>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-400">严格量化要求</span>
+                  <input type="checkbox" v-model="resConfigForm.enforce_target_countries"
+                         class="w-4 h-4 rounded bg-slate-900 border-white/20 text-cyan-500">
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400">
+                开启严格量化后，每次拉取必须确保以下目标国家<span class="text-cyan-400 font-semibold">各至少出现并验活 1 个可用节点</span>才算完成。若单次切片未凑齐，系统会自动执行多轮追捕并在抓取到后即时前置代理测活。
+              </p>
+
+              <div>
+                <label class="font-semibold text-slate-300 block mb-1">目标保底国家列表 (逗号分隔)</label>
+                <input type="text" v-model="resConfigForm.target_countries_text"
+                       class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-cyan-300 uppercase text-xs"
+                       placeholder="默认: US, GB, FR, MX, DE">
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span class="text-[10px] text-slate-500">快捷填充:</span>
+                  <button type="button" @click="setTargetPreset('US, GB, FR, MX, DE')" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-semibold hover:bg-cyan-500/30">
+                    默认五国 (美英法墨德)
+                  </button>
+                  <button type="button" @click="addTargetCountry('US')" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] hover:bg-slate-700">+🇺🇸美国</button>
+                  <button type="button" @click="addTargetCountry('GB')" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] hover:bg-slate-700">+🇬🇧英国</button>
+                  <button type="button" @click="addTargetCountry('FR')" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] hover:bg-slate-700">+🇫🇷法国</button>
+                  <button type="button" @click="addTargetCountry('MX')" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] hover:bg-slate-700">+🇲🇽墨西哥</button>
+                  <button type="button" @click="addTargetCountry('DE')" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] hover:bg-slate-700">+🇩🇪德国</button>
+                  <button type="button" @click="addTargetCountry('CA')" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] hover:bg-slate-700">+🇨🇦加拿大</button>
+                  <button type="button" @click="addTargetCountry('NL')" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] hover:bg-slate-700">+🇳🇱荷兰</button>
+                  <button type="button" @click="addTargetCountry('JP')" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] hover:bg-slate-700">+🇯🇵日本</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="font-semibold text-slate-300 block mb-1">最大追捕轮数 (Rounds)</label>
+                  <input type="number" v-model.number="resConfigForm.max_target_hunt_rounds" min="1" max="30"
+                         class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-cyan-300 text-xs">
+                  <span class="text-[10px] text-slate-500">默认 8 轮 (兼顾高命中与防死锁)</span>
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-300 block mb-1">每轮采样等待 (秒)</label>
+                  <input type="number" v-model.number="resConfigForm.hunt_interval_seconds" min="2" max="60" step="0.5"
+                         class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-cyan-300 text-xs">
+                  <span class="text-[10px] text-slate-500">默认 6.0 秒</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- GitHub 导出与推送过滤规则 -->
+            <div class="pt-3 border-t border-white/10 space-y-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="filter" class="w-4 h-4 text-emerald-400"></i>
+                <h5 class="font-bold text-slate-200 text-xs">GitHub / CDN 导出与推送过滤规则</h5>
+              </div>
+              <p class="text-[11px] text-slate-400">只有满足以下条件的健康活跃节点才会被提取并写入 <code class="text-cyan-300">residential_nodes.json</code> 并同步推送到 GitHub：</p>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="font-semibold text-slate-300 block mb-1">最大允许延迟 (ms)</label>
+                  <input type="number" v-model.number="resConfigForm.export_max_ping_ms" min="0" step="50"
+                         class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-emerald-300">
+                  <span class="text-[10px] text-slate-500">默认 1000ms，0 表示不限制延迟</span>
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-300 block mb-1">最小下行带宽 (Mbps)</label>
+                  <input type="number" v-model.number="resConfigForm.export_min_speed_mbps" min="0" step="1"
+                         class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-emerald-300">
+                  <span class="text-[10px] text-slate-500">默认 5.0 Mbps，0 表示不限制带宽</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="font-semibold text-slate-300 block mb-1">单国最大节点数 (去拥堵)</label>
+                  <input type="number" v-model.number="resConfigForm.export_max_nodes_per_country" min="0"
+                         class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-emerald-300">
+                  <span class="text-[10px] text-slate-500">每个国家保留最优的前 N 个节点 (默认 10)</span>
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-300 block mb-1">全局导出总节点数上限</label>
+                  <input type="number" v-model.number="resConfigForm.export_max_total_nodes" min="0"
+                         class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-emerald-300">
+                  <span class="text-[10px] text-slate-500">总输出节点数上限 (默认 100，0为不限)</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="font-semibold text-slate-300 block mb-1">目标国家白名单代码 (选填)</label>
+                <input type="text" v-model="resConfigForm.export_country_whitelist_text"
+                       class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-emerald-300 uppercase"
+                       placeholder="例如: US, JP, KR, SG, HK (留空代表所有国家)">
+                <span class="text-[10px] text-slate-500">两字母国家代码，支持逗号或空格分隔。留空代表全量国家</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-white/5 gap-2">
+            <button @click="showResConfigModal = false" class="px-4 py-2 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all">
+              关闭
+            </button>
+            <button @click="saveResConfig" :disabled="savingResConfig"
+                    class="px-5 py-2 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-all disabled:opacity-50">
+              {{ savingResConfig ? '保存中...' : '保存并生效' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================= -->
+      <!-- MODAL: 查看节点拉取历史记录 -->
+      <!-- ============================================================= -->
+      <div v-if="showFetchHistoryModal" @click.self="showFetchHistoryModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-3xl p-6 rounded-2xl space-y-4 border-indigo-500/30 flex flex-col max-h-[85vh] shadow-2xl">
+          <div class="flex items-center justify-between border-b border-white/5 pb-3">
+            <div>
+              <h4 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="history" class="w-5 h-5 text-indigo-400"></i>
+                住宅节点聚合拉取历史记录
+              </h4>
+              <p class="text-xs text-slate-400 mt-0.5">记录每次向公开源与镜像站多并发抓取批次的耗时与入库增量</p>
+            </div>
+            <button @click="showFetchHistoryModal = false" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto space-y-2 pr-1">
+            <div v-if="loadingFetchHistory" class="py-12 text-center text-xs text-slate-400">
+              <div class="w-6 h-6 mx-auto mb-2 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+              正在载入历史记录...
+            </div>
+            <div v-else-if="fetchHistoryList.length === 0" class="py-12 text-center text-xs text-slate-500">
+              暂无抓取历史记录，系统将在每次自动轮询或手动拉取时自动记录。
+            </div>
+            <div v-else class="space-y-2">
+              <div v-for="item in fetchHistoryList" :key="item.id"
+                   class="p-3 rounded-xl bg-black/40 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs hover:border-indigo-500/30 transition-all">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold"
+                          :class="item.status === 'success' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'">
+                      {{ item.status === 'success' ? '成功' : '失败' }}
+                    </span>
+                    <span class="font-mono text-slate-200 font-semibold">{{ formatHistoryTime(item.timestamp) }}</span>
+                    <span class="text-slate-500 text-[11px] font-mono">耗时: {{ (item.duration_ms / 1000).toFixed(2) }}s</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 flex flex-wrap gap-x-3">
+                    <span>请求源: <b class="text-cyan-300 font-mono">{{ item.sources_count }} 个</b></span>
+                    <span>抓取切片: <b class="text-cyan-300 font-mono">{{ item.fetched_count }} 个节点</b></span>
+                    <span>新增发现: <b class="text-emerald-400 font-mono">+{{ item.new_nodes_count }} 个</b></span>
+                    <span>入库总池: <b class="text-indigo-300 font-mono">{{ item.total_nodes }} 个</b></span>
+                  </div>
+                  <div v-if="item.error_message" class="text-[11px] text-rose-400 font-mono truncate">
+                    错误: {{ item.error_message }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-white/5">
+            <button @click="clearFetchHistory" :disabled="fetchHistoryList.length === 0"
+                    class="px-3.5 py-1.5 rounded-xl text-xs bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 transition-all disabled:opacity-40">
+              清空历史记录
+            </button>
+            <button @click="showFetchHistoryModal = false" class="px-5 py-2 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-slate-300">
+              关闭
             </button>
           </div>
         </div>
@@ -643,17 +2032,17 @@
         <!-- Modal Header -->
         <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-slate-900/60">
           <div class="flex items-center space-x-3">
-            <div class="p-2 rounded-xl" :class="nodesModalFilter === 'residential' ? 'bg-indigo-500/20 text-indigo-400' : 'bg-cyan-500/20 text-cyan-400'">
-              <i :data-lucide="nodesModalFilter === 'residential' ? 'home' : 'shield-check'" class="w-5 h-5"></i>
+            <div class="p-2 rounded-xl bg-cyan-500/20 text-cyan-400">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
             </div>
             <div>
               <h3 class="text-base font-bold text-white flex items-center space-x-2">
-                <span>{{ nodesModalFilter === 'residential' ? '住宅家宽 / 移动精选节点列表' : '真存活节点明细列表' }}</span>
+                <span>优选高速存活节点明细列表</span>
                 <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/5">
                   {{ filteredNodes.length }} / {{ nodesList.length }} 个节点
                 </span>
               </h3>
-              <p class="text-xs text-slate-400">所有节点均通过 sing-box 实测 HTTPS 握手、出口 IP 查验与下载测速</p>
+              <p class="text-xs text-slate-400">严格判定: 真实代理连接建立 · 延迟 ≤ 2000ms · 纯下载速度 ≥ 1MB/s</p>
             </div>
           </div>
           <button @click="showNodesModal = false" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-all">
@@ -706,8 +2095,7 @@
               <tr v-for="(node, idx) in paginatedNodes" :key="idx" class="hover:bg-slate-800/30 transition-colors">
                 <td class="px-3 py-2.5 text-center font-mono text-slate-500">{{ (nodesPage - 1) * nodesPerPage + idx + 1 }}</td>
                 <td class="px-4 py-2.5 font-medium text-white max-w-sm truncate" :title="node.tag">
-                  <span class="mr-1.5">{{ node.tag }}</span>
-                  <span v-if="node.is_residential" class="px-1.5 py-0.5 rounded text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">家宽</span>
+                  <span>{{ node.tag }}</span>
                 </td>
                 <td class="px-3 py-2.5">
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono"
@@ -734,13 +2122,31 @@
         </div>
 
         <!-- Pagination Footer -->
-        <div v-if="filteredNodes.length > nodesPerPage" class="px-6 py-3 border-t border-white/5 bg-slate-900/80 flex items-center justify-between text-xs text-slate-400">
-          <span>共 {{ filteredNodes.length }} 条，第 {{ nodesPage }} / {{ totalNodesPages }} 页</span>
-          <div class="flex items-center space-x-2">
-            <button @click="nodesPage = Math.max(1, nodesPage - 1)" :disabled="nodesPage <= 1" 
-                    class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40">上一页</button>
-            <button @click="nodesPage = Math.min(totalNodesPages, nodesPage + 1)" :disabled="nodesPage >= totalNodesPages" 
-                    class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40">下一页</button>
+        <div class="px-6 py-3 border-t border-white/5 bg-slate-900/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+          <div class="flex items-center space-x-2 font-mono">
+            <span>共 {{ filteredNodes.length }} 条</span>
+            <span class="text-slate-600">|</span>
+            <span>第 {{ nodesPage }} / {{ totalNodesPages }} 页</span>
+          </div>
+
+          <div class="flex items-center space-x-3">
+            <div class="flex items-center space-x-1.5">
+              <span>每页:</span>
+              <select v-model.number="nodesPerPage" @change="nodesPage = 1"
+                      class="bg-black/40 border border-white/10 rounded px-2 py-0.5 text-xs text-cyan-300 font-mono focus:outline-none">
+                <option :value="30">30 条/页 (默认)</option>
+                <option :value="50">50 条/页</option>
+                <option :value="100">100 条/页</option>
+              </select>
+            </div>
+
+            <div class="flex items-center space-x-1.5 font-mono">
+              <button @click="nodesPage = Math.max(1, nodesPage - 1)" :disabled="nodesPage <= 1" 
+                      class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 transition-all">上一页</button>
+              <span class="px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">{{ nodesPage }}</span>
+              <button @click="nodesPage = Math.min(totalNodesPages, nodesPage + 1)" :disabled="nodesPage >= totalNodesPages" 
+                      class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 transition-all">下一页</button>
+            </div>
           </div>
         </div>
       </div>
@@ -898,8 +2304,101 @@
                 复制
               </button>
             </div>
+            <!-- residential nodes JSON CDN -->
+            <div class="p-2.5 rounded-lg bg-black/40 border border-cyan-500/20 flex items-center justify-between gap-2">
+              <span class="text-cyan-400 font-semibold w-16 whitespace-nowrap">住宅池JSON:</span>
+              <span class="font-mono text-cyan-300 truncate flex-1 select-all text-[11px]">{{ getJsdelivrUrl('residential_nodes.json') }}</span>
+              <button @click="copyText(getJsdelivrUrl('residential_nodes.json'))" class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 text-xs whitespace-nowrap font-semibold">
+                复制
+              </button>
+            </div>
           </div>
         </div>
+
+        <!-- 更新历史记录 (GitHub Sync History) -->
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="history" class="w-4 h-4 text-cyan-400"></i>
+              <span class="text-xs font-bold text-slate-200">更新历史记录</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 font-mono font-semibold">
+                {{ ghHistory.length }} 条记录
+              </span>
+              <span v-if="ghNodeCounts?.total" class="text-[10px] text-slate-400 hidden sm:inline">
+                (当前产物: {{ ghNodeCounts.total }} 节点)
+              </span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button @click="loadGitHubHistory" title="刷新历史" class="p-1 rounded text-slate-400 hover:text-white bg-slate-800 transition-colors">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5" :class="{'animate-spin': loadingGhHistory}"></i>
+              </button>
+              <button v-if="ghHistory.length" @click="clearGitHubHistory" class="text-[11px] text-slate-400 hover:text-rose-400 px-2 py-0.5 rounded bg-slate-800 transition-colors">
+                清空历史
+              </button>
+            </div>
+          </div>
+
+          <!-- History List Container -->
+          <div v-if="ghHistory.length" class="max-h-64 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+            <div v-for="item in ghHistory" :key="item.id" class="p-2.5 rounded-lg bg-black/40 border border-white/5 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between flex-wrap gap-1.5">
+                <div class="flex items-center space-x-2">
+                  <!-- 状态徽标 -->
+                  <span :class="item.status === 'success' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border-rose-500/30'"
+                        class="px-1.5 py-0.5 rounded text-[10px] font-bold border">
+                    {{ item.status === 'success' ? '同步成功' : '同步失败' }}
+                  </span>
+                  <!-- 触发来源 -->
+                  <span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300 border border-white/5 font-medium">
+                    {{ item.trigger === 'manual' ? '手动触发' : '流水线自动' }}
+                  </span>
+                  <!-- 更新时间 (日期-时间) -->
+                  <span class="font-mono text-slate-300 font-semibold text-[11px] flex items-center space-x-1">
+                    <i data-lucide="clock" class="w-3 h-3 text-slate-500"></i>
+                    <span>{{ item.time }}</span>
+                  </span>
+                </div>
+
+                <!-- 更新节点数量 -->
+                <div class="flex items-center space-x-1.5">
+                  <span class="text-slate-400 text-[11px]">更新节点数:</span>
+                  <span class="font-bold font-mono text-emerald-400 text-xs bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                    {{ item.node_counts?.total ?? 0 }} 个
+                  </span>
+                </div>
+              </div>
+
+              <!-- 节点细分与同步文件 -->
+              <div class="flex items-center justify-between flex-wrap gap-2 pt-1 border-t border-white/5 text-[11px]">
+                <div class="text-slate-400 flex items-center space-x-2 font-mono">
+                  <span>细分:</span>
+                  <span class="text-indigo-300">通用 {{ item.node_counts?.general ?? 0 }}</span>
+                  <span class="text-slate-600">+</span>
+                  <span class="text-cyan-300">住宅 {{ item.node_counts?.residential ?? 0 }}</span>
+                </div>
+
+                <div class="flex items-center space-x-1 flex-wrap">
+                  <span class="text-slate-500 text-[10px]">文件:</span>
+                  <span v-for="f in (item.files_synced || [])" :key="f" class="px-1.5 py-0.2 rounded bg-slate-800 text-[10px] text-cyan-300 font-mono">
+                    {{ f }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- 错误信息 (若失败) -->
+              <div v-if="item.status !== 'success' && item.message" class="text-rose-400 text-[10px] font-mono pt-0.5">
+                {{ item.message }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty state -->
+          <div v-else class="text-center py-5 text-slate-500 text-xs">
+            <i data-lucide="inbox" class="w-6 h-6 mx-auto mb-1 text-slate-600"></i>
+            暂无 GitHub 更新历史记录，执行同步后将在此处自动记录更新时间与节点数量
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -911,6 +2410,6 @@
 
   </div>
 
-  <script src="/static/app.js?v=2.2"></script>
+  <script src="/static/app.js?v=3.1"></script>
 </body>
 </html>

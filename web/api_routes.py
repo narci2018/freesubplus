@@ -1,6 +1,7 @@
 import os
 import json
 import asyncio
+from typing import Optional, Dict, List, Any
 from datetime import datetime
 from pathlib import Path
 from fastapi import APIRouter, HTTPException, Request
@@ -140,8 +141,21 @@ async def update_config(req: ConfigUpdateRequest):
 
 
 @router.get("/api/nodes")
-async def get_nodes(filter: str = "all"):
-    """返回节点列表 (filter: 'all' 全部存活节点, 'residential' 住宅家宽/移动)"""
+async def get_nodes(filter: str = "all", country: Optional[str] = None, limit: int = 20, alive_only: bool = True):
+    """返回节点列表 (支持客户端分发网关按国家获取住宅节点: ?country=US；或传统订阅节点: filter='all'/'residential')"""
+    if country is not None:
+        try:
+            from residential.routes import pool as res_pool
+            res = res_pool.get_nodes(country=country, alive_only=alive_only, sort_by="ping", limit=limit, offset=0)
+            return {
+                "code": 0,
+                "country": country.upper(),
+                "total": res["total"],
+                "nodes": res["nodes"]
+            }
+        except Exception as e:
+            pass
+
     out_dir = config_mgr.get_output_dir()
     sb_file = out_dir / "singbox.json"
     if not sb_file.exists():
@@ -423,9 +437,35 @@ async def get_github_sync():
     branch = cfg.get("branch", "main")
     target_dir = cfg.get("target_dir", "output")
     cdn_links = gh.generate_cdn_links(repo, branch, target_dir)
+    out_dir = config_mgr.get_output_dir()
+    node_counts = gh.count_output_nodes(out_dir)
+    history = gh.load_sync_history(limit=50)
     return {
         "config": cfg,
-        "cdn_links": cdn_links
+        "cdn_links": cdn_links,
+        "node_counts": node_counts,
+        "history": history
+    }
+
+
+@router.get("/api/github-sync/history")
+async def get_github_sync_history(limit: int = 50):
+    import web.github_sync as gh
+    history = gh.load_sync_history(limit=limit)
+    return {
+        "status": "ok",
+        "history": history,
+        "total": len(history)
+    }
+
+
+@router.delete("/api/github-sync/history")
+async def delete_github_sync_history():
+    import web.github_sync as gh
+    success = gh.clear_sync_history()
+    return {
+        "status": "ok" if success else "error",
+        "message": "更新历史记录已清空" if success else "清空历史记录失败"
     }
 
 
@@ -475,7 +515,15 @@ async def sync_github_now():
         raise HTTPException(status_code=400, detail="请先在设置中配置 GitHub Token 与仓库名称")
 
     out_dir = config_mgr.get_output_dir()
-    res = gh.sync_files_to_github(token, repo, branch, target_dir, out_dir, log_cb=log_buffer.write)
+    res = gh.sync_files_to_github(
+        token=token,
+        repo=repo,
+        branch=branch,
+        target_dir=target_dir,
+        local_dir=out_dir,
+        log_cb=log_buffer.write,
+        trigger="manual"
+    )
     cdn_links = gh.generate_cdn_links(repo, branch, target_dir)
     config_mgr.save_config({
         "github_sync": {
@@ -522,3 +570,52 @@ async def serve_subscription(file_path: str):
             "Content-Disposition": f'inline; filename="{target.name}"'
         }
     )
+
+
+# ═════════════════════════════════════════════════════════════════════
+# 统一定时任务管理 API
+# ═════════════════════════════════════════════════════════════════════
+
+class TaskToggleRequest(BaseModel):
+    enabled: bool
+
+class TaskUpdateRequest(BaseModel):
+    rule_value: Any
+
+
+@router.get("/api/tasks")
+async def get_all_scheduled_tasks():
+    """获取全系统统一管理的全部定时任务列表"""
+    try:
+        tasks = scheduler.get_all_tasks()
+        return {"status": "ok", "total": len(tasks), "tasks": tasks}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"获取定时任务列表失败: {e}")
+
+
+@router.post("/api/tasks/{task_id}/toggle")
+async def toggle_scheduled_task(task_id: str, req: TaskToggleRequest):
+    """启用或停用指定的定时任务"""
+    success = scheduler.toggle_task(task_id, req.enabled)
+    if not success:
+        raise HTTPException(status_code=400, detail=f"无法更新任务状态或未知任务 ID: {task_id}")
+    return {"status": "ok", "task_id": task_id, "enabled": req.enabled}
+
+
+@router.post("/api/tasks/{task_id}/update")
+async def update_scheduled_task_rule(task_id: str, req: TaskUpdateRequest):
+    """更新指定定时任务的调度规则"""
+    success = scheduler.update_task_rule(task_id, req.rule_value)
+    if not success:
+        raise HTTPException(status_code=400, detail=f"无效的调度规则表达式或任务 ID: {task_id}")
+    return {"status": "ok", "task_id": task_id, "rule_value": req.rule_value}
+
+
+@router.post("/api/tasks/{task_id}/run")
+async def trigger_scheduled_task_now(task_id: str):
+    """立即手动触发执行一次指定的定时任务"""
+    res = scheduler.trigger_task(task_id)
+    if res.get("status") != "ok":
+        raise HTTPException(status_code=400, detail=res.get("message", "任务执行失败"))
+    return res
+
