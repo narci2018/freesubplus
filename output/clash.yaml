@@ -4,7 +4,7 @@ allow-lan: true
 mode: rule
 log-level: info
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 - 204ms-37Mbps
+- name: 🇭🇰 中国香港 (Hong Kong) 01 - 151ms-37Mbps
   server: 85.121.245.104
   port: 443
   udp: true
@@ -17,98 +17,10 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /map/downloads?ed=2560
+    path: /settings/mall?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇹🇼 中国台湾 (Taiwan) 02 - 209ms-37Mbps
-  server: pqhinet.lajichang.xyz
-  port: 2053
-  udp: true
-  type: trojan
-  password: 847a3355-7d5e-4dc7-a7e4-a0c5ab9b8aa1
-  sni: bing.com
-  skip-cert-verify: true
-- name: 🇭🇰 中国香港 (Hong Kong) 03 - 236ms-37Mbps
-  server: 47.86.176.143
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /download?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇭🇰 中国香港 (Hong Kong) 04 - 255ms-37Mbps
-  server: tomleemusic.com.hk
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /cp/lib/outbound?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇸🇬 新加坡 (Singapore) 05 - 284ms-37Mbps
-  server: 168.107.90.208
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /list/teacher?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇸🇬 新加坡 (Singapore) 06 - 295ms-37Mbps
-  server: 38.244.150.113
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /tv?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇸🇬 新加坡 (Singapore) 07 - 296ms-37Mbps
-  server: 157.228.130.240
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /city?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇭🇰 中国香港 (Hong Kong) 08 - 298ms-37Mbps
+- name: 🇭🇰 中国香港 (Hong Kong) 02 - 154ms-37Mbps
   server: 103.143.81.178
   port: 443
   udp: true
@@ -121,11 +33,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /member/sort?ed=2560
+    path: /zh?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇸🇬 新加坡 (Singapore) 09 - 300ms-37Mbps
-  server: 172.236.132.46
+- name: 🇭🇰 中国香港 (Hong Kong) 03 - 158ms-37Mbps
+  server: 47.86.176.143
   port: 443
   udp: true
   type: vless
@@ -137,346 +49,10 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /settings?ed=2560
+    path: /thread?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇸🇬 新加坡 (Singapore) 10 - 304ms-37Mbps
-  server: 172.237.81.42
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /china/community/ask?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇸🇬 新加坡 (Singapore) 11 - 327ms-37Mbps
-  server: 152.42.173.234
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /type/seller?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 12 - 353ms-37Mbps
-  server: 167.179.106.168
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /sort/shows/tags?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 13 - 357ms-37Mbps
-  server: 202.182.97.156
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /test?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 14 - 367ms-37Mbps
-  server: 45.77.11.68
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /en?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 15 - 372ms-37Mbps
-  server: 139.180.202.209
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /program/special/items?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 16 - 373ms-37Mbps
-  server: 167.179.117.9
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /my/doc/config?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 17 - 373ms-37Mbps
-  server: 167.179.99.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /community?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 18 - 376ms-37Mbps
-  server: 45.63.124.130
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /redirect.html/classify?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 19 - 378ms-37Mbps
-  server: 45.76.97.162
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /archives?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 20 - 384ms-37Mbps
-  server: 161.33.205.206
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /view/drama?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 21 - 387ms-37Mbps
-  server: 104.156.239.15
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /redirect.html/mall?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 22 - 390ms-37Mbps
-  server: 13.158.86.30
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /retrieve?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 23 - 391ms-37Mbps
-  server: 167.179.90.164
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /channel/jump.html?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 24 - 392ms-37Mbps
-  server: 167.179.119.229
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /tools/article?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇭🇰 中国香港 (Hong Kong) 25 - 398ms-37Mbps
-  server: 43.174.194.1
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /act?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇹🇼 中国台湾 (Taiwan) 26 - 402ms-37Mbps
-  server: 140.235.39.162
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /cb/blog/bd?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇯🇵 日本 (Japan) 27 - 404ms-37Mbps
-  server: 104.238.148.149
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /discuss/categories/streams?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇭🇰 中国香港 (Hong Kong) 28 - 406ms-37Mbps
-  server: 43.174.218.1
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /redirect/home/china?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇭🇰 中国香港 (Hong Kong) 29 - 408ms-37Mbps
-  server: 172.93.188.25
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /f/search/seller?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇭🇰 中国香港 (Hong Kong) 30 - 421ms-37Mbps
-  server: 43.174.193.1
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /channel?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇭🇰 中国香港 (Hong Kong) 31 - 467ms-37Mbps
+- name: 🇭🇰 中国香港 (Hong Kong) 04 - 193ms-37Mbps
   server: 193.134.209.165
   port: 443
   udp: true
@@ -489,11 +65,19 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /f?ed=2560
+    path: /jump.html?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇰🇷 韩国 (South Korea) 32 - 599ms-37Mbps
-  server: 131.186.16.166
+- name: 🇹🇼 中国台湾 (Taiwan) 05 - 208ms-37Mbps
+  server: pqhinet.lajichang.xyz
+  port: 2053
+  udp: true
+  type: trojan
+  password: 847a3355-7d5e-4dc7-a7e4-a0c5ab9b8aa1
+  sni: bing.com
+  skip-cert-verify: true
+- name: 🇭🇰 中国香港 (Hong Kong) 06 - 248ms-37Mbps
+  server: tomleemusic.com.hk
   port: 443
   udp: true
   type: vless
@@ -505,11 +89,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /page?ed=2560
+    path: /payment/mobile?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇰🇷 韩国 (South Korea) 33 - 642ms-37Mbps
-  server: 123.111.169.70
+- name: 🇸🇬 新加坡 (Singapore) 07 - 293ms-37Mbps
+  server: 38.244.150.113
   port: 443
   udp: true
   type: vless
@@ -521,11 +105,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /streaming/lives/gif?ed=2560
+    path: /pdf?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇰🇷 韩国 (South Korea) 34 - 644ms-37Mbps
-  server: 130.94.29.155
+- name: 🇸🇬 新加坡 (Singapore) 08 - 293ms-37Mbps
+  server: 172.237.81.42
   port: 443
   udp: true
   type: vless
@@ -537,11 +121,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /document?ed=2560
+    path: /star?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇰🇷 韩国 (South Korea) 35 - 647ms-37Mbps
-  server: 131.186.26.94
+- name: 🇸🇬 新加坡 (Singapore) 09 - 330ms-37Mbps
+  server: 172.236.132.46
   port: 443
   udp: true
   type: vless
@@ -553,11 +137,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /comic/about?ed=2560
+    path: /categories/sort/setting?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇰🇷 韩国 (South Korea) 36 - 655ms-16Mbps
-  server: 43.155.208.254
+- name: 🇯🇵 日本 (Japan) 10 - 339ms-37Mbps
+  server: 45.63.124.130
   port: 443
   udp: true
   type: vless
@@ -569,11 +153,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /post/my/mobile?ed=2560
+    path: /tech/episodes/favourites?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇩🇪 德国 (Germany) 37 - 756ms-37Mbps
-  server: 45.147.48.147
+- name: 🇯🇵 日本 (Japan) 11 - 339ms-37Mbps
+  server: 167.179.90.164
   port: 443
   udp: true
   type: vless
@@ -585,139 +169,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /episode?ed=2560
+    path: /faq?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇰🇷 韩国 (South Korea) 38 - 758ms-37Mbps
-  server: 140.238.5.86
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /view/member/act?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇹🇼 中国台湾 (Taiwan) 39 - 793ms-37Mbps
-  server: 85.237.207.126
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /zh/seller/bt?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇭🇰 中国香港 (Hong Kong) 40 - 802ms-37Mbps
-  server: 185.65.151.81
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /members/my?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇰🇷 韩国 (South Korea) 41 - 836ms-37Mbps
-  server: 131.186.25.156
-  port: 2087
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /soft?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 42 - 846ms-37Mbps
-  server: 45.77.7.3
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /china/shop?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 43 - 853ms-37Mbps
-  server: 149.248.39.148
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /jp/auth?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 44 - 891ms-37Mbps
-  server: 201.4.14.53
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /lives/drama?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 45 - 909ms-37Mbps
-  server: 167.172.223.14
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /group?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 46 - 924ms-37Mbps
-  server: 107.161.24.195
+- name: 🇯🇵 日本 (Japan) 12 - 348ms-37Mbps
+  server: 45.77.11.68
   port: 443
   udp: true
   type: vless
@@ -732,8 +188,8 @@ proxies:
     path: /store?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 47 - 930ms-37Mbps
-  server: 24.199.122.93
+- name: 🇯🇵 日本 (Japan) 13 - 353ms-37Mbps
+  server: 104.238.148.149
   port: 443
   udp: true
   type: vless
@@ -745,11 +201,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /teacher/clip?ed=2560
+    path: /type/star/community?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 48 - 933ms-37Mbps
-  server: 45.79.227.48
+- name: 🇯🇵 日本 (Japan) 14 - 353ms-37Mbps
+  server: 167.179.119.229
   port: 443
   udp: true
   type: vless
@@ -761,11 +217,43 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /urls/auth?ed=2560
+    path: /archive?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 49 - 944ms-37Mbps
-  server: 45.63.90.101
+- name: 🇯🇵 日本 (Japan) 15 - 354ms-37Mbps
+  server: 139.180.202.209
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /item/index?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇭🇰 中国香港 (Hong Kong) 16 - 356ms-37Mbps
+  server: 43.174.218.1
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /section/groups?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇯🇵 日本 (Japan) 17 - 361ms-37Mbps
+  server: 161.33.205.206
   port: 8443
   udp: true
   type: vless
@@ -777,11 +265,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /special?ed=2560
+    path: /films/view?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 50 - 1021ms-37Mbps
-  server: 91.99.132.207
+- name: 🇭🇰 中国香港 (Hong Kong) 18 - 364ms-37Mbps
+  server: 43.174.194.1
   port: 443
   udp: true
   type: vless
@@ -793,43 +281,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /p/streaming?ed=2560
+    path: /htm/pics?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 51 - 1028ms-37Mbps
-  server: 192.155.85.108
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /articles/album?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇰🇷 韩国 (South Korea) 52 - 1033ms-21Mbps
-  server: 123.111.169.70
-  port: 2083
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /pay/service?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 53 - 1039ms-37Mbps
-  server: 186.241.106.11
+- name: 🇭🇰 中国香港 (Hong Kong) 19 - 365ms-37Mbps
+  server: 43.174.193.1
   port: 443
   udp: true
   type: vless
@@ -841,491 +297,11 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /ranking/torrent/txt?ed=2560
+    path: /tech?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 54 - 1045ms-37Mbps
-  server: 5.75.184.2
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /books?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 55 - 1051ms-37Mbps
-  server: 217.60.39.188
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /discuss?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 56 - 1054ms-37Mbps
-  server: 153.56.171.97
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /f?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 57 - 1055ms-37Mbps
-  server: 194.59.245.245
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /pic?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇩🇪 德国 (Germany) 58 - 1060ms-37Mbps
-  server: 47.245.134.84
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /doc/about/account?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇪🇸 西班牙 (Spain) 59 - 1085ms-37Mbps
-  server: 185.114.72.31
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /ads?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇮🇳 印度 (India) 60 - 1087ms-37Mbps
-  server: 94.16.114.184
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /chat/teacher/articles?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇩🇪 德国 (Germany) 61 - 1116ms-37Mbps
-  server: 185.170.113.164
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /setting?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 62 - 1118ms-37Mbps
-  server: 46.225.136.91
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /home/show?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 63 - 1118ms-37Mbps
-  server: 46.225.31.235
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /sale/manhua/list?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 64 - 1121ms-37Mbps
-  server: 91.149.218.88
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /search/documents?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 65 - 1139ms-37Mbps
-  server: 94.183.187.190
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /details/community/archives?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 66 - 1145ms-37Mbps
-  server: 54.37.96.177
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /m/share/videos?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇪🇸 西班牙 (Spain) 67 - 1152ms-37Mbps
-  server: 185.237.234.67
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /pay?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇬🇧 英国 (United Kingdom) 68 - 1159ms-37Mbps
-  server: 178.79.131.26
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /pictures/collect/index?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇪🇸 西班牙 (Spain) 69 - 1167ms-37Mbps
-  server: 91.149.242.134
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /services?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 70 - 1172ms-37Mbps
-  server: 78.47.203.106
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /categories/clip/music?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 71 - 1210ms-37Mbps
-  server: 157.90.175.48
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /categories/shop/books?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 72 - 1223ms-37Mbps
-  server: 37.59.114.40
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /collection/travel/courses?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇪🇸 西班牙 (Spain) 73 - 1229ms-37Mbps
-  server: 93.93.119.91
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /item?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 74 - 1232ms-37Mbps
-  server: 91.107.155.211
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /play/teacher/uploads?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇮🇳 印度 (India) 75 - 1247ms-37Mbps
-  server: 92.118.8.248
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /order/doc?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇪🇸 西班牙 (Spain) 76 - 1263ms-37Mbps
-  server: 82.223.109.250
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /forums/star?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇬🇧 英国 (United Kingdom) 77 - 1284ms-37Mbps
-  server: uplus.co.kr
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /album/ads/dload?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇪🇸 西班牙 (Spain) 78 - 1287ms-37Mbps
-  server: 34.175.46.70
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /chat/work/doc?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇪🇸 西班牙 (Spain) 79 - 1337ms-37Mbps
-  server: 185.232.205.200
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /picture/seller?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 80 - 1342ms-37Mbps
-  server: 5.75.201.93
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /topic?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇪🇸 西班牙 (Spain) 81 - 1356ms-37Mbps
-  server: 185.114.73.145
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /service/pic?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇫🇷 法国 (France) 82 - 1363ms-37Mbps
-  server: 46.224.154.118
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /student?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 83 - 1368ms-37Mbps
-  server: 104.com.tw
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /jumping?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇪🇸 西班牙 (Spain) 84 - 1370ms-37Mbps
-  server: 195.96.132.175
+- name: 🇯🇵 日本 (Japan) 20 - 367ms-31Mbps
+  server: 167.179.99.0
   port: 443
   udp: true
   type: vless
@@ -1340,9 +316,9 @@ proxies:
     path: /m?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇪🇸 西班牙 (Spain) 85 - 1384ms-37Mbps
-  server: 185.232.205.100
-  port: 2053
+- name: 🇯🇵 日本 (Japan) 21 - 378ms-37Mbps
+  server: 45.76.97.162
+  port: 443
   udp: true
   type: vless
   uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
@@ -1353,10 +329,394 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /collection/episode/chat?ed=2560
+    path: /music/jump.html?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 86 - 1413ms-37Mbps
+- name: 🇯🇵 日本 (Japan) 22 - 380ms-37Mbps
+  server: 104.156.239.15
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /lib/friends/anime?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇯🇵 日本 (Japan) 23 - 380ms-37Mbps
+  server: 202.182.97.156
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /film/retrieve?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇯🇵 日本 (Japan) 24 - 381ms-37Mbps
+  server: 13.158.86.30
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /members?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇯🇵 日本 (Japan) 25 - 381ms-37Mbps
+  server: 167.179.106.168
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /clip/anime/archive?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇯🇵 日本 (Japan) 26 - 411ms-37Mbps
+  server: 167.179.117.9
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /code/forums?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇭🇰 中国香港 (Hong Kong) 27 - 417ms-37Mbps
+  server: 172.93.188.25
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /online/message/upload?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇰🇷 韩国 (South Korea) 28 - 542ms-37Mbps
+  server: 130.94.29.155
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /en/pics?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇸🇬 新加坡 (Singapore) 29 - 555ms-37Mbps
+  server: 157.228.130.240
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /doc/events?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇰🇷 韩国 (South Korea) 30 - 563ms-16Mbps
+  server: 43.155.208.254
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /streaming/m/config?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇰🇷 韩国 (South Korea) 31 - 599ms-37Mbps
+  server: 131.186.25.156
+  port: 2087
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /service/game?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇰🇷 韩国 (South Korea) 32 - 661ms-37Mbps
+  server: 131.186.26.94
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /event/resource?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇰🇷 韩国 (South Korea) 33 - 683ms-37Mbps
+  server: 131.186.16.166
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /share/uploads/p?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇰🇷 韩国 (South Korea) 34 - 777ms-37Mbps
+  server: 140.238.5.86
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /shows?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇭🇰 中国香港 (Hong Kong) 35 - 784ms-37Mbps
+  server: 185.65.151.81
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /task?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇩🇪 德国 (Germany) 36 - 787ms-24Mbps
+  server: 45.147.48.147
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /product/settings?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 37 - 815ms-37Mbps
+  server: 104.com.tw
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /order/pages/edu?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 38 - 815ms-37Mbps
+  server: 149.248.39.148
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /friends/out.php?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 39 - 876ms-37Mbps
+  server: 107.161.24.195
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /page/pics?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 40 - 881ms-37Mbps
+  server: 45.63.90.101
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /shows/index?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 41 - 900ms-37Mbps
+  server: 45.79.227.48
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /photos/pic/member?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 42 - 901ms-37Mbps
+  server: 24.199.122.93
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /project?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 43 - 914ms-37Mbps
+  server: 167.172.223.14
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /links/web?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 44 - 915ms-37Mbps
+  server: 201.4.14.53
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /tools?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 45 - 927ms-37Mbps
+  server: 45.77.7.3
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /tools/upload/pic?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 46 - 933ms-37Mbps
   server: guardian.com.vn
   port: 443
   udp: true
@@ -1369,10 +729,634 @@ proxies:
   ech: true
   network: ws
   ws-opts:
-    path: /topic?ed=2560
+    path: /show/photos?ed=2560
     headers:
       Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 87 - 1522ms-37Mbps
+- name: 🇺🇸 美国 (United States) 47 - 935ms-20Mbps
+  server: 186.241.106.11
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /documents?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇰🇷 韩国 (South Korea) 48 - 937ms-37Mbps
+  server: 123.111.169.70
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /en?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇩🇪 德国 (Germany) 49 - 946ms-37Mbps
+  server: 94.16.114.184
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /gif?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 50 - 950ms-37Mbps
+  server: 192.155.85.108
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /teacher?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 51 - 985ms-37Mbps
+  server: 178.104.164.45
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /products/club?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇹🇼 中国台湾 (Taiwan) 52 - 1010ms-37Mbps
+  server: 140.235.39.162
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /app?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇸🇬 新加坡 (Singapore) 53 - 1028ms-37Mbps
+  server: 152.42.173.234
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /payment?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇬🇧 英国 (United Kingdom) 54 - 1029ms-20Mbps
+  server: 178.79.131.26
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /play?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 55 - 1043ms-37Mbps
+  server: 91.149.218.88
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /go?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇩🇪 德国 (Germany) 56 - 1047ms-37Mbps
+  server: 47.245.134.84
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /products/discuss/document?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 57 - 1051ms-37Mbps
+  server: 194.59.245.245
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /category/urls/project?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 58 - 1055ms-37Mbps
+  server: 94.183.187.190
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /playlist/details?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇸🇬 新加坡 (Singapore) 59 - 1058ms-37Mbps
+  server: 168.107.90.208
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /p/m/payment?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇪🇸 西班牙 (Spain) 60 - 1060ms-37Mbps
+  server: 91.149.242.134
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /online/mag/source?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇪🇸 西班牙 (Spain) 61 - 1060ms-37Mbps
+  server: 185.114.72.31
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /teacher?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 62 - 1070ms-37Mbps
+  server: 157.90.175.48
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /jump/album/category?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇩🇪 德国 (Germany) 63 - 1081ms-37Mbps
+  server: 92.118.8.248
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /cart/contact/channel?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 64 - 1089ms-37Mbps
+  server: 91.107.155.211
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /payment?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 65 - 1092ms-37Mbps
+  server: 78.47.203.106
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /tag?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 66 - 1093ms-37Mbps
+  server: 5.75.184.2
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /clip/download/index?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 67 - 1106ms-37Mbps
+  server: 5.75.201.93
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /out.html?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 68 - 1107ms-37Mbps
+  server: 46.225.31.235
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /pic/detail/jumping?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇩🇪 德国 (Germany) 69 - 1114ms-37Mbps
+  server: 185.170.113.164
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /favorite?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 70 - 1116ms-37Mbps
+  server: 37.59.114.40
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /config/activity/blogs?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 71 - 1117ms-37Mbps
+  server: 91.99.132.207
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /order/mall?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 72 - 1126ms-37Mbps
+  server: 46.225.136.91
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /share/blogs?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇪🇸 西班牙 (Spain) 73 - 1137ms-37Mbps
+  server: 82.223.109.250
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /ajax?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇬🇧 英国 (United Kingdom) 74 - 1152ms-37Mbps
+  server: uplus.co.kr
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /zh-cn/share?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 75 - 1160ms-37Mbps
+  server: 153.56.171.97
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /study/doujin/map?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇷 法国 (France) 76 - 1161ms-37Mbps
+  server: 54.37.96.177
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /clips/lib?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇹🇼 中国台湾 (Taiwan) 77 - 1221ms-37Mbps
+  server: 85.237.207.126
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /work/class?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇪🇸 西班牙 (Spain) 78 - 1302ms-37Mbps
+  server: 93.93.119.91
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /favorite?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇪🇸 西班牙 (Spain) 79 - 1323ms-37Mbps
+  server: 195.96.132.175
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /web/drama/go.html?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇪🇸 西班牙 (Spain) 80 - 1350ms-37Mbps
+  server: 185.232.205.200
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /games?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇪🇸 西班牙 (Spain) 81 - 1387ms-37Mbps
+  server: 185.232.205.100
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /dl/redirect.html?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇰🇷 韩国 (South Korea) 82 - 1401ms-37Mbps
+  server: 123.111.169.70
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /services/company/hot?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇪🇸 西班牙 (Spain) 83 - 1409ms-37Mbps
+  server: 185.114.73.145
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /groups?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇫🇮 芬兰 (Finland) 84 - 1432ms-37Mbps
+  server: 213.165.58.111
+  port: 443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /buy?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇪🇸 西班牙 (Spain) 85 - 1468ms-37Mbps
+  server: 34.175.46.70
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
+  tls: true
+  servername: loveme.ilyou6.indevs.in
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  ech: true
+  network: ws
+  ws-opts:
+    path: /comic/hot?ed=2560
+    headers:
+      Host: loveme.ilyou6.indevs.in
+- name: 🇺🇸 美国 (United States) 86 - 1542ms-37Mbps
   server: guessable-turnpikes.cdn-content.com
   port: 443
   udp: true
@@ -1387,39 +1371,7 @@ proxies:
     path: /ws
     headers:
       Host: guessable-turnpikes.cdn-content.com
-- name: 🇫🇮 芬兰 (Finland) 88 - 1595ms-37Mbps
-  server: 213.165.58.111
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /dl?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇭🇰 中国香港 (Hong Kong) 89 - 1636ms-37Mbps
-  server: locknlock.vn
-  port: 443
-  udp: true
-  type: vless
-  uuid: 08ea5abf-fbe9-4c40-983d-099076942b93
-  tls: true
-  servername: loveme.ilyou6.indevs.in
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  ech: true
-  network: ws
-  ws-opts:
-    path: /tv/feedback/activity?ed=2560
-    headers:
-      Host: loveme.ilyou6.indevs.in
-- name: 🇺🇸 美国 (United States) 90 - 1727ms-37Mbps
+- name: 🇺🇸 美国 (United States) 87 - 1706ms-37Mbps
   server: anecdotal-part.video-streams.org
   port: 443
   udp: true
@@ -1439,190 +1391,184 @@ proxy-groups:
   type: select
   proxies:
   - AUTO
-  - 🇭🇰 中国香港 (Hong Kong) 01 - 204ms-37Mbps
-  - 🇹🇼 中国台湾 (Taiwan) 02 - 209ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 03 - 236ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 04 - 255ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 05 - 284ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 06 - 295ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 07 - 296ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 08 - 298ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 09 - 300ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 10 - 304ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 11 - 327ms-37Mbps
-  - 🇯🇵 日本 (Japan) 12 - 353ms-37Mbps
-  - 🇯🇵 日本 (Japan) 13 - 357ms-37Mbps
-  - 🇯🇵 日本 (Japan) 14 - 367ms-37Mbps
-  - 🇯🇵 日本 (Japan) 15 - 372ms-37Mbps
-  - 🇯🇵 日本 (Japan) 16 - 373ms-37Mbps
-  - 🇯🇵 日本 (Japan) 17 - 373ms-37Mbps
-  - 🇯🇵 日本 (Japan) 18 - 376ms-37Mbps
-  - 🇯🇵 日本 (Japan) 19 - 378ms-37Mbps
-  - 🇯🇵 日本 (Japan) 20 - 384ms-37Mbps
-  - 🇯🇵 日本 (Japan) 21 - 387ms-37Mbps
-  - 🇯🇵 日本 (Japan) 22 - 390ms-37Mbps
-  - 🇯🇵 日本 (Japan) 23 - 391ms-37Mbps
-  - 🇯🇵 日本 (Japan) 24 - 392ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 25 - 398ms-37Mbps
-  - 🇹🇼 中国台湾 (Taiwan) 26 - 402ms-37Mbps
-  - 🇯🇵 日本 (Japan) 27 - 404ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 28 - 406ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 29 - 408ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 30 - 421ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 31 - 467ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 32 - 599ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 33 - 642ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 34 - 644ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 35 - 647ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 36 - 655ms-16Mbps
-  - 🇩🇪 德国 (Germany) 37 - 756ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 38 - 758ms-37Mbps
-  - 🇹🇼 中国台湾 (Taiwan) 39 - 793ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 40 - 802ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 41 - 836ms-37Mbps
-  - 🇺🇸 美国 (United States) 42 - 846ms-37Mbps
-  - 🇺🇸 美国 (United States) 43 - 853ms-37Mbps
-  - 🇺🇸 美国 (United States) 44 - 891ms-37Mbps
-  - 🇺🇸 美国 (United States) 45 - 909ms-37Mbps
-  - 🇺🇸 美国 (United States) 46 - 924ms-37Mbps
-  - 🇺🇸 美国 (United States) 47 - 930ms-37Mbps
-  - 🇺🇸 美国 (United States) 48 - 933ms-37Mbps
-  - 🇺🇸 美国 (United States) 49 - 944ms-37Mbps
-  - 🇫🇷 法国 (France) 50 - 1021ms-37Mbps
-  - 🇺🇸 美国 (United States) 51 - 1028ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 52 - 1033ms-21Mbps
-  - 🇺🇸 美国 (United States) 53 - 1039ms-37Mbps
-  - 🇫🇷 法国 (France) 54 - 1045ms-37Mbps
-  - 🇫🇷 法国 (France) 55 - 1051ms-37Mbps
-  - 🇫🇷 法国 (France) 56 - 1054ms-37Mbps
-  - 🇫🇷 法国 (France) 57 - 1055ms-37Mbps
-  - 🇩🇪 德国 (Germany) 58 - 1060ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 59 - 1085ms-37Mbps
-  - 🇮🇳 印度 (India) 60 - 1087ms-37Mbps
-  - 🇩🇪 德国 (Germany) 61 - 1116ms-37Mbps
-  - 🇫🇷 法国 (France) 62 - 1118ms-37Mbps
-  - 🇫🇷 法国 (France) 63 - 1118ms-37Mbps
-  - 🇫🇷 法国 (France) 64 - 1121ms-37Mbps
-  - 🇫🇷 法国 (France) 65 - 1139ms-37Mbps
-  - 🇫🇷 法国 (France) 66 - 1145ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 67 - 1152ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 68 - 1159ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 69 - 1167ms-37Mbps
-  - 🇫🇷 法国 (France) 70 - 1172ms-37Mbps
-  - 🇫🇷 法国 (France) 71 - 1210ms-37Mbps
-  - 🇫🇷 法国 (France) 72 - 1223ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 73 - 1229ms-37Mbps
-  - 🇫🇷 法国 (France) 74 - 1232ms-37Mbps
-  - 🇮🇳 印度 (India) 75 - 1247ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 76 - 1263ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 77 - 1284ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 78 - 1287ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 79 - 1337ms-37Mbps
-  - 🇫🇷 法国 (France) 80 - 1342ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 81 - 1356ms-37Mbps
-  - 🇫🇷 法国 (France) 82 - 1363ms-37Mbps
-  - 🇺🇸 美国 (United States) 83 - 1368ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 84 - 1370ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 85 - 1384ms-37Mbps
-  - 🇺🇸 美国 (United States) 86 - 1413ms-37Mbps
-  - 🇺🇸 美国 (United States) 87 - 1522ms-37Mbps
-  - 🇫🇮 芬兰 (Finland) 88 - 1595ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 89 - 1636ms-37Mbps
-  - 🇺🇸 美国 (United States) 90 - 1727ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 01 - 151ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 02 - 154ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 03 - 158ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 04 - 193ms-37Mbps
+  - 🇹🇼 中国台湾 (Taiwan) 05 - 208ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 06 - 248ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 07 - 293ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 08 - 293ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 09 - 330ms-37Mbps
+  - 🇯🇵 日本 (Japan) 10 - 339ms-37Mbps
+  - 🇯🇵 日本 (Japan) 11 - 339ms-37Mbps
+  - 🇯🇵 日本 (Japan) 12 - 348ms-37Mbps
+  - 🇯🇵 日本 (Japan) 13 - 353ms-37Mbps
+  - 🇯🇵 日本 (Japan) 14 - 353ms-37Mbps
+  - 🇯🇵 日本 (Japan) 15 - 354ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 16 - 356ms-37Mbps
+  - 🇯🇵 日本 (Japan) 17 - 361ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 18 - 364ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 19 - 365ms-37Mbps
+  - 🇯🇵 日本 (Japan) 20 - 367ms-31Mbps
+  - 🇯🇵 日本 (Japan) 21 - 378ms-37Mbps
+  - 🇯🇵 日本 (Japan) 22 - 380ms-37Mbps
+  - 🇯🇵 日本 (Japan) 23 - 380ms-37Mbps
+  - 🇯🇵 日本 (Japan) 24 - 381ms-37Mbps
+  - 🇯🇵 日本 (Japan) 25 - 381ms-37Mbps
+  - 🇯🇵 日本 (Japan) 26 - 411ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 27 - 417ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 28 - 542ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 29 - 555ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 30 - 563ms-16Mbps
+  - 🇰🇷 韩国 (South Korea) 31 - 599ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 32 - 661ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 33 - 683ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 34 - 777ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 35 - 784ms-37Mbps
+  - 🇩🇪 德国 (Germany) 36 - 787ms-24Mbps
+  - 🇺🇸 美国 (United States) 37 - 815ms-37Mbps
+  - 🇺🇸 美国 (United States) 38 - 815ms-37Mbps
+  - 🇺🇸 美国 (United States) 39 - 876ms-37Mbps
+  - 🇺🇸 美国 (United States) 40 - 881ms-37Mbps
+  - 🇺🇸 美国 (United States) 41 - 900ms-37Mbps
+  - 🇺🇸 美国 (United States) 42 - 901ms-37Mbps
+  - 🇺🇸 美国 (United States) 43 - 914ms-37Mbps
+  - 🇺🇸 美国 (United States) 44 - 915ms-37Mbps
+  - 🇺🇸 美国 (United States) 45 - 927ms-37Mbps
+  - 🇺🇸 美国 (United States) 46 - 933ms-37Mbps
+  - 🇺🇸 美国 (United States) 47 - 935ms-20Mbps
+  - 🇰🇷 韩国 (South Korea) 48 - 937ms-37Mbps
+  - 🇩🇪 德国 (Germany) 49 - 946ms-37Mbps
+  - 🇺🇸 美国 (United States) 50 - 950ms-37Mbps
+  - 🇫🇷 法国 (France) 51 - 985ms-37Mbps
+  - 🇹🇼 中国台湾 (Taiwan) 52 - 1010ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 53 - 1028ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 54 - 1029ms-20Mbps
+  - 🇫🇷 法国 (France) 55 - 1043ms-37Mbps
+  - 🇩🇪 德国 (Germany) 56 - 1047ms-37Mbps
+  - 🇫🇷 法国 (France) 57 - 1051ms-37Mbps
+  - 🇫🇷 法国 (France) 58 - 1055ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 59 - 1058ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 60 - 1060ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 61 - 1060ms-37Mbps
+  - 🇫🇷 法国 (France) 62 - 1070ms-37Mbps
+  - 🇩🇪 德国 (Germany) 63 - 1081ms-37Mbps
+  - 🇫🇷 法国 (France) 64 - 1089ms-37Mbps
+  - 🇫🇷 法国 (France) 65 - 1092ms-37Mbps
+  - 🇫🇷 法国 (France) 66 - 1093ms-37Mbps
+  - 🇫🇷 法国 (France) 67 - 1106ms-37Mbps
+  - 🇫🇷 法国 (France) 68 - 1107ms-37Mbps
+  - 🇩🇪 德国 (Germany) 69 - 1114ms-37Mbps
+  - 🇫🇷 法国 (France) 70 - 1116ms-37Mbps
+  - 🇫🇷 法国 (France) 71 - 1117ms-37Mbps
+  - 🇫🇷 法国 (France) 72 - 1126ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 73 - 1137ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 74 - 1152ms-37Mbps
+  - 🇫🇷 法国 (France) 75 - 1160ms-37Mbps
+  - 🇫🇷 法国 (France) 76 - 1161ms-37Mbps
+  - 🇹🇼 中国台湾 (Taiwan) 77 - 1221ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 78 - 1302ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 79 - 1323ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 80 - 1350ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 81 - 1387ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 82 - 1401ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 83 - 1409ms-37Mbps
+  - 🇫🇮 芬兰 (Finland) 84 - 1432ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 85 - 1468ms-37Mbps
+  - 🇺🇸 美国 (United States) 86 - 1542ms-37Mbps
+  - 🇺🇸 美国 (United States) 87 - 1706ms-37Mbps
 - name: AUTO
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 300
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 - 204ms-37Mbps
-  - 🇹🇼 中国台湾 (Taiwan) 02 - 209ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 03 - 236ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 04 - 255ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 05 - 284ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 06 - 295ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 07 - 296ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 08 - 298ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 09 - 300ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 10 - 304ms-37Mbps
-  - 🇸🇬 新加坡 (Singapore) 11 - 327ms-37Mbps
-  - 🇯🇵 日本 (Japan) 12 - 353ms-37Mbps
-  - 🇯🇵 日本 (Japan) 13 - 357ms-37Mbps
-  - 🇯🇵 日本 (Japan) 14 - 367ms-37Mbps
-  - 🇯🇵 日本 (Japan) 15 - 372ms-37Mbps
-  - 🇯🇵 日本 (Japan) 16 - 373ms-37Mbps
-  - 🇯🇵 日本 (Japan) 17 - 373ms-37Mbps
-  - 🇯🇵 日本 (Japan) 18 - 376ms-37Mbps
-  - 🇯🇵 日本 (Japan) 19 - 378ms-37Mbps
-  - 🇯🇵 日本 (Japan) 20 - 384ms-37Mbps
-  - 🇯🇵 日本 (Japan) 21 - 387ms-37Mbps
-  - 🇯🇵 日本 (Japan) 22 - 390ms-37Mbps
-  - 🇯🇵 日本 (Japan) 23 - 391ms-37Mbps
-  - 🇯🇵 日本 (Japan) 24 - 392ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 25 - 398ms-37Mbps
-  - 🇹🇼 中国台湾 (Taiwan) 26 - 402ms-37Mbps
-  - 🇯🇵 日本 (Japan) 27 - 404ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 28 - 406ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 29 - 408ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 30 - 421ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 31 - 467ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 32 - 599ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 33 - 642ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 34 - 644ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 35 - 647ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 36 - 655ms-16Mbps
-  - 🇩🇪 德国 (Germany) 37 - 756ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 38 - 758ms-37Mbps
-  - 🇹🇼 中国台湾 (Taiwan) 39 - 793ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 40 - 802ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 41 - 836ms-37Mbps
-  - 🇺🇸 美国 (United States) 42 - 846ms-37Mbps
-  - 🇺🇸 美国 (United States) 43 - 853ms-37Mbps
-  - 🇺🇸 美国 (United States) 44 - 891ms-37Mbps
-  - 🇺🇸 美国 (United States) 45 - 909ms-37Mbps
-  - 🇺🇸 美国 (United States) 46 - 924ms-37Mbps
-  - 🇺🇸 美国 (United States) 47 - 930ms-37Mbps
-  - 🇺🇸 美国 (United States) 48 - 933ms-37Mbps
-  - 🇺🇸 美国 (United States) 49 - 944ms-37Mbps
-  - 🇫🇷 法国 (France) 50 - 1021ms-37Mbps
-  - 🇺🇸 美国 (United States) 51 - 1028ms-37Mbps
-  - 🇰🇷 韩国 (South Korea) 52 - 1033ms-21Mbps
-  - 🇺🇸 美国 (United States) 53 - 1039ms-37Mbps
-  - 🇫🇷 法国 (France) 54 - 1045ms-37Mbps
-  - 🇫🇷 法国 (France) 55 - 1051ms-37Mbps
-  - 🇫🇷 法国 (France) 56 - 1054ms-37Mbps
-  - 🇫🇷 法国 (France) 57 - 1055ms-37Mbps
-  - 🇩🇪 德国 (Germany) 58 - 1060ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 59 - 1085ms-37Mbps
-  - 🇮🇳 印度 (India) 60 - 1087ms-37Mbps
-  - 🇩🇪 德国 (Germany) 61 - 1116ms-37Mbps
-  - 🇫🇷 法国 (France) 62 - 1118ms-37Mbps
-  - 🇫🇷 法国 (France) 63 - 1118ms-37Mbps
-  - 🇫🇷 法国 (France) 64 - 1121ms-37Mbps
-  - 🇫🇷 法国 (France) 65 - 1139ms-37Mbps
-  - 🇫🇷 法国 (France) 66 - 1145ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 67 - 1152ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 68 - 1159ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 69 - 1167ms-37Mbps
-  - 🇫🇷 法国 (France) 70 - 1172ms-37Mbps
-  - 🇫🇷 法国 (France) 71 - 1210ms-37Mbps
-  - 🇫🇷 法国 (France) 72 - 1223ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 73 - 1229ms-37Mbps
-  - 🇫🇷 法国 (France) 74 - 1232ms-37Mbps
-  - 🇮🇳 印度 (India) 75 - 1247ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 76 - 1263ms-37Mbps
-  - 🇬🇧 英国 (United Kingdom) 77 - 1284ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 78 - 1287ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 79 - 1337ms-37Mbps
-  - 🇫🇷 法国 (France) 80 - 1342ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 81 - 1356ms-37Mbps
-  - 🇫🇷 法国 (France) 82 - 1363ms-37Mbps
-  - 🇺🇸 美国 (United States) 83 - 1368ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 84 - 1370ms-37Mbps
-  - 🇪🇸 西班牙 (Spain) 85 - 1384ms-37Mbps
-  - 🇺🇸 美国 (United States) 86 - 1413ms-37Mbps
-  - 🇺🇸 美国 (United States) 87 - 1522ms-37Mbps
-  - 🇫🇮 芬兰 (Finland) 88 - 1595ms-37Mbps
-  - 🇭🇰 中国香港 (Hong Kong) 89 - 1636ms-37Mbps
-  - 🇺🇸 美国 (United States) 90 - 1727ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 01 - 151ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 02 - 154ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 03 - 158ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 04 - 193ms-37Mbps
+  - 🇹🇼 中国台湾 (Taiwan) 05 - 208ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 06 - 248ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 07 - 293ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 08 - 293ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 09 - 330ms-37Mbps
+  - 🇯🇵 日本 (Japan) 10 - 339ms-37Mbps
+  - 🇯🇵 日本 (Japan) 11 - 339ms-37Mbps
+  - 🇯🇵 日本 (Japan) 12 - 348ms-37Mbps
+  - 🇯🇵 日本 (Japan) 13 - 353ms-37Mbps
+  - 🇯🇵 日本 (Japan) 14 - 353ms-37Mbps
+  - 🇯🇵 日本 (Japan) 15 - 354ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 16 - 356ms-37Mbps
+  - 🇯🇵 日本 (Japan) 17 - 361ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 18 - 364ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 19 - 365ms-37Mbps
+  - 🇯🇵 日本 (Japan) 20 - 367ms-31Mbps
+  - 🇯🇵 日本 (Japan) 21 - 378ms-37Mbps
+  - 🇯🇵 日本 (Japan) 22 - 380ms-37Mbps
+  - 🇯🇵 日本 (Japan) 23 - 380ms-37Mbps
+  - 🇯🇵 日本 (Japan) 24 - 381ms-37Mbps
+  - 🇯🇵 日本 (Japan) 25 - 381ms-37Mbps
+  - 🇯🇵 日本 (Japan) 26 - 411ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 27 - 417ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 28 - 542ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 29 - 555ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 30 - 563ms-16Mbps
+  - 🇰🇷 韩国 (South Korea) 31 - 599ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 32 - 661ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 33 - 683ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 34 - 777ms-37Mbps
+  - 🇭🇰 中国香港 (Hong Kong) 35 - 784ms-37Mbps
+  - 🇩🇪 德国 (Germany) 36 - 787ms-24Mbps
+  - 🇺🇸 美国 (United States) 37 - 815ms-37Mbps
+  - 🇺🇸 美国 (United States) 38 - 815ms-37Mbps
+  - 🇺🇸 美国 (United States) 39 - 876ms-37Mbps
+  - 🇺🇸 美国 (United States) 40 - 881ms-37Mbps
+  - 🇺🇸 美国 (United States) 41 - 900ms-37Mbps
+  - 🇺🇸 美国 (United States) 42 - 901ms-37Mbps
+  - 🇺🇸 美国 (United States) 43 - 914ms-37Mbps
+  - 🇺🇸 美国 (United States) 44 - 915ms-37Mbps
+  - 🇺🇸 美国 (United States) 45 - 927ms-37Mbps
+  - 🇺🇸 美国 (United States) 46 - 933ms-37Mbps
+  - 🇺🇸 美国 (United States) 47 - 935ms-20Mbps
+  - 🇰🇷 韩国 (South Korea) 48 - 937ms-37Mbps
+  - 🇩🇪 德国 (Germany) 49 - 946ms-37Mbps
+  - 🇺🇸 美国 (United States) 50 - 950ms-37Mbps
+  - 🇫🇷 法国 (France) 51 - 985ms-37Mbps
+  - 🇹🇼 中国台湾 (Taiwan) 52 - 1010ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 53 - 1028ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 54 - 1029ms-20Mbps
+  - 🇫🇷 法国 (France) 55 - 1043ms-37Mbps
+  - 🇩🇪 德国 (Germany) 56 - 1047ms-37Mbps
+  - 🇫🇷 法国 (France) 57 - 1051ms-37Mbps
+  - 🇫🇷 法国 (France) 58 - 1055ms-37Mbps
+  - 🇸🇬 新加坡 (Singapore) 59 - 1058ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 60 - 1060ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 61 - 1060ms-37Mbps
+  - 🇫🇷 法国 (France) 62 - 1070ms-37Mbps
+  - 🇩🇪 德国 (Germany) 63 - 1081ms-37Mbps
+  - 🇫🇷 法国 (France) 64 - 1089ms-37Mbps
+  - 🇫🇷 法国 (France) 65 - 1092ms-37Mbps
+  - 🇫🇷 法国 (France) 66 - 1093ms-37Mbps
+  - 🇫🇷 法国 (France) 67 - 1106ms-37Mbps
+  - 🇫🇷 法国 (France) 68 - 1107ms-37Mbps
+  - 🇩🇪 德国 (Germany) 69 - 1114ms-37Mbps
+  - 🇫🇷 法国 (France) 70 - 1116ms-37Mbps
+  - 🇫🇷 法国 (France) 71 - 1117ms-37Mbps
+  - 🇫🇷 法国 (France) 72 - 1126ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 73 - 1137ms-37Mbps
+  - 🇬🇧 英国 (United Kingdom) 74 - 1152ms-37Mbps
+  - 🇫🇷 法国 (France) 75 - 1160ms-37Mbps
+  - 🇫🇷 法国 (France) 76 - 1161ms-37Mbps
+  - 🇹🇼 中国台湾 (Taiwan) 77 - 1221ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 78 - 1302ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 79 - 1323ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 80 - 1350ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 81 - 1387ms-37Mbps
+  - 🇰🇷 韩国 (South Korea) 82 - 1401ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 83 - 1409ms-37Mbps
+  - 🇫🇮 芬兰 (Finland) 84 - 1432ms-37Mbps
+  - 🇪🇸 西班牙 (Spain) 85 - 1468ms-37Mbps
+  - 🇺🇸 美国 (United States) 86 - 1542ms-37Mbps
+  - 🇺🇸 美国 (United States) 87 - 1706ms-37Mbps
 rules:
 - MATCH,PROXIES
