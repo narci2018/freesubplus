@@ -5,40 +5,7 @@
   "outbounds": [
     {
       "type": "vless",
-      "tag": "🇺🇸 美国 (United States) 01 - 1511ms-37Mbps",
-      "server": "anecdotal-part.video-streams.org",
-      "server_port": 443,
-      "uuid": "72432716-cc88-4163-a27c-55581b93aa9a",
-      "raw_uri": "vless://72432716-cc88-4163-a27c-55581b93aa9a@anecdotal-part.video-streams.org:443?encryption=none&type=ws&path=%2Fws&host=anecdotal-part.video-streams.org&security=tls&sni=anecdotal-part.video-streams.org&fp=chrome#Kansas%20City%20via%20CDN%202",
-      "raw_params": {
-        "encryption": "none",
-        "type": "ws",
-        "path": "/ws",
-        "host": "anecdotal-part.video-streams.org",
-        "security": "tls",
-        "sni": "anecdotal-part.video-streams.org",
-        "fp": "chrome"
-      },
-      "tls": {
-        "enabled": true,
-        "server_name": "anecdotal-part.video-streams.org",
-        "insecure": false,
-        "utls": {
-          "enabled": true,
-          "fingerprint": "chrome"
-        }
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "anecdotal-part.video-streams.org"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "🇺🇸 美国 (United States) 02 - 1803ms-37Mbps",
+      "tag": "🇺🇸 美国 (United States) 01 - 1525ms-37Mbps",
       "server": "lassos-valves.cdn-content.com",
       "server_port": 443,
       "uuid": "72432716-cc88-4163-a27c-55581b93aa9a",
@@ -70,20 +37,53 @@
       }
     },
     {
+      "type": "vless",
+      "tag": "🇺🇸 美国 (United States) 02 - 1526ms-37Mbps",
+      "server": "anecdotal-part.video-streams.org",
+      "server_port": 443,
+      "uuid": "72432716-cc88-4163-a27c-55581b93aa9a",
+      "raw_uri": "vless://72432716-cc88-4163-a27c-55581b93aa9a@anecdotal-part.video-streams.org:443?encryption=none&type=ws&path=%2Fws&host=anecdotal-part.video-streams.org&security=tls&sni=anecdotal-part.video-streams.org&fp=chrome#Kansas%20City%20via%20CDN%202",
+      "raw_params": {
+        "encryption": "none",
+        "type": "ws",
+        "path": "/ws",
+        "host": "anecdotal-part.video-streams.org",
+        "security": "tls",
+        "sni": "anecdotal-part.video-streams.org",
+        "fp": "chrome"
+      },
+      "tls": {
+        "enabled": true,
+        "server_name": "anecdotal-part.video-streams.org",
+        "insecure": false,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "anecdotal-part.video-streams.org"
+        }
+      }
+    },
+    {
       "type": "selector",
       "tag": "select",
       "outbounds": [
         "auto",
-        "🇺🇸 美国 (United States) 01 - 1511ms-37Mbps",
-        "🇺🇸 美国 (United States) 02 - 1803ms-37Mbps"
+        "🇺🇸 美国 (United States) 01 - 1525ms-37Mbps",
+        "🇺🇸 美国 (United States) 02 - 1526ms-37Mbps"
       ]
     },
     {
       "type": "urltest",
       "tag": "auto",
       "outbounds": [
-        "🇺🇸 美国 (United States) 01 - 1511ms-37Mbps",
-        "🇺🇸 美国 (United States) 02 - 1803ms-37Mbps"
+        "🇺🇸 美国 (United States) 01 - 1525ms-37Mbps",
+        "🇺🇸 美国 (United States) 02 - 1526ms-37Mbps"
       ],
       "url": "https://www.gstatic.com/generate_204"
     },
