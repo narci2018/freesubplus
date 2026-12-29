@@ -4,22 +4,7 @@ allow-lan: true
 mode: rule
 log-level: info
 proxies:
-- name: 🇺🇸 美国 (United States) 01 - 1511ms-37Mbps
-  server: anecdotal-part.video-streams.org
-  port: 443
-  udp: true
-  type: vless
-  uuid: 72432716-cc88-4163-a27c-55581b93aa9a
-  tls: true
-  servername: anecdotal-part.video-streams.org
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /ws
-    headers:
-      Host: anecdotal-part.video-streams.org
-- name: 🇺🇸 美国 (United States) 02 - 1803ms-37Mbps
+- name: 🇺🇸 美国 (United States) 01 - 1525ms-37Mbps
   server: lassos-valves.cdn-content.com
   port: 443
   udp: true
@@ -34,19 +19,34 @@ proxies:
     path: /ws
     headers:
       Host: lassos-valves.cdn-content.com
+- name: 🇺🇸 美国 (United States) 02 - 1526ms-37Mbps
+  server: anecdotal-part.video-streams.org
+  port: 443
+  udp: true
+  type: vless
+  uuid: 72432716-cc88-4163-a27c-55581b93aa9a
+  tls: true
+  servername: anecdotal-part.video-streams.org
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /ws
+    headers:
+      Host: anecdotal-part.video-streams.org
 proxy-groups:
 - name: PROXIES
   type: select
   proxies:
   - AUTO
-  - 🇺🇸 美国 (United States) 01 - 1511ms-37Mbps
-  - 🇺🇸 美国 (United States) 02 - 1803ms-37Mbps
+  - 🇺🇸 美国 (United States) 01 - 1525ms-37Mbps
+  - 🇺🇸 美国 (United States) 02 - 1526ms-37Mbps
 - name: AUTO
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 300
   proxies:
-  - 🇺🇸 美国 (United States) 01 - 1511ms-37Mbps
-  - 🇺🇸 美国 (United States) 02 - 1803ms-37Mbps
+  - 🇺🇸 美国 (United States) 01 - 1525ms-37Mbps
+  - 🇺🇸 美国 (United States) 02 - 1526ms-37Mbps
 rules:
 - MATCH,PROXIES
